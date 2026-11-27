@@ -1,4 +1,4 @@
-\documentclass[conference,a4paper]{IEEEtran}
+\documentclass[journal,a4paper]{IEEEtran}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -19,20 +19,16 @@
 
 \title{Experimental Sensitivity Analysis of Kubernetes Horizontal Pod Autoscaler Configurations under Steady, Bursty, and Periodic Web Workloads}
 
-\author{
-\IEEEauthorblockN{Basim Kafeel (22I-0775)}
-\IEEEauthorblockA{Primary Researcher\\
-Department of Computer Science\\
-FAST-NUCES, Islamabad, Pakistan\\
-BS CS, Section CS-B, Group G01\\
-i220775@nu.edu.pk}
-\and
-\IEEEauthorblockN{Ali Aamir Ashraf (22I-1199)}
-\IEEEauthorblockA{Co-Researcher\\
-Department of Computer Science\\
-FAST-NUCES, Islamabad, Pakistan\\
-BS CS, Section CS-B, Group G01\\
-i221199@nu.edu.pk}
+\author{Ali~Aamir~Ashraf, Basim~Kafeel, Basharat~Hussain, Muhammad~Islam$^{*}$%
+\thanks{A. A. Ashraf and B. Kafeel are pursuing their BS degree in Computer
+Science, National University of Computer and Emerging Sciences (NUCES),
+Islamabad 44000, Pakistan (emails: i221199@nu.edu.pk, i220775@nu.edu.pk).}%
+\thanks{B. Hussain is working with Department of Computer Science, National
+University of Computer and Emerging Sciences (NUCES), Islamabad 44000, Pakistan
+(email: basharat.hussain@isb.nu.edu.pk).}%
+\thanks{M. Islam is working with College of Science \& Engineering, James Cook
+University, Cairns, QLD, Australia.}%
+\thanks{$^{*}$Correspondence: muhammad.islam1@jcu.edu.au}%
 }
 
 \maketitle
@@ -55,7 +51,7 @@ at about the cost of the default; the responsive one used 25\% fewer
 pod-seconds than the default under bursts but produced 210 of the 220 failed
 requests, 218 of which occurred within 30\,s of a scale-down. Reaching full capacity after a burst began took 52--80\,s, so
 no reactive configuration absorbed 90\,s bursts well. All code, manifests, raw data and
-analysis scripts are available at
+analysis scripts are publicly available for reproducibility at our GitHub repository:
 \url{https://github.com/AAA-1010/kubernetes-hpa-workload-evaluation}.
 \end{abstract}
 
