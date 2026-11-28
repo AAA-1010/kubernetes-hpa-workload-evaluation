@@ -1,0 +1,43 @@
+{
+  "run_id": "default__steady__r4",
+  "config": "default",
+  "workload": "steady",
+  "rep": 4,
+  "order": 55,
+  "initial_replicas": 2,
+  "hpa_manifest": "k8s/hpa/default.yaml",
+  "base_manifest": "k8s/base/app.yaml",
+  "batch": "revision1",
+  "generator": "locust",
+  "watchers": {
+    "pods_watch": {
+      "events": 65,
+      "errors": 0
+    },
+    "endpoints_watch": {
+      "events": 20,
+      "errors": 0
+    }
+  },
+  "host_start": 1795848722.515298,
+  "host_end": 1795849325.399482,
+  "docker_minus_host_s": 0.05127525329589844,
+  "locust_exit_code": 1,
+  "collector_errors": 0,
+  "max_sampling_gap_s": 5.014000177383423,
+  "on_mains_power_at_end": true,
+  "control_plane_restarts_before": {
+    "etcd-hpa-exp-control-plane": 0,
+    "kube-apiserver-hpa-exp-control-plane": 0,
+    "kube-controller-manager-hpa-exp-control-plane": 0,
+    "kube-scheduler-hpa-exp-control-plane": 0,
+    "metrics-server": 0
+  },
+  "control_plane_restarts_after": {
+    "etcd-hpa-exp-control-plane": 0,
+    "kube-apiserver-hpa-exp-control-plane": 0,
+    "kube-controller-manager-hpa-exp-control-plane": 0,
+    "kube-scheduler-hpa-exp-control-plane": 0,
+    "metrics-server": 0
+  }
+}

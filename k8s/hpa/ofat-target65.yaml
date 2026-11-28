@@ -1,0 +1,21 @@
+# One-factor-at-a-time variant of Default (revision 1): only the CPU
+# target changes, from 80% to 65%. Scaling behaviour stays at the defaults.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+  namespace: hpa-exp
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65

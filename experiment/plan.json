@@ -35,6 +35,71 @@
     "balanced": {
       "hpa": "k8s/hpa/balanced.yaml",
       "initial_replicas": 2
+    },
+    "responsive-drain": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "base": "k8s/base/app-drain.yaml",
+      "revision": true,
+      "_comment": "Responsive HPA with graceful termination: a 10 s preStop sleep keeps the pod serving until it has left the Service."
+    },
+    "ofat-target50": {
+      "hpa": "k8s/hpa/ofat-target50.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "Default with only the CPU target changed to 50%."
+    },
+    "ofat-target65": {
+      "hpa": "k8s/hpa/ofat-target65.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "Default with only the CPU target changed to 65%."
+    },
+    "ofat-down60": {
+      "hpa": "k8s/hpa/ofat-down60.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "Default with only the scale-down stabilisation window changed to 60 s."
+    },
+    "ofat-up2": {
+      "hpa": "k8s/hpa/ofat-up2.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "Default with only the scale-up rule changed to Balanced's (2 pods per 15 s, 15 s window)."
+    },
+    "fixed8": {
+      "hpa": null,
+      "initial_replicas": 8,
+      "revision": true,
+      "_comment": "Fixed baseline with about the same capacity as the HPA configurations used on average (7.7-8.9 pods in the main runs)."
+    },
+    "fixed-open": {
+      "hpa": null,
+      "initial_replicas": 4,
+      "generator": "openloop",
+      "revision": true,
+      "_comment": "Same as fixed, driven by the open-loop generator (workloads/openloop.py)."
+    },
+    "default-open": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "revision": true,
+      "_comment": "Same as default, driven by the open-loop generator (workloads/openloop.py)."
+    },
+    "responsive-open": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "revision": true,
+      "_comment": "Same as responsive, driven by the open-loop generator (workloads/openloop.py)."
+    },
+    "balanced-open": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "revision": true,
+      "_comment": "Same as balanced, driven by the open-loop generator (workloads/openloop.py)."
     }
   },
   "workloads": {
@@ -81,5 +146,88 @@
         40
       ]
     }
+  },
+  "revision": {
+    "_comment": "Runs added in revision 1 to answer the reviewers: two more repetitions of every main combination, graceful termination for the Responsive HPA, and a one-factor-at-a-time study starting from Default.",
+    "seed": 20261128,
+    "blocks": [
+      {
+        "configs": [
+          "fixed",
+          "default",
+          "responsive",
+          "balanced"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          4,
+          5
+        ]
+      },
+      {
+        "configs": [
+          "responsive-drain"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "configs": [
+          "ofat-target50",
+          "ofat-target65",
+          "ofat-down60",
+          "ofat-up2"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "configs": [
+          "fixed8"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2
+        ]
+      },
+      {
+        "configs": [
+          "fixed-open",
+          "default-open",
+          "responsive-open",
+          "balanced-open"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          1,
+          2
+        ]
+      }
+    ]
   }
 }

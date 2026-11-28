@@ -11,6 +11,7 @@ Usage:
   python experiment/run_experiments.py --calibrate       # pilot: one pod, rising load
   python experiment/run_experiments.py                   # full matrix
   python experiment/run_experiments.py --only default:bursty --reps 1
+  python experiment/run_experiments.py --revision --dry-run   # runs added in revision 1
 """
 
 import argparse
@@ -21,6 +22,7 @@ import time
 from pathlib import Path
 
 from collector import Collector
+from watcher import start_watchers, stop_watchers
 from common import RAW_DIR, REPO, kubectl_json, load_plan, log, require_tools, run
 
 sys.path.insert(0, str(REPO / "workloads"))
@@ -29,8 +31,18 @@ from shapes import duration_s  # noqa: E402
 
 def build_matrix(plan: dict, reps: int) -> list[tuple[str, str, int]]:
     workloads = [w for w in plan["workloads"] if w != "calibration"]
-    runs = [(c, w, r) for c in plan["configs"] for w in workloads for r in range(1, reps + 1)]
+    configs = [c for c, cfg in plan["configs"].items() if not cfg.get("revision")]
+    runs = [(c, w, r) for c in configs for w in workloads for r in range(1, reps + 1)]
     random.Random(plan["seed"]).shuffle(runs)
+    return runs
+
+
+def build_revision_matrix(plan: dict) -> list[tuple[str, str, int]]:
+    """Runs added in revision 1 (plan.json "revision"), shuffled together."""
+    rev = plan["revision"]
+    runs = [(c, w, r) for block in rev["blocks"] for c in block["configs"]
+            for w in block["workloads"] for r in block["reps"]]
+    random.Random(rev["seed"]).shuffle(runs)
     return runs
 
 
@@ -43,11 +55,12 @@ def wait_until(check, timeout: float, what: str, interval: float = 3) -> None:
     raise RuntimeError(f"timed out waiting for {what}")
 
 
-def reset_environment(plan: dict, replicas: int, hpa_manifest: str | None) -> None:
+def reset_environment(plan: dict, replicas: int, hpa_manifest: str | None,
+                      base_manifest: str = "k8s/base/app.yaml") -> None:
     ns = plan["namespace"]
     run(["kubectl", "delete", "namespace", ns, "--ignore-not-found", "--wait=true",
          "--timeout=240s"])
-    run(["kubectl", "apply", "-f", str(REPO / "k8s" / "base" / "app.yaml")])
+    run(["kubectl", "apply", "-f", str(REPO / base_manifest)])
     run(["kubectl", "scale", "deployment", "web", "-n", ns, f"--replicas={replicas}"])
     run(["kubectl", "rollout", "status", "deployment/web", "-n", ns, "--timeout=240s"])
 
@@ -135,7 +148,7 @@ def clock_offset_s(plan: dict) -> float:
 
 
 def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
-            replicas_override: int | None = None) -> bool:
+            replicas_override: int | None = None, revision: bool = False) -> bool:
     run_id = f"{config}__{workload}__r{rep}"
     out_dir = RAW_DIR / run_id
     if (out_dir / "done.json").exists():
@@ -149,25 +162,41 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
     cfg = plan["configs"][config]
     replicas = replicas_override or cfg["initial_replicas"]
     log(f"run {order}: {run_id} - resetting environment ({replicas} pods)")
-    reset_environment(plan, replicas, cfg["hpa"])
+    base = cfg.get("base", "k8s/base/app.yaml")
+    reset_environment(plan, replicas, cfg["hpa"], base)
 
     offset = clock_offset_s(plan)
     restarts_before = control_plane_restarts()
     collector = Collector(plan["namespace"], out_dir / "cluster.csv", plan["sample_interval_s"])
     rel = out_dir.relative_to(REPO).as_posix()
-    cmd = [
-        "docker", "run", "--rm", "--name", f"locust-{config}-{workload}-r{rep}",
-        "--network", "kind", "--cpus", str(plan["locust_cpus"]),
-        "--mount", f"type=bind,source={REPO},target=/work",
-        "-w", "/work/workloads",
-        "-e", f"WORKLOAD={workload}",
-        "-e", "PLAN_PATH=/work/experiment/plan.json",
-        "-e", f"REQUEST_LOG=/work/{rel}/requests.csv",
-        plan["locust_image"],
-        "-f", "/work/workloads/locustfile.py", "--headless",
-        "--host", plan["target_host"], "--only-summary",
-        "--csv", f"/work/{rel}/locust", "--loglevel", "WARNING",
-    ]
+    if cfg.get("generator") == "openloop":
+        # Same image, network and CPU limit as Locust; only the loop differs.
+        cmd = [
+            "docker", "run", "--rm", "--name", f"openloop-{config}-{workload}-r{rep}",
+            "--network", "kind", "--cpus", str(plan["locust_cpus"]),
+            "--mount", f"type=bind,source={REPO},target=/work",
+            "-w", "/work/workloads", "--entrypoint", "python",
+            "-e", f"WORKLOAD={workload}",
+            "-e", "PLAN_PATH=/work/experiment/plan.json",
+            "-e", f"REQUEST_LOG=/work/{rel}/requests.csv",
+            "-e", f"TARGET_HOST={plan['target_host']}",
+            plan["locust_image"], "/work/workloads/openloop.py",
+        ]
+    else:
+        cmd = [
+            "docker", "run", "--rm", "--name", f"locust-{config}-{workload}-r{rep}",
+            "--network", "kind", "--cpus", str(plan["locust_cpus"]),
+            "--mount", f"type=bind,source={REPO},target=/work",
+            "-w", "/work/workloads",
+            "-e", f"WORKLOAD={workload}",
+            "-e", "PLAN_PATH=/work/experiment/plan.json",
+            "-e", f"REQUEST_LOG=/work/{rel}/requests.csv",
+            plan["locust_image"],
+            "-f", "/work/workloads/locustfile.py", "--headless",
+            "--host", plan["target_host"], "--only-summary",
+            "--csv", f"/work/{rel}/locust", "--loglevel", "WARNING",
+        ]
+    watchers = start_watchers(plan["namespace"], out_dir)
     collector.start()
     started = time.time()
     log(f"run {order}: {run_id} - load running for {duration_s(workload, plan)} s")
@@ -176,12 +205,19 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
     time.sleep(plan["sample_interval_s"] * 2)  # capture the state right after the load ends
     collector.stop()
     collector.join()
+    watch_stats = stop_watchers(watchers)
+    events = run(["kubectl", "get", "events", "-n", plan["namespace"], "-o", "json"],
+                 check=False, timeout=30)
+    (out_dir / "events.json").write_text(events.stdout or "{}", encoding="utf-8")
 
     (out_dir / "locust_stdout.txt").write_text((proc.stdout or "") + (proc.stderr or ""),
                                               encoding="utf-8")
     meta = {
         "run_id": run_id, "config": config, "workload": workload, "rep": rep,
         "order": order, "initial_replicas": replicas, "hpa_manifest": cfg["hpa"],
+        "base_manifest": base, "batch": "revision1" if revision else "main",
+        "generator": cfg.get("generator", "locust"),
+        "watchers": watch_stats,
         "host_start": started, "host_end": finished, "docker_minus_host_s": offset,
         "locust_exit_code": proc.returncode, "collector_errors": collector.errors,
     }
@@ -226,6 +262,8 @@ def main() -> None:
     parser.add_argument("--only", action="append", default=[],
                         help="restrict to config:workload (repeatable)")
     parser.add_argument("--reps", type=int, help="override the number of repetitions")
+    parser.add_argument("--revision", action="store_true",
+                        help="run the runs added in revision 1 (plan.json \"revision\")")
     args = parser.parse_args()
 
     plan = load_plan()
@@ -236,7 +274,10 @@ def main() -> None:
         ok = run_one(plan, "fixed", "calibration", 1, 1, replicas_override=replicas)
         sys.exit(0 if ok else 1)
 
-    runs = build_matrix(plan, args.reps or plan["repetitions"])
+    if args.revision:
+        runs = build_revision_matrix(plan)
+    else:
+        runs = build_matrix(plan, args.reps or plan["repetitions"])
     if args.only:
         wanted = {tuple(o.split(":")) for o in args.only}
         runs = [r for r in runs if (r[0], r[1]) in wanted]
@@ -249,10 +290,13 @@ def main() -> None:
         return
 
     require_tools(["docker", "kubectl"])
+    if args.revision and not (REPO / "results" / "environment_revision1.json").exists():
+        from setup_cluster import record_environment
+        record_environment(plan, "environment_revision1.json")
 
     def attempt(i, c, w, r) -> bool:
         try:
-            return run_one(plan, c, w, r, i)
+            return run_one(plan, c, w, r, i, revision=args.revision)
         except Exception as exc:  # keep going; the run is retried below
             log(f"run {i}: {c}__{w}__r{r} - ERROR: {exc}")
             return False

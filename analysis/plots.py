@@ -157,6 +157,97 @@ def fig_calibration(plan: dict) -> None:
     save(fig, "calibration")
 
 
+def fig_lifecycle() -> None:
+    """(a) When failures happen relative to the start of a pod's termination;
+    (b) failed requests per terminated pod, Responsive with and without draining."""
+    off_path, lc_path = PROC / "failure_offsets.csv", PROC / "lifecycle.csv"
+    if not off_path.exists() or not lc_path.exists():
+        return
+    off = pd.read_csv(off_path)
+    off = off[off["config"].isin(CONFIGS)]["seconds_after_termination"].dropna()
+    lc = pd.read_csv(lc_path)
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.5), gridspec_kw={"width_ratios": [1.3, 1]})
+    bins = np.arange(-1, 15.5, 0.5)
+    axes[0].hist(off.clip(upper=15), bins=bins, color=INK, edgecolor="white", linewidth=0.3)
+    axes[0].set_xlabel("Seconds after termination began")
+    axes[0].set_ylabel("Failed requests")
+    axes[0].grid(axis="x", visible=False)
+    x = np.arange(len(WORKLOADS))
+    for i, (cfg, color, label) in enumerate([("responsive", COLOR["responsive"], "Responsive"),
+                                             ("responsive-drain", INK, "+ drain")]):
+        vals = []
+        for w in WORKLOADS:
+            s = lc[(lc["config"] == cfg) & (lc["workload"] == w)]
+            vals.append(s["failures"].sum() / s["terminations"].sum()
+                        if len(s) and s["terminations"].sum() else np.nan)
+        axes[1].bar(x + (i - 0.5) * 0.38, vals, 0.36, color=color, label=label)
+    axes[1].set_xticks(x, [w.capitalize() for w in WORKLOADS])
+    axes[1].set_ylabel("Failures per\nterminated pod")
+    axes[1].grid(axis="x", visible=False)
+    top = np.nanmax([b.get_height() for b in axes[1].patches] + [0.1])
+    axes[1].set_ylim(0, top * 1.5)
+    axes[1].legend(frameon=False, fontsize=6, loc="upper center", ncol=2, handlelength=1.0,
+                   columnspacing=0.8)
+    for ax, tag in zip(axes, "ab"):
+        ax.set_title(f"({tag})", loc="left")
+    fig.tight_layout(w_pad=0.8)
+    save(fig, "lifecycle")
+
+
+def fig_openloop(ts: pd.DataFrame) -> None:
+    """Open-loop bursty runs: ready pods and SLA violations per 10 s window,
+    averaged over the runs of each configuration."""
+    d = ts[ts["config"].str.endswith("-open") & (ts["workload"] == "bursty")]
+    if d.empty:
+        return
+    mean = d.groupby(["config", "t"])[["pods_ready", "sla_violation_pct"]].mean().reset_index()
+    fig, axes = plt.subplots(2, 1, figsize=(3.4, 2.6), sharex=True)
+    for c in CONFIGS:
+        s = mean[mean["config"] == f"{c}-open"]
+        if s.empty:
+            continue
+        for ax, col in zip(axes, ["pods_ready", "sla_violation_pct"]):
+            ax.step(s["t"] + 10, s[col], where="pre", color=COLOR[c], linestyle=STYLE[c],
+                    label=c.capitalize())
+    for a, b in load_plan()["workloads"]["bursty"]["bursts_s"]:
+        for ax in axes:
+            ax.axvspan(a, b, color=GRID, alpha=0.5, linewidth=0)
+    axes[0].set_ylabel("Ready pods")
+    axes[1].set_ylabel("SLA viol. (%)")
+    axes[1].set_xlabel("Time (s)")
+    fig.tight_layout(h_pad=0.4)
+    top_legend(fig, axes[0])
+    save(fig, "openloop")
+
+
+def fig_sync(runs: pd.DataFrame) -> None:
+    """Median latency against arrival synchronisation (share of each second's
+    requests sent in its busiest 100 ms): steady runs over the whole run, and the
+    quiet 20 req/s phase of the bursty runs, for both generators."""
+    if "arrival_sync_pct" not in runs:
+        return
+    fig, ax = plt.subplots(figsize=(3.4, 1.9))
+    loc, opn = runs[runs["generator"] == "locust"], runs[runs["generator"] == "openloop"]
+    st = loc[loc["workload"] == "steady"]
+    ax.scatter(st["arrival_sync_pct"], st["lat_p50_ms"], s=16, color=INK, marker="o",
+               edgecolors="white", linewidths=0.6, label="Locust, steady")
+    lb = loc[loc["workload"] == "bursty"]
+    ax.scatter(lb["arrival_sync_low_pct"], lb["lat_p50_low_ms"], s=16, color=COLOR["default"],
+               marker="s", edgecolors="white", linewidths=0.6, label="Locust, bursty 20 req/s")
+    ob = opn[opn["workload"] == "bursty"]
+    ax.scatter(ob["arrival_sync_low_pct"], ob["lat_p50_low_ms"], s=22, color=COLOR["fixed"],
+               marker="^", edgecolors="white", linewidths=0.6, label="Open loop, bursty 20 req/s")
+    ax.set_yscale("log")
+    ax.set_yticks([10, 20, 50, 100, 200], ["10", "20", "50", "100", "200"])
+    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlim(0, 105)
+    ax.set_xlabel("Requests sent in the busiest 100 ms of each second (%)")
+    ax.set_ylabel("Median latency (ms)")
+    fig.tight_layout()
+    top_legend(fig, ax, ncol=2)
+    save(fig, "sync")
+
+
 def main() -> None:
     plan = load_plan()
     fig_workloads(plan)
@@ -170,6 +261,9 @@ def main() -> None:
     fig_timeseries(ts, "p95_ms", "p95 latency (ms)", "p95_timeseries", log=True)
     fig_bars(summary)
     fig_tradeoff(runs)
+    fig_lifecycle()
+    fig_openloop(ts)
+    fig_sync(runs)
     print(f"figures written to {FIG.relative_to(REPO)}")
 
 

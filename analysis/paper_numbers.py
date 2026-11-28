@@ -1,0 +1,577 @@
+"""Every number quoted in the article text, computed from the data (revision 1).
+
+The reviewer found two versions of the same number in the first manuscript.
+To rule that out, the text no longer contains hand-typed results: each value
+is a LaTeX macro defined in paper/tables/numbers.tex, which this script
+writes. Run analyze.py, lifecycle.py and stats.py first.
+
+Macro names use letters only (LaTeX does not allow digits): for example
+\\mSlaFixedSteady is the mean SLA violation rate of Fixed under the steady
+workload, \\loSla... and \\hiSla... the ends of its 95% confidence interval.
+
+Usage:  python analysis/paper_numbers.py
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from stats_util import mean_ci95  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+RAW = REPO / "results" / "raw"
+OUT = REPO / "results" / "processed"
+TABLES = REPO / "paper" / "tables"
+PLAN = json.loads((REPO / "experiment" / "plan.json").read_text(encoding="utf-8"))
+
+MAIN = ["fixed", "default", "responsive", "balanced"]
+HPA = ["default", "responsive", "balanced"]
+WORKLOADS = ["steady", "bursty", "periodic"]
+CFG = {"fixed": "Fixed", "default": "Default", "responsive": "Resp", "balanced": "Bal",
+       "fixed8": "FixedEight", "responsive-drain": "Drain",
+       "ofat-target50": "TargetFifty", "ofat-target65": "TargetSixtyFive",
+       "ofat-down60": "DownSixty", "ofat-up2": "UpTwo",
+       "fixed-open": "FixedOpen", "default-open": "DefaultOpen",
+       "responsive-open": "RespOpen", "balanced-open": "BalOpen"}
+WL = {"steady": "Steady", "bursty": "Bursty", "periodic": "Periodic"}
+METRIC = {"sla_violation_pct": ("Sla", 1), "lat_p95_ms": ("Pnf", 0), "lat_p50_ms": ("Pfifty", 0),
+          "lat_p95_all_ms": ("PnfAll", 0), "lat_p99_ms": ("Pnn", 0),
+          "lat_p99_all_ms": ("PnnAll", 0), "pod_seconds": ("Pods", 0),
+          "pods_ready_mean": ("AvgPods", 1), "cpu_util_pct_mean": ("Util", 0),
+          "failure_pct": ("Fail", 2), "failures": ("Failn", 1), "scaling_actions": ("Act", 1),
+          "scale_up_delay_s": ("Delay", 0), "goodput_rps": ("Goodput", 1),
+          "offered_pct": ("Offered", 1), "burst_offered_pct": ("BurstOffered", 1),
+          "burst_sla_violation_pct": ("BurstSla", 1),
+          "readiness_failures": ("ReadyFail", 0), "liveness_restarts": ("Restarts", 1),
+          "hpa_metric_unknown_s": ("Blind", 0), "pods_ready_min": ("MinReady", 1),
+          "arrival_sync_pct": ("Sync", 0)}
+
+macros: dict[str, str] = {}
+
+
+def put(name: str, value, digits: int = 1) -> None:
+    assert re.fullmatch(r"[A-Za-z]+", name), name
+    assert name not in macros, f"duplicate macro {name}"
+    if isinstance(value, str):
+        text = value
+    elif value is None or (isinstance(value, float) and np.isnan(value)):
+        text = "n/a"
+    else:
+        v = float(value)
+        text = f"{v:,.{digits}f}".replace(",", "{,}")
+        if text.startswith("-"):
+            text = "$-$" + text[1:]
+    # p-values carry their relation, for use as $p\pName$: "=0.012" or "<0.001".
+    if re.fullmatch(r"p[A-Z][A-Za-z]*vs[A-Za-z]*|pMax[A-Za-z]*", name):
+        if text == "n/a":
+            text = r"=\mathrm{n/a}"
+        elif float(value) < 0.001:
+            text = "<0.001"
+        else:
+            text = "=" + text
+    macros[name] = text
+
+
+def load_requests(run_dir: Path) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
+    meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
+    t0 = float((run_dir / "requests.csv.start").read_text().strip())
+    req = pd.read_csv(run_dir / "requests.csv", usecols=["start_ts", "latency_ms", "success"])
+    req["t"] = req["start_ts"] - t0
+    req = req[(req["t"] >= 0) & (req["t"] < PLAN["duration_s"])]
+    req["viol"] = (req["success"] == 0) | (req["latency_ms"] > PLAN["sla_ms"])
+    cl = pd.read_csv(run_dir / "cluster.csv")
+    cl["t"] = cl["ts"] - (t0 - meta["docker_minus_host_s"])
+    return meta, req, cl
+
+
+def first_reach(cl: pd.DataFrame, column: str, value: float, after: float, until: float) -> float:
+    sel = cl[(cl["t"] >= after) & (cl["t"] < until) & (cl[column] >= value)]
+    return float(sel["t"].iloc[0] - after) if not sel.empty else np.nan
+
+
+def per_run_details() -> pd.DataFrame:
+    """Values that need the raw request and cluster logs (bursts, cycles, start-up)."""
+    rows = []
+    bursts = PLAN["workloads"]["bursty"]["bursts_s"]
+    period = PLAN["workloads"]["periodic"]["period_s"]
+    for run_dir in sorted(RAW.iterdir()):
+        if not (run_dir / "done.json").exists() or "__calibration__" in run_dir.name:
+            continue
+        meta, req, cl = load_requests(run_dir)
+        r = {"run_id": meta["run_id"], "config": meta["config"], "workload": meta["workload"],
+             "generator": meta.get("generator", "locust")}
+        if meta["workload"] == "steady":
+            r["viol_first60"] = 100 * req[req["t"] < 60]["viol"].mean()
+            r["viol_after60"] = 100 * req[req["t"] >= 60]["viol"].mean()
+        if meta["workload"] == "bursty":
+            outside = np.ones(len(req), dtype=bool)
+            for k, (a, b) in enumerate(bursts, 1):
+                inb = (req["t"] >= a) & (req["t"] < b)
+                outside &= ~inb.to_numpy()
+                r[f"viol_burst{k}"] = 100 * req[inb]["viol"].mean()
+                r[f"rate_burst{k}"] = inb.sum() / (b - a)
+                r[f"ten_pods_burst{k}"] = first_reach(cl, "pods_ready", 10, a, a + 270)
+                before = cl[cl["t"] <= a]["spec_replicas"]
+                level = before.iloc[-1] if len(before) else np.nan
+                up = cl[(cl["t"] > a) & (cl["t"] < b + 90) & (cl["spec_replicas"] > level)]
+                r[f"up_delay_burst{k}"] = float(up["t"].iloc[0] - a) if len(up) else np.nan
+                r[f"pods_at_burst{k}"] = level
+                ok = req[inb & (req["success"] == 1)]["latency_ms"]
+                r[f"p50_burst{k}"] = ok.quantile(0.50)
+                r[f"p95_burst{k}"] = ok.quantile(0.95)
+                inc = cl[(cl["t"] >= a) & (cl["t"] < b)]
+                cpu = pd.to_numeric(inc["cpu_m_total"], errors="coerce")
+                r[f"cpu_per_pod_burst{k}"] = (cpu / pd.to_numeric(inc["metrics_pods"],
+                                                                  errors="coerce")).mean()
+                r[f"min_ready_burst{k}"] = inc["pods_ready"].min()
+            r["viol_outside"] = 100 * req[outside]["viol"].mean()
+            r["viol_outside_max10s"] = (req[outside].assign(b=(req[outside]["t"] // 10))
+                                        .groupby("b")["viol"].mean().max() * 100)
+        if meta["workload"] == "periodic":
+            for k in range(3):
+                sel = (req["t"] >= k * period) & (req["t"] < (k + 1) * period)
+                r[f"viol_cycle{k + 1}"] = 100 * req[sel]["viol"].mean()
+            # lowest number of ready pods in the troughs of cycles 2 and 3
+            troughs = [cl[(cl["t"] >= k * period) & (cl["t"] < (k + 1) * period)]["pods_ready"].min()
+                       for k in (1, 2)]
+            r["trough_pods"] = float(np.mean(troughs))
+            r["trough_pods_min"] = float(np.min(troughs))
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def cell_values(runs: pd.DataFrame, config: str, workload: str, metric: str) -> pd.Series:
+    return runs[(runs["config"] == config) & (runs["workload"] == workload)][metric].dropna()
+
+
+def main() -> None:
+    runs = pd.read_csv(OUT / "run_metrics.csv")
+    main_runs = runs[runs["config"].isin(MAIN) & (runs["generator"] == "locust")]
+    details = per_run_details()
+    comp = pd.read_csv(OUT / "comparisons.csv")
+
+    # Counts ---------------------------------------------------------------
+    n_cell = main_runs.groupby(["config", "workload"]).size()
+    put("nReps", n_cell.min(), 0)
+    put("nMainRuns", len(main_runs), 0)
+    put("nAllRuns", len(runs), 0)
+    put("nExtraRuns", len(runs) - len(main_runs), 0)
+    put("nRevisionRuns", int((runs["batch"] == "revision1").sum()), 0)
+    put("nRequestsMain", main_runs["requests"].sum(), 0)
+    put("nRequestsAll", runs["requests"].sum(), 0)
+    put("nFailMain", main_runs["failures"].sum(), 0)
+    put("pctFailMain", 100 * main_runs["failures"].sum() / main_runs["requests"].sum(), 3)
+    for cfg in MAIN:
+        put(f"nFail{CFG[cfg]}", main_runs[main_runs["config"] == cfg]["failures"].sum(), 0)
+    put("nRunsWithFail", int((main_runs["failures"] > 0).sum()), 0)
+    put("nRunsNoScaleDown", int((main_runs["scale_down_actions"] == 0).sum()), 0)
+    put("nFailNoScaleDown", main_runs[main_runs["scale_down_actions"] == 0]["failures"].sum(), 0)
+
+    # Per-cell means and 95% CIs (all configurations) ---------------------
+    for (cfg, wl), g in runs.groupby(["config", "workload"]):
+        if cfg not in CFG or wl not in WL:
+            continue
+        put(f"n{CFG[cfg]}{WL[wl]}", len(g), 0)
+        for metric, (short, d) in METRIC.items():
+            if metric not in g:
+                continue
+            m, lo, hi = mean_ci95(g[metric].dropna())
+            put(f"m{short}{CFG[cfg]}{WL[wl]}", m, d)
+            put(f"lo{short}{CFG[cfg]}{WL[wl]}", lo, d)
+            put(f"hi{short}{CFG[cfg]}{WL[wl]}", hi, d)
+
+    # Main effects vs fixed -----------------------------------------------
+    for wl in WORKLOADS:
+        fixed = cell_values(main_runs, "fixed", wl, "sla_violation_pct").mean()
+        fixed_ps = cell_values(main_runs, "fixed", wl, "pod_seconds").mean()
+        red = [100 * (1 - cell_values(main_runs, c, wl, "sla_violation_pct").mean() / fixed)
+               for c in HPA]
+        ratio = [cell_values(main_runs, c, wl, "pod_seconds").mean() / fixed_ps for c in HPA]
+        put(f"redMin{WL[wl]}", min(red), 0)
+        put(f"redMax{WL[wl]}", max(red), 0)
+        put(f"podRatioMin{WL[wl]}", min(ratio), 1)
+        put(f"podRatioMax{WL[wl]}", max(ratio), 1)
+        for c in HPA:
+            put(f"red{CFG[c]}{WL[wl]}", 100 * (1 - cell_values(main_runs, c, wl,
+                                                                "sla_violation_pct").mean() / fixed), 0)
+    for wl in WORKLOADS:
+        ps = comp[(comp["study"] == "main") & (comp["metric"] == "sla_violation_pct")
+                  & (comp["a"] == "fixed") & (comp["workload"] == wl)]["p_welch_holm"]
+        put(f"pMaxSlaVsFixed{WL[wl]}", ps.max(), 3)
+    allred = [100 * (1 - cell_values(main_runs, c, wl, "sla_violation_pct").mean()
+                     / cell_values(main_runs, "fixed", wl, "sla_violation_pct").mean())
+              for wl in WORKLOADS for c in HPA]
+    put("redMinAll", min(allred), 0)
+    put("redMaxAll", max(allred), 0)
+    put("redMinSteadyPeriodic", min(allred[:3] + allred[6:]), 0)
+    put("redMaxSteadyPeriodic", max(allred[:3] + allred[6:]), 0)
+
+    # CPU per request (ms) --------------------------------------------------
+    cpu_ms = 1000 * main_runs["cpu_cores_mean"] / main_runs["throughput_rps"]
+    hpa_cpu = cpu_ms[main_runs["config"].isin(MAIN)]
+    put("cpuMsMin", hpa_cpu.min(), 0)
+    put("cpuMsMax", hpa_cpu.max(), 0)
+    put("memMib", main_runs["mem_mib_per_pod_mean"].mean(), 0)
+    # CPU per request by session and generator (same request, same image).
+    cpu_all = 1000 * runs["cpu_cores_mean"] / runs["throughput_rps"]
+    for name, sel in (("MainOld", (runs["batch"] == "main") & runs["config"].isin(MAIN)),
+                      ("RevClosed", (runs["batch"] == "revision1") & (runs["generator"] == "locust")),
+                      ("Open", runs["generator"] == "openloop")):
+        if sel.any():
+            put(f"cpuMs{name}", cpu_all[sel].mean(), 1)
+    steady_ms = cpu_ms[main_runs["workload"] == "steady"].mean()
+    put("steadyCores", 70 * steady_ms / 1000, 1)
+    put("steadyPodsWorth", 70 * steady_ms / 1000 / 0.25, 1)
+
+    # Failure-inclusive tail latency vs successful-only -------------------------
+    put("maxPnfAllDiff", (main_runs["lat_p95_all_ms"] - main_runs["lat_p95_ms"]).max(), 0)
+    put("maxPnnAllDiff", (main_runs["lat_p99_all_ms"] - main_runs["lat_p99_ms"]).max(), 0)
+
+    # Steady start-up ---------------------------------------------------------
+    d = details[details["generator"] == "locust"]
+    st = d[d["workload"] == "steady"]
+    first = [st[st["config"] == c]["viol_first60"].mean() for c in HPA]
+    after = [st[st["config"] == c]["viol_after60"].mean() for c in HPA]
+    put("firstSixtyMin", min(first), 0)
+    put("firstSixtyMax", max(first), 0)
+    put("afterSixtyMin", min(after), 1)
+    put("afterSixtyMax", max(after), 1)
+    put("afterSixtyFixed", st[st["config"] == "fixed"]["viol_after60"].mean(), 1)
+
+    # Bursts ----------------------------------------------------------------
+    bu = d[d["workload"] == "bursty"]
+    for c in MAIN + ["fixed8"]:
+        sub = bu[bu["config"] == c]
+        if sub.empty:
+            continue
+        for k in (1, 2):
+            put(f"burst{'One' if k == 1 else 'Two'}{CFG[c]}", sub[f"viol_burst{k}"].mean(), 1)
+            put(f"rateBurst{'One' if k == 1 else 'Two'}{CFG[c]}", sub[f"rate_burst{k}"].mean(), 0)
+            if c in HPA:
+                put(f"tenPods{'One' if k == 1 else 'Two'}{CFG[c]}",
+                    sub[f"ten_pods_burst{k}"].mean(), 0)
+                put(f"upDelay{'One' if k == 1 else 'Two'}{CFG[c]}",
+                    sub[f"up_delay_burst{k}"].mean(), 0)
+                put(f"podsAtBurstTwo{CFG[c]}" if k == 2 else f"podsAtBurstOne{CFG[c]}",
+                    sub[f"pods_at_burst{k}"].mean(), 1)
+    # Open-loop bursty runs: SLA violations and fewest ready pods in each burst.
+    bo = details[(details["generator"] == "openloop") & (details["workload"] == "bursty")]
+    for c in sorted(bo["config"].unique()):
+        sub = bo[bo["config"] == c]
+        for k, word in ((1, "One"), (2, "Two")):
+            put(f"burst{word}{CFG[c]}", sub[f"viol_burst{k}"].mean(), 1)
+            put(f"minReadyBurst{word}{CFG[c]}", sub[f"min_ready_burst{k}"].min(), 0)
+    # Latency and pod CPU inside the bursts where capacity was ample (generator check).
+    for c, gen in (("fixed8", "locust"), ("fixed", "locust"), ("default", "locust"),
+                   ("responsive", "locust"), ("balanced", "locust"), ("ofat-down60", "locust"),
+                   ("ofat-target50", "locust"), ("ofat-target65", "locust"),
+                   ("ofat-up2", "locust"), ("fixed-open", "openloop"),
+                   ("balanced-open", "openloop"), ("default-open", "openloop"),
+                   ("responsive-open", "openloop")):
+        sub = details[(details["generator"] == gen) & (details["workload"] == "bursty")
+                      & (details["config"] == c)]
+        if sub.empty:
+            continue
+        for k, word in ((1, "One"), (2, "Two")):
+            put(f"pFiftyBurst{word}{CFG[c]}", sub[f"p50_burst{k}"].mean(), 0)
+            put(f"pNfBurst{word}{CFG[c]}", sub[f"p95_burst{k}"].mean(), 0)
+            put(f"cpuPodBurst{word}{CFG[c]}", sub[f"cpu_per_pod_burst{k}"].mean(), 0)
+    put("outsideMax", bu[bu["config"].isin(MAIN)]["viol_outside"].max(), 1)
+    dd = bu[(bu["config"] == "default") & (bu["min_ready_burst2"] >= 10)]
+    put("nDefaultFullSecondBurst", len(dd), 0)
+    if len(dd):
+        put("cpuPodBurstTwoDefaultMin", dd["cpu_per_pod_burst2"].min(), 0)
+        put("cpuPodBurstTwoDefaultMax", dd["cpu_per_pod_burst2"].max(), 0)
+        put("pFiftyBurstTwoDefaultMin", dd["p50_burst2"].min(), 0)
+        put("pFiftyBurstTwoDefaultMax", dd["p50_burst2"].max(), 0)
+        put("pNfBurstTwoDefaultMin", dd["p95_burst2"].min(), 0)
+        put("pNfBurstTwoDefaultMax", dd["p95_burst2"].max(), 0)
+        put("rateBurstTwoDefaultFull", dd["rate_burst2"].mean(), 0)
+
+    # Periodic cycles -------------------------------------------------------
+    pe = d[d["workload"] == "periodic"]
+    for c in MAIN:
+        sub = pe[pe["config"] == c]
+        for k, word in ((1, "One"), (2, "Two"), (3, "Three")):
+            put(f"cycle{word}{CFG[c]}", sub[f"viol_cycle{k}"].mean(), 1)
+    for c in HPA:
+        sub = pe[pe["config"] == c]
+        put(f"trough{CFG[c]}", sub["trough_pods"].mean(), 1)
+        put(f"troughMin{CFG[c]}", sub["trough_pods_min"].min(), 0)
+    pe_resp = cell_values(main_runs, "responsive", "periodic", "pod_seconds").mean()
+    pe_def = cell_values(main_runs, "default", "periodic", "pod_seconds").mean()
+    put("periodicPodSaving", 100 * (1 - pe_resp / pe_def), 0)
+    bu_resp = cell_values(main_runs, "responsive", "bursty", "pod_seconds").mean()
+    bu_def = cell_values(main_runs, "default", "bursty", "pod_seconds").mean()
+    put("burstyPodSaving", 100 * (1 - bu_resp / bu_def), 0)
+
+    # Scale-up delays on the 15 s grid ------------------------------------------
+    delays = main_runs[main_runs["config"].isin(HPA)]["scale_up_delay_s"].dropna()
+    on_grid = ((delays - 13) % 15).apply(lambda v: min(v, 15 - v)) <= 3
+    put("delayOnGridPct", 100 * on_grid.mean(), 0)
+    put("nDelays", len(delays), 0)
+    hp = main_runs[main_runs["config"].isin(HPA)]
+    put("readyLagMax", (hp["ready_delay_s"] - hp["scale_up_delay_s"]).max(), 0)
+    put("delaySpreadSteady", hp[hp["workload"] == "steady"]["scale_up_delay_s"].max()
+        - hp[hp["workload"] == "steady"]["scale_up_delay_s"].min(), 1)
+
+    # Failures vs scale-down (start-time windows, as in the first version) ------
+    fpath = OUT / "failures.csv"
+    if fpath.exists():
+        f = pd.read_csv(fpath)
+        f = f[f["config"].isin(MAIN)]
+        ff = f[f["failures"] > 0]
+        put("nFailNearScaleDown", ff["failures_near_scale_down"].sum(), 0)
+        put("pctFailNearScaleDown", 100 * ff["failures_near_scale_down"].sum()
+            / max(1, ff["failures"].sum()), 1)
+        put("pctChanceScaleDown", 100 * (ff["failures"] * ff["window_coverage_pct"] / 100).sum()
+            / max(1, ff["failures"].sum()), 0)
+
+    # Lifecycle (runs with event watchers) ----------------------------------------
+    lpath = OUT / "lifecycle.csv"
+    if lpath.exists():
+        lc = pd.read_csv(lpath)
+        for name, sel in (("Main", lc["config"].isin(MAIN)),
+                          ("Drain", lc["config"] == "responsive-drain"),
+                          ("Open", lc["config"].str.endswith("-open")),
+                          ("AllWatched", lc["config"].notna())):
+            s = lc[sel]
+            put(f"lc{name}Runs", len(s), 0)
+            put(f"lc{name}Failures", s["failures"].sum(), 0)
+            put(f"lc{name}AfterTerm", s["after_termination"].sum(), 0)
+            put(f"lc{name}ReadinessDrop", s["during_readiness_drop"].sum(), 0)
+            put(f"lc{name}Other", s["other"].sum(), 0)
+            tot = s["failures"].sum()
+            put(f"lc{name}AfterTermPct", 100 * s["after_termination"].sum() / tot if tot else np.nan, 0)
+            exp = (s["failures"] * s["term_window_coverage_pct"] / 100).sum()
+            put(f"lc{name}ChancePct", 100 * exp / tot if tot else np.nan, 0)
+            put(f"lc{name}Terminations", s["terminations"].sum(), 0)
+            put(f"lc{name}EndpointDelay", s["endpoint_removal_delay_s_median"].median(), 2)
+        opath = OUT / "failure_offsets.csv"
+        if opath.exists():
+            offd = pd.read_csv(opath)
+            offd = offd[offd["config"].isin(MAIN)].dropna(subset=["seconds_after_termination"])
+            off = offd["seconds_after_termination"]
+            if len(off):
+                late = offd[off > 5]
+                put("lcEarlyN", int((off <= 5).sum()), 0)
+                put("lcLateN", len(late), 0)
+                put("lcLateTimeoutN", int(late["error"].fillna("").str.contains("Timeout").sum()), 0)
+                put("lcOffsetMedian", off.median(), 1)
+                put("lcOffsetPctTwo", 100 * ((off >= -1) & (off <= 2)).mean(), 0)
+        resp_lc = lc[lc["config"] == "responsive"]
+        put("lcRespRuns", len(resp_lc), 0)
+        put("lcRespFailures", resp_lc["failures"].sum(), 0)
+        put("lcRespTerminations", resp_lc["terminations"].sum(), 0)
+        drain = lc[lc["config"] == "responsive-drain"]
+        put("lcDrainFailPerTerm", drain["failures"].sum() / max(1, drain["terminations"].sum()), 2)
+        put("lcRespFailPerTerm", resp_lc["failures"].sum() / max(1, resp_lc["terminations"].sum()), 2)
+        errs = {}
+        for e in lc["errors"].dropna():
+            for part in str(e).split(";"):
+                if ":" in part:
+                    k, v = part.rsplit(":", 1)
+                    errs[k] = errs.get(k, 0) + int(v)
+        for k, v in errs.items():
+            key = re.sub(r"[^A-Za-z]", "", k)
+            if key:
+                put(f"err{key}", v, 0)
+
+    # All-run error types (main experiment) -------------------------------------
+    counts = {}
+    for run_dir in sorted(RAW.iterdir()):
+        if not (run_dir / "done.json").exists():
+            continue
+        meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
+        if meta["config"] not in MAIN or meta.get("generator", "locust") != "locust":
+            continue
+        req = pd.read_csv(run_dir / "requests.csv", usecols=["success", "error"])
+        for k, v in req[req["success"] == 0]["error"].fillna("").value_counts().items():
+            counts[k] = counts.get(k, 0) + int(v)
+    for k, v in counts.items():
+        key = re.sub(r"[^A-Za-z]", "", k)
+        if key:
+            put(f"mainErr{key}", v, 0)
+
+    # Runs discarded by the validity checks and repeated ------------------------
+    invalid = REPO / "results" / "invalid"
+    put("nInvalidRuns", len(list(invalid.iterdir())) if invalid.exists() else 0, 0)
+    put("maxSamplingGap", max(json.loads((r / "meta.json").read_text(encoding="utf-8"))
+                              .get("max_sampling_gap_s", 0)
+                              for r in RAW.iterdir() if (r / "done.json").exists()
+                              and "__calibration__" not in r.name), 2)
+
+    # Load-generator CPU warnings ---------------------------------------------
+    warned = []
+    for run_dir in RAW.iterdir():
+        out = run_dir / "locust_stdout.txt"
+        if (run_dir / "done.json").exists() and out.exists():
+            if "CPU usage above" in out.read_text(encoding="utf-8", errors="replace"):
+                warned.append(run_dir.name)
+    put("nGeneratorCpuWarnings", len(warned), 0)
+    # Open-loop generator: how late were requests sent relative to their schedule?
+    lags = []
+    for run_dir in RAW.iterdir():
+        if not (run_dir / "done.json").exists():
+            continue
+        meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
+        if meta.get("generator") == "openloop":
+            lags.append(pd.read_csv(run_dir / "requests.csv", usecols=["sched_lag_ms"])["sched_lag_ms"])
+    if lags:
+        lag = pd.concat(lags)
+        put("nOpenRuns", len(lags), 0)
+        put("openLagNinetyNine", lag.quantile(0.99), 1)
+        put("openLagMax", lag.max(), 0)
+    # Pod health (events and HPA status were recorded in the second session only).
+    rev = runs[runs["batch"] == "revision1"]
+    rev_closed = rev[rev["generator"] == "locust"]
+    rev_main = rev_closed[rev_closed["config"].isin(MAIN)]
+    rev_open = rev[rev["generator"] == "openloop"]
+    for name, sel in (("RevMain", rev_main), ("RevClosed", rev_closed), ("Open", rev_open)):
+        if sel.empty:
+            continue
+        put(f"nRuns{name}", len(sel), 0)
+        put(f"nReadyFailRuns{name}", int((sel["readiness_failures"] > 0).sum()), 0)
+        put(f"readyFail{name}", sel["readiness_failures"].sum(), 0)
+        put(f"nRestartRuns{name}", int((sel["liveness_restarts"] > 0).sum()), 0)
+        put(f"restarts{name}", sel["liveness_restarts"].sum(), 0)
+        hpa_sel = sel[sel["hpa_metric_unknown_s"].notna()]
+        put(f"nHpaRuns{name}", len(hpa_sel), 0)
+        put(f"nBlindRuns{name}", int((hpa_sel["hpa_metric_unknown_s"] > 0).sum()), 0)
+        put(f"blindMax{name}", hpa_sel["hpa_metric_unknown_s"].max(), 0)
+        put(f"nReadyBelowTwo{name}", int((sel["pods_ready_min"] < 2).sum()), 0)
+    # Arrival synchronisation of the closed-loop users (share of each second's
+    # requests that start in its busiest 100 ms; 10% means evenly spaced).
+    loc = runs[runs["generator"] == "locust"]
+    opn = runs[runs["generator"] == "openloop"]
+    if len(opn):
+        put("syncOpenMax", opn["arrival_sync_pct"].max(), 1)
+    lb = loc[loc["workload"] == "bursty"]
+    put("nBurstyLocust", len(lb), 0)
+    put("syncBurstyMin", lb["arrival_sync_pct"].min(), 0)
+    put("syncBurstyMedian", lb["arrival_sync_pct"].median(), 0)
+    put("syncLowBurstyMin", lb["arrival_sync_low_pct"].min(), 0)
+    put("syncLowBurstyMedian", lb["arrival_sync_low_pct"].median(), 0)
+    put("pFiftyLowBurstyMin", lb["lat_p50_low_ms"].min(), 0)
+    put("pFiftyLowBurstyMax", lb["lat_p50_low_ms"].max(), 0)
+    ob = opn[opn["workload"] == "bursty"]
+    if len(ob):
+        put("pFiftyLowOpenMax", ob["lat_p50_low_ms"].max(), 1)
+    put("syncBurstOneMax", lb["arrival_sync_burst1_pct"].max(), 0)
+    put("syncBurstOneMedian", lb["arrival_sync_burst1_pct"].median(), 0)
+    # Second burst of the closed-loop HPA runs: runs that still had (almost) ten
+    # pods against runs that had returned to two to four pods.
+    hb = lb[lb["config"] != "fixed"].merge(details[["run_id", "pods_at_burst2", "p50_burst2"]],
+                                           on="run_id")
+    hb = hb[~hb["config"].isin(["fixed", "fixed8"])]
+    keep, drop = hb[hb["pods_at_burst2"] >= 9], hb[hb["pods_at_burst2"] <= 4]
+    for nm, s in (("KeepTen", keep), ("Dropped", drop)):
+        put(f"n{nm}", len(s), 0)
+        put(f"sync{nm}Median", s["arrival_sync_burst2_pct"].median(), 0)
+        put(f"sync{nm}Min", s["arrival_sync_burst2_pct"].min(), 0)
+        put(f"sync{nm}Max", s["arrival_sync_burst2_pct"].max(), 0)
+        put(f"pFifty{nm}Median", s["p50_burst2"].median(), 0)
+        put(f"pFifty{nm}Min", s["p50_burst2"].min(), 0)
+        put(f"pFifty{nm}Max", s["p50_burst2"].max(), 0)
+    put("rhoSyncPfiftyBurstTwo", hb["arrival_sync_burst2_pct"].rank().corr(hb["p50_burst2"].rank()), 2)
+    # Steady main runs without synchronised arrivals (sensitivity check).
+    for c in MAIN:
+        s = loc[(loc["workload"] == "steady") & (loc["config"] == c)
+                & (loc["arrival_sync_pct"] < 50)]
+        put(f"nLoose{CFG[c]}Steady", len(s), 0)
+        put(f"slaLoose{CFG[c]}Steady", s["sla_violation_pct"].mean(), 1)
+    ls = loc[loc["workload"] == "steady"]
+    synced = ls[ls["arrival_sync_pct"] >= 50]
+    loose = ls[ls["arrival_sync_pct"] < 50]
+    put("nSteadyLocust", len(ls), 0)
+    put("nSteadySynced", len(synced), 0)
+    put("syncSteadyLooseMax", loose["arrival_sync_pct"].max(), 0)
+    put("syncSteadySyncedMin", synced["arrival_sync_pct"].min(), 0)
+    put("pFiftySteadySyncedMin", synced["lat_p50_ms"].min(), 0)
+    put("pFiftySteadySyncedMax", synced["lat_p50_ms"].max(), 0)
+    put("pFiftySteadyLooseMin", loose["lat_p50_ms"].min(), 0)
+    put("pFiftySteadyLooseMax", loose["lat_p50_ms"].max(), 0)
+    put("utilSteadySyncedMin", synced["cpu_util_pct_mean"].min(), 0)
+    put("utilSteadySyncedMax", synced["cpu_util_pct_mean"].max(), 0)
+    put("rhoSyncPfiftySteady", ls["arrival_sync_pct"].rank().corr(ls["lat_p50_ms"].rank()), 2)
+    for b, nm in (("main", "Old"), ("revision1", "New")):
+        s = ls[(ls["batch"] == b) & ls["config"].isin(MAIN)]
+        put(f"nSteadySynced{nm}", int((s["arrival_sync_pct"] >= 50).sum()), 0)
+        put(f"nSteadyMain{nm}", len(s), 0)
+    fs = ls[ls["config"] == "fixed"]
+    for b, nm in (("main", "Old"), ("revision1", "New")):
+        s = fs[fs["batch"] == b]
+        put(f"syncFixedSteady{nm}Min", s["arrival_sync_pct"].min(), 0)
+        put(f"syncFixedSteady{nm}Max", s["arrival_sync_pct"].max(), 0)
+
+    # Effect of the warned main runs on their cell means (kept in the analysis).
+    wr = main_runs[main_runs["run_id"].isin(warned)]
+    put("nGeneratorCpuWarningsMain", len(wr), 0)
+    if len(wr) == 1:
+        r = wr.iloc[0]
+        cellr = main_runs[(main_runs["config"] == r["config"]) & (main_runs["workload"] == r["workload"])]
+        put("warnRunSla", r["sla_violation_pct"], 1)
+        put("warnCellSla", cellr["sla_violation_pct"].mean(), 1)
+        put("warnCellSlaWithout", cellr[cellr["run_id"] != r["run_id"]]["sla_violation_pct"].mean(), 1)
+        put("warnRunRank", int((cellr["sla_violation_pct"] > r["sla_violation_pct"]).sum()) + 1, 0)
+
+    # Comparisons (Holm-adjusted Welch p-values) ------------------------------
+    main_cmp = comp[comp["study"] == "main"]
+    sig = main_cmp[(main_cmp["metric"] == "sla_violation_pct")
+                   & (main_cmp["p_welch_holm"] < 0.05)]
+    put("nSigSla", len(sig), 0)
+    put("nCmpSla", int((main_cmp["metric"] == "sla_violation_pct").sum()), 0)
+    for _, r in main_cmp.iterrows():
+        if r["metric"] not in ("sla_violation_pct", "pod_seconds", "lat_p95_ms", "lat_p95_all_ms"):
+            continue
+        short = METRIC[r["metric"]][0]
+        base = f"{short}{CFG[r['b']]}vs{CFG[r['a']]}{WL[r['workload']]}"
+        put(f"p{base}", r.get("p_welch_holm"), 3)
+        put(f"d{base}", r.get("diff"), METRIC[r["metric"]][1])
+        put(f"g{base}", r.get("g"), 1)
+    other = comp[comp["study"].isin(["ofat", "extra"])]
+    for _, r in other.iterrows():
+        if r["metric"] not in METRIC or r["a"] not in CFG or r["b"] not in CFG:
+            continue
+        short = METRIC[r["metric"]][0]
+        base = f"{short}{CFG[r['b']]}vs{CFG[r['a']]}{WL[r['workload']]}"
+        if f"d{base}" in macros:
+            continue
+        put(f"d{base}", r.get("diff"), METRIC[r["metric"]][1])
+        p = r.get("p_welch_holm", np.nan)
+        put(f"p{base}", p if not pd.isna(p) else r.get("p_welch"), 3)
+
+    # Batch check -----------------------------------------------------------------
+    bpath = OUT / "batch_check.csv"
+    if bpath.exists():
+        b = pd.read_csv(bpath)
+        if len(b):
+            put("nBatchCells", len(b), 0)
+            put("nBatchWithin", int(b["within_old_range"].sum()), 0)
+            put("batchMaxDiff", (b["sla_new"] - b["sla_old"]).abs().max(), 1)
+            put("nBatchHigher", int((b["sla_new"] > b["sla_old"]).sum()), 0)
+            if "p_welch_holm" in b:
+                put("nBatchSig", int((b["p_welch_holm"] < 0.05).sum()), 0)
+                put("batchMinP", b["p_welch_holm"].min(), 3)
+                pm = b["p_welch_holm"].min()
+                put("batchMinPRel", "<0.001" if pm < 0.001 else f"={pm:.3f}")
+    fp = runs[(runs["config"] == "fixed") & (runs["workload"] == "periodic")
+              & (runs["generator"] == "locust")]
+    for bt, nm in (("main", "Old"), ("revision1", "New")):
+        put(f"utilFixedPeriodic{nm}", fp[fp["batch"] == bt]["cpu_util_pct_mean"].mean(), 0)
+
+    TABLES.mkdir(parents=True, exist_ok=True)
+    lines = ["% Generated by analysis/paper_numbers.py from the raw data. Do not edit by hand."]
+    lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(macros.items())]
+    (TABLES / "numbers.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    details.to_csv(OUT / "run_details.csv", index=False)
+    print(f"{len(macros)} macros written to {(TABLES / 'numbers.tex').relative_to(REPO)}")
+
+
+if __name__ == "__main__":
+    main()

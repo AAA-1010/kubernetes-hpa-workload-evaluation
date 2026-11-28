@@ -65,7 +65,7 @@ def build_images(plan: dict) -> None:
     run(["docker", "pull", plan["locust_image"]], capture=False)
 
 
-def record_environment(plan: dict) -> None:
+def record_environment(plan: dict, name: str = "environment.json") -> None:
     def text(cmd):
         proc = run(cmd, check=False)
         return proc.stdout.strip() if proc.returncode == 0 else f"unavailable: {proc.stderr.strip()}"
@@ -102,19 +102,38 @@ def record_environment(plan: dict) -> None:
         "app_image_id": text(["docker", "image", "inspect", plan["app_image"], "--format", "{{.Id}}"]),
         "git_commit": text(["git", "-C", str(REPO), "rev-parse", "HEAD"]),
     }
-    out = REPO / "results" / "environment.json"
+    out = REPO / "results" / name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(env, indent=2), encoding="utf-8")
     log(f"environment recorded in {out.relative_to(REPO)}")
 
 
+def load_existing_images(plan: dict) -> None:
+    """Load the already-built app image into the cluster without rebuilding it,
+    so a re-created cluster runs exactly the same image as before."""
+    log("loading existing web app image " + plan["app_image"])
+    run(["kind", "load", "docker-image", plan["app_image"], "--name", plan["cluster_name"]],
+        capture=False)
+
+
 def main() -> None:
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--reuse-images", action="store_true",
+                        help="do not rebuild the app image; load the existing one")
+    parser.add_argument("--env-name", default="environment.json",
+                        help="file in results/ that receives the environment record")
+    args = parser.parse_args()
     require_tools(["docker", "kind", "kubectl", "git"])
     plan = load_plan()
     create_cluster(plan)
     install_metrics_server(plan)
-    build_images(plan)
-    record_environment(plan)
+    if args.reuse_images:
+        load_existing_images(plan)
+    else:
+        build_images(plan)
+    record_environment(plan, args.env_name)
     log("setup complete")
 
 

@@ -1,0 +1,43 @@
+{
+  "run_id": "responsive-drain__steady__r3",
+  "config": "responsive-drain",
+  "workload": "steady",
+  "rep": 3,
+  "order": 33,
+  "initial_replicas": 2,
+  "hpa_manifest": "k8s/hpa/responsive.yaml",
+  "base_manifest": "k8s/base/app-drain.yaml",
+  "batch": "revision1",
+  "generator": "locust",
+  "watchers": {
+    "pods_watch": {
+      "events": 47,
+      "errors": 0
+    },
+    "endpoints_watch": {
+      "events": 15,
+      "errors": 0
+    }
+  },
+  "host_start": 1795833679.1139097,
+  "host_end": 1795834282.1781611,
+  "docker_minus_host_s": 0.06814765930175781,
+  "locust_exit_code": 0,
+  "collector_errors": 0,
+  "max_sampling_gap_s": 5.013000011444092,
+  "on_mains_power_at_end": true,
+  "control_plane_restarts_before": {
+    "etcd-hpa-exp-control-plane": 0,
+    "kube-apiserver-hpa-exp-control-plane": 0,
+    "kube-controller-manager-hpa-exp-control-plane": 0,
+    "kube-scheduler-hpa-exp-control-plane": 0,
+    "metrics-server": 0
+  },
+  "control_plane_restarts_after": {
+    "etcd-hpa-exp-control-plane": 0,
+    "kube-apiserver-hpa-exp-control-plane": 0,
+    "kube-controller-manager-hpa-exp-control-plane": 0,
+    "kube-scheduler-hpa-exp-control-plane": 0,
+    "metrics-server": 0
+  }
+}

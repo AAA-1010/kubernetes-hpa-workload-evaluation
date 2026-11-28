@@ -1,0 +1,21 @@
+\begin{tabular}{lllrrrrrr}
+\toprule
+Study & Workload & Config. & $n$ & SLA viol.\ (\%) & p95$^{*}$ (ms) & Failed req. & Pod-s & Offered (\%) \\
+\midrule
+Graceful termination & Steady & Responsive & 5 & 4.1 $\pm$ 1.0 & 178 $\pm$ 86 & 6.2 $\pm$ 17.2 & 5271 $\pm$ 586 & 99.0 $\pm$ 0.5 \\
+ & Steady & Responsive + drain & 3 & 6.7 $\pm$ 5.1 & 282 $\pm$ 80 & 0.0 $\pm$ 0.0 & 4951 $\pm$ 825 & 99.5 $\pm$ 0.0 \\
+ & Bursty & Responsive & 5 & 21.1 $\pm$ 11.7 & 1886 $\pm$ 544 & 23.6 $\pm$ 4.0 & 3427 $\pm$ 200 & 90.0 $\pm$ 5.0 \\
+ & Bursty & Responsive + drain & 3 & 18.7 $\pm$ 4.5 & 1440 $\pm$ 209 & 0.0 $\pm$ 0.0 & 3387 $\pm$ 62 & 94.7 $\pm$ 4.2 \\
+ & Periodic & Responsive & 5 & 15.6 $\pm$ 10.1 & 751 $\pm$ 448 & 28.8 $\pm$ 12.5 & 4913 $\pm$ 241 & 98.0 $\pm$ 2.6 \\
+ & Periodic & Responsive + drain & 3 & 4.3 $\pm$ 1.9 & 233 $\pm$ 46 & 0.0 $\pm$ 0.0 & 4650 $\pm$ 106 & 100.3 $\pm$ 0.0 \\
+\midrule
+Cost-matched baseline & Steady & Fixed-8 & 2 & 8.6 (7.3--9.9) & 277 (272--283) & 0.0 & 4800 & 99.5 \\
+ & Bursty & Fixed-8 & 2 & 33.8 (33.3--34.3) & 426 (426--427) & 0.0 & 4800 & 100.2 (100.1--100.4) \\
+ & Periodic & Fixed-8 & 2 & 10.0 (1.9--18.1) & 538 (118--958) & 0.0 & 4800 & 99.2 (98.1--100.2) \\
+\midrule
+Open-loop generator (bursty) & Bursty & Fixed & 2 & 2.2 (0.7--3.7) & 82 (38--126) & 0.0 & 2400 & 100.0 \\
+ & Bursty & Default & 2 & 44.6 (33.4--55.8) & 8171 (6330--10011) & 3130.5 (95.0--6166.0) & 2240 (2180--2300) & 100.0 \\
+ & Bursty & Responsive & 2 & 49.4 (26.6--72.1) & 7846 (5627--10066) & 4806.5 (36.0--9577.0) & 2495 (1845--3145) & 100.0 \\
+ & Bursty & Balanced & 2 & 8.9 (8.0--9.8) & 1312 (973--1651) & 0.5 (0.0--1.0) & 3657 (3543--3771) & 100.0 \\
+\bottomrule
+\end{tabular}

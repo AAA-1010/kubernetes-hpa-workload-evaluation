@@ -26,6 +26,12 @@ from shapes import users_at  # noqa: E402
 CONFIG_ORDER = ["fixed", "default", "responsive", "balanced"]
 WORKLOAD_ORDER = ["steady", "bursty", "periodic"]
 BIN_S = 10
+# Alternative SLA thresholds for the sensitivity analysis (revision 1).
+SLA_ALTERNATIVES_MS = [150, 200, 300, 400, 500]
+# Failed requests are counted at the client timeout in the failure-inclusive
+# latency percentiles: a user who gets an error is at least as badly served
+# as one who waited the full timeout (workloads/locustfile.py, openloop.py).
+TIMEOUT_MS = 10_000.0
 
 
 def load_plan() -> dict:
@@ -76,6 +82,8 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
     ok = req[req["success"] == 1]
     total = len(req)
     m = {k: meta[k] for k in ("run_id", "config", "workload", "rep", "order")}
+    m["batch"] = meta.get("batch", "main")
+    m["generator"] = meta.get("generator", "locust")
     m["requests"] = total
     m["failures"] = total - len(ok)
     m["failure_pct"] = 100.0 * m["failures"] / total if total else float("nan")
@@ -86,6 +94,58 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
     m["lat_p99_ms"] = ok["latency_ms"].quantile(0.99)
     violations = (req["success"] == 0) | (req["latency_ms"] > sla)
     m["sla_violation_pct"] = 100.0 * violations.sum() / total if total else float("nan")
+    for thr in SLA_ALTERNATIVES_MS:
+        v = (req["success"] == 0) | (req["latency_ms"] > thr)
+        m[f"sla_viol_{thr}_pct"] = 100.0 * v.sum() / total if total else float("nan")
+    # Failure-inclusive ("user-perceived") latency: a failure counts as the 10 s
+    # timeout, or as its own duration when it took longer than that.
+    lat_all = req["latency_ms"].where(req["success"] == 1, req["latency_ms"].clip(lower=TIMEOUT_MS))
+    m["lat_p95_all_ms"] = lat_all.quantile(0.95)
+    m["lat_p99_all_ms"] = lat_all.quantile(0.99)
+    # Goodput: requests per second that succeeded within the SLA.
+    m["goodput_rps"] = (~violations).sum() / dur
+    # Offered load compared with the schedule (the closed-loop generator sends
+    # less than scheduled when responses are slow).
+    target = np.array([users_at(meta["workload"], t, plan) for t in range(dur)], dtype=float)
+    m["target_requests"] = float(target.sum())
+    m["offered_pct"] = 100.0 * total / target.sum()
+    spec_w = plan["workloads"][meta["workload"]]
+    if "bursts_s" in spec_w:
+        in_burst = np.zeros(len(req), dtype=bool)
+        target_burst = 0.0
+        for a, b in spec_w["bursts_s"]:
+            in_burst |= ((req["t"] >= a) & (req["t"] < b)).to_numpy()
+            target_burst += target[a:b].sum()
+        m["burst_offered_pct"] = 100.0 * in_burst.sum() / target_burst
+        bv = violations.to_numpy()[in_burst]
+        m["burst_sla_violation_pct"] = 100.0 * bv.mean() if len(bv) else float("nan")
+    else:
+        m["burst_offered_pct"] = m["burst_sla_violation_pct"] = float("nan")
+
+    # Arrival synchronisation: in each second with at least 10 requests, the share
+    # of that second's requests that started within its busiest 100 ms. Evenly
+    # spaced arrivals give 10%; users that all fire together give close to 100%.
+    sec = np.floor(req["t"].to_numpy()).astype(int)
+    phase = np.floor((req["t"].to_numpy() % 1.0) * 10).astype(int)
+    counts = pd.crosstab(sec, phase)
+    counts = counts[counts.sum(axis=1) >= 10]
+
+    def sync(a: float, b: float) -> float:
+        c = counts[(counts.index >= a) & (counts.index < b)]
+        return 100.0 * (c.max(axis=1) / c.sum(axis=1)).mean() if len(c) else float("nan")
+
+    m["arrival_sync_pct"] = sync(0, dur)
+    # The same for the quiet phase before the first burst (20 req/s, t = 40-110 s)
+    # and for each burst, with the median latency there.
+    nan = float("nan")
+    m["arrival_sync_low_pct"] = m["lat_p50_low_ms"] = nan
+    m["arrival_sync_burst1_pct"] = m["arrival_sync_burst2_pct"] = nan
+    if meta["workload"] == "bursty":
+        low = (req["t"] >= 40) & (req["t"] < 110)
+        m["arrival_sync_low_pct"] = sync(40, 110)
+        m["lat_p50_low_ms"] = req.loc[low & (req["success"] == 1), "latency_ms"].median()
+        for i, (a, b) in enumerate(plan["workloads"]["bursty"]["bursts_s"], start=1):
+            m[f"arrival_sync_burst{i}_pct"] = sync(a, b)
 
     in_run = cl[(cl["t"] >= 0) & (cl["t"] <= dur)]
     t = cl["t"].to_numpy()
@@ -101,7 +161,7 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
 
     onsets = plan["workloads"][meta["workload"]]["onsets_s"]
     bounds = onsets[1:] + [dur]
-    if meta["config"] == "fixed":
+    if not meta.get("hpa_manifest"):  # fixed replica counts: nothing scales
         m["scale_up_delay_s"] = m["ready_delay_s"] = float("nan")
     else:
         d_spec = [first_increase_delay(cl, "spec_replicas", o, b) for o, b in zip(onsets, bounds)]
@@ -153,7 +213,8 @@ def fmt(mean: float, std: float, digits: int = 1) -> str:
 
 
 def write_tables(summary: pd.DataFrame) -> None:
-    """One compact table: rows are workload x configuration, cells are mean +- std over runs."""
+    """Main results table: rows are workload x configuration (the four main
+    configurations, Locust generator), cells are mean +- std over runs."""
     TABLES.mkdir(parents=True, exist_ok=True)
     columns = [
         ("lat_p50_ms", "p50 (ms)", 0),
@@ -175,6 +236,38 @@ def write_tables(summary: pd.DataFrame) -> None:
     (TABLES / "results.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def health_metrics(run_dir: Path, meta: dict, cl: pd.DataFrame, plan: dict) -> dict:
+    """Pod health during the run: probe failures and liveness restarts (from the
+    Kubernetes events), the time the HPA had no CPU value to act on, and the
+    fewest ready pods after the first 30 s."""
+    dur = plan["duration_s"]
+    h = {"readiness_failures": 0, "liveness_failures": 0, "liveness_restarts": 0}
+    ev_path = run_dir / "events.json"
+    if not ev_path.exists():  # the first session did not save events
+        h = {k: float("nan") for k in h}
+    else:
+        ev = json.loads(ev_path.read_text(encoding="utf-8"))
+        items = ev.get("items", []) if isinstance(ev, dict) else ev
+        for e in items:
+            msg, n = e.get("message") or "", int(e.get("count") or 1)
+            if e.get("reason") == "Unhealthy" and msg.startswith("Readiness probe failed"):
+                h["readiness_failures"] += n
+            elif e.get("reason") == "Unhealthy" and msg.startswith("Liveness probe failed"):
+                h["liveness_failures"] += n
+            elif e.get("reason") == "Killing" and "failed liveness probe" in msg:
+                h["liveness_restarts"] += n
+    in_run = cl[(cl["t"] >= 0) & (cl["t"] <= dur)]
+    if meta.get("hpa_manifest") and len(in_run) > 1:
+        gap = np.diff(in_run["t"].to_numpy(), append=dur)
+        unknown = pd.to_numeric(in_run["hpa_cpu_pct"], errors="coerce").isna().to_numpy()
+        h["hpa_metric_unknown_s"] = float(gap[unknown].sum())
+    else:
+        h["hpa_metric_unknown_s"] = float("nan")
+    late = in_run[in_run["t"] >= 30]
+    h["pods_ready_min"] = float(late["pods_ready"].min()) if not late.empty else float("nan")
+    return h
+
+
 def main() -> None:
     plan = load_plan()
     rows, series = [], []
@@ -182,7 +275,9 @@ def main() -> None:
         if not (run_dir / "done.json").exists() or "__calibration__" in run_dir.name:
             continue
         meta, req, cl = load_run(run_dir, plan)
-        rows.append(run_metrics(meta, req, cl, plan))
+        row = run_metrics(meta, req, cl, plan)
+        row.update(health_metrics(run_dir, meta, cl, plan))
+        rows.append(row)
         series.append(timeseries(meta, req, cl, plan))
     if not rows:
         sys.exit("No finished runs found in results/raw.")
@@ -192,7 +287,8 @@ def main() -> None:
     runs.to_csv(OUT / "run_metrics.csv", index=False)
     pd.concat(series).to_csv(OUT / "timeseries.csv", index=False)
 
-    metrics = [c for c in runs.columns if c not in ("run_id", "config", "workload", "rep", "order")]
+    metrics = [c for c in runs.columns
+               if c not in ("run_id", "config", "workload", "rep", "order", "batch", "generator")]
     agg = runs.groupby(["config", "workload"])[metrics].agg(["mean", "std", "count"])
     agg.columns = [f"{a}_{b}" for a, b in agg.columns]
     summary = agg.reset_index()
