@@ -12,6 +12,7 @@ Usage:
   python experiment/run_experiments.py                   # full matrix
   python experiment/run_experiments.py --only default:bursty --reps 1
   python experiment/run_experiments.py --revision --dry-run   # runs added in revision 1
+  python experiment/run_experiments.py --batch revision2      # runs added in revision 2
 """
 
 import argparse
@@ -23,7 +24,7 @@ from pathlib import Path
 
 from collector import Collector
 from watcher import start_watchers, stop_watchers
-from common import RAW_DIR, REPO, kubectl_json, load_plan, log, require_tools, run
+from common import PLAN_PATH, RAW_DIR, REPO, kubectl_json, load_plan, log, require_tools, run
 
 sys.path.insert(0, str(REPO / "workloads"))
 from shapes import duration_s  # noqa: E402
@@ -37,9 +38,9 @@ def build_matrix(plan: dict, reps: int) -> list[tuple[str, str, int]]:
     return runs
 
 
-def build_revision_matrix(plan: dict) -> list[tuple[str, str, int]]:
-    """Runs added in revision 1 (plan.json "revision"), shuffled together."""
-    rev = plan["revision"]
+def build_revision_matrix(plan: dict, key: str = "revision") -> list[tuple[str, str, int]]:
+    """Runs of one added batch (plan.json "revision", "revision2", ...), shuffled together."""
+    rev = plan[key]
     runs = [(c, w, r) for block in rev["blocks"] for c in block["configs"]
             for w in block["workloads"] for r in block["reps"]]
     random.Random(rev["seed"]).shuffle(runs)
@@ -56,11 +57,33 @@ def wait_until(check, timeout: float, what: str, interval: float = 3) -> None:
 
 
 def reset_environment(plan: dict, replicas: int, hpa_manifest: str | None,
-                      base_manifest: str = "k8s/base/app.yaml") -> None:
+                      base_manifest: str = "k8s/base/app.yaml", cfg: dict | None = None) -> None:
     ns = plan["namespace"]
+    cfg = cfg or {}
     run(["kubectl", "delete", "namespace", ns, "--ignore-not-found", "--wait=true",
          "--timeout=240s"])
+    if plan.get("testbed") == "aws":  # the predictive scaler's namespace (revision 2)
+        run(["kubectl", "delete", "namespace", "hpa-ctl", "--ignore-not-found", "--wait=true",
+             "--timeout=240s"])
     run(["kubectl", "apply", "-f", str(REPO / base_manifest)])
+    # Testbed B (revision 2): image hpa-web:1.1 (same /work code, adds /io and
+    # /mem) and per-configuration environment variables of the app.
+    if plan.get("app_image") and plan["app_image"] != "hpa-web:1.0":
+        run(["kubectl", "set", "image", "deployment/web", "-n", ns, f"web={plan['app_image']}"])
+    if cfg.get("env"):
+        run(["kubectl", "set", "env", "deployment/web", "-n", ns,
+             *[f"{k}={v}" for k, v in cfg["env"].items()]])
+    if cfg.get("resources"):  # e.g. a higher memory limit for the /mem workload
+        r = cfg["resources"]
+        run(["kubectl", "set", "resources", "deployment/web", "-n", ns,
+             f"--requests={r['requests']}", f"--limits={r['limits']}"])
+    for extra in cfg.get("extra_manifests", []):  # e.g. the predictive autoscaler
+        run(["kubectl", "apply", "-f", str(REPO / extra)])
+    if cfg.get("scaler_script"):
+        run(["kubectl", "create", "configmap", "predictive-scaler", "-n", "hpa-ctl",
+             f"--from-file=scaler.py={REPO / cfg['scaler_script']}"])
+        run(["kubectl", "rollout", "status", "deployment/predictive-scaler", "-n", "hpa-ctl",
+             "--timeout=240s"])
     run(["kubectl", "scale", "deployment", "web", "-n", ns, f"--replicas={replicas}"])
     run(["kubectl", "rollout", "status", "deployment/web", "-n", ns, "--timeout=240s"])
 
@@ -140,7 +163,13 @@ def control_plane_restarts() -> dict:
 
 
 def clock_offset_s(plan: dict) -> float:
-    """Docker VM clock minus host clock, used to align the two time sources."""
+    """Docker VM clock minus host clock, used to align the two time sources.
+
+    On testbed B every machine synchronises with the Amazon Time Sync Service
+    (chrony), so the offset is measured by the bootstrap script instead and 0
+    is recorded here."""
+    if plan.get("testbed") == "aws":
+        return 0.0
     before = time.time()
     proc = run(["docker", "exec", f"{plan['cluster_name']}-control-plane", "date", "+%s.%N"])
     after = time.time()
@@ -148,7 +177,7 @@ def clock_offset_s(plan: dict) -> float:
 
 
 def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
-            replicas_override: int | None = None, revision: bool = False) -> bool:
+            replicas_override: int | None = None, batch: str = "main") -> bool:
     run_id = f"{config}__{workload}__r{rep}"
     out_dir = RAW_DIR / run_id
     if (out_dir / "done.json").exists():
@@ -163,21 +192,25 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
     replicas = replicas_override or cfg["initial_replicas"]
     log(f"run {order}: {run_id} - resetting environment ({replicas} pods)")
     base = cfg.get("base", "k8s/base/app.yaml")
-    reset_environment(plan, replicas, cfg["hpa"], base)
+    reset_environment(plan, replicas, cfg["hpa"], base, cfg)
 
     offset = clock_offset_s(plan)
     restarts_before = control_plane_restarts()
     collector = Collector(plan["namespace"], out_dir / "cluster.csv", plan["sample_interval_s"])
     rel = out_dir.relative_to(REPO).as_posix()
+    net = plan.get("docker_network", "kind")
+    plan_in_container = "/work/" + PLAN_PATH.relative_to(REPO).as_posix()
+    endpoint = cfg.get("endpoint", "/work")
     if cfg.get("generator") == "openloop":
         # Same image, network and CPU limit as Locust; only the loop differs.
         cmd = [
             "docker", "run", "--rm", "--name", f"openloop-{config}-{workload}-r{rep}",
-            "--network", "kind", "--cpus", str(plan["locust_cpus"]),
+            "--network", net, "--cpus", str(plan["locust_cpus"]),
             "--mount", f"type=bind,source={REPO},target=/work",
             "-w", "/work/workloads", "--entrypoint", "python",
             "-e", f"WORKLOAD={workload}",
-            "-e", "PLAN_PATH=/work/experiment/plan.json",
+            "-e", f"PLAN_PATH={plan_in_container}",
+            "-e", f"ENDPOINT={endpoint}",
             "-e", f"REQUEST_LOG=/work/{rel}/requests.csv",
             "-e", f"TARGET_HOST={plan['target_host']}",
             plan["locust_image"], "/work/workloads/openloop.py",
@@ -185,15 +218,17 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
     else:
         cmd = [
             "docker", "run", "--rm", "--name", f"locust-{config}-{workload}-r{rep}",
-            "--network", "kind", "--cpus", str(plan["locust_cpus"]),
+            "--network", net, "--cpus", str(plan["locust_cpus"]),
             "--mount", f"type=bind,source={REPO},target=/work",
             "-w", "/work/workloads",
             "-e", f"WORKLOAD={workload}",
-            "-e", "PLAN_PATH=/work/experiment/plan.json",
+            "-e", f"PLAN_PATH={plan_in_container}",
+            "-e", f"ENDPOINT={endpoint}",
             "-e", f"REQUEST_LOG=/work/{rel}/requests.csv",
+            "-e", f"TARGET_HOSTS={plan['target_host']}",
             plan["locust_image"],
             "-f", "/work/workloads/locustfile.py", "--headless",
-            "--host", plan["target_host"], "--only-summary",
+            "--host", plan["target_host"].split(",")[0], "--only-summary",
             "--csv", f"/work/{rel}/locust", "--loglevel", "WARNING",
         ]
     watchers = start_watchers(plan["namespace"], out_dir)
@@ -209,14 +244,27 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
     events = run(["kubectl", "get", "events", "-n", plan["namespace"], "-o", "json"],
                  check=False, timeout=30)
     (out_dir / "events.json").write_text(events.stdout or "{}", encoding="utf-8")
+    if cfg.get("scaler_script"):
+        scaler = run(["kubectl", "logs", "deployment/predictive-scaler", "-n", "hpa-ctl"],
+                     check=False, timeout=30)
+        (out_dir / "scaler_log.jsonl").write_text(scaler.stdout or "", encoding="utf-8")
+    # Revision 2: the web container exactly as it ran (image, environment,
+    # resources), so per-configuration settings can be verified from the data.
+    try:
+        c = kubectl_json(["get", "deployment", "web", "-n", plan["namespace"]])
+        c = c["spec"]["template"]["spec"]["containers"][0]
+        web_container = {k: c.get(k) for k in ("image", "env", "resources")}
+    except Exception as exc:  # noqa: BLE001 - metadata only; the run itself is valid
+        web_container = {"error": str(exc)}
 
     (out_dir / "locust_stdout.txt").write_text((proc.stdout or "") + (proc.stderr or ""),
                                               encoding="utf-8")
     meta = {
         "run_id": run_id, "config": config, "workload": workload, "rep": rep,
         "order": order, "initial_replicas": replicas, "hpa_manifest": cfg["hpa"],
-        "base_manifest": base, "batch": "revision1" if revision else "main",
-        "generator": cfg.get("generator", "locust"),
+        "base_manifest": base, "batch": batch,
+        "generator": cfg.get("generator", "locust"), "endpoint": endpoint,
+        "testbed": plan.get("testbed", "laptop"), "web_container": web_container,
         "watchers": watch_stats,
         "host_start": started, "host_end": finished, "docker_minus_host_s": offset,
         "locust_exit_code": proc.returncode, "collector_errors": collector.errors,
@@ -264,6 +312,7 @@ def main() -> None:
     parser.add_argument("--reps", type=int, help="override the number of repetitions")
     parser.add_argument("--revision", action="store_true",
                         help="run the runs added in revision 1 (plan.json \"revision\")")
+    parser.add_argument("--batch", help="run an added batch by its plan.json key, e.g. revision2")
     args = parser.parse_args()
 
     plan = load_plan()
@@ -274,8 +323,10 @@ def main() -> None:
         ok = run_one(plan, "fixed", "calibration", 1, 1, replicas_override=replicas)
         sys.exit(0 if ok else 1)
 
-    if args.revision:
-        runs = build_revision_matrix(plan)
+    key = args.batch or ("revision" if args.revision else None)
+    batch = plan[key].get("batch", key) if key else "main"
+    if key:
+        runs = build_revision_matrix(plan, key)
     else:
         runs = build_matrix(plan, args.reps or plan["repetitions"])
     if args.only:
@@ -290,13 +341,13 @@ def main() -> None:
         return
 
     require_tools(["docker", "kubectl"])
-    if args.revision and not (REPO / "results" / "environment_revision1.json").exists():
+    if key and not (REPO / "results" / f"environment_{batch}.json").exists():
         from setup_cluster import record_environment
-        record_environment(plan, "environment_revision1.json")
+        record_environment(plan, f"environment_{batch}.json")
 
     def attempt(i, c, w, r) -> bool:
         try:
-            return run_one(plan, c, w, r, i, revision=args.revision)
+            return run_one(plan, c, w, r, i, batch=batch)
         except Exception as exc:  # keep going; the run is retried below
             log(f"run {i}: {c}__{w}__r{r} - ERROR: {exc}")
             return False

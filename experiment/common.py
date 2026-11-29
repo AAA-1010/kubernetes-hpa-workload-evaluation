@@ -1,6 +1,7 @@
 """Shared helpers for the experiment scripts (paths, plan loading, kubectl)."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -8,8 +9,10 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PLAN_PATH = REPO / "experiment" / "plan.json"
-RAW_DIR = REPO / "results" / "raw"
+# Testbed A (the laptop) uses the defaults. Testbed B (AWS, revision 2) sets
+# HPA_PLAN=experiment/plan_aws.json and HPA_RAW=results/testbed_b/raw.
+PLAN_PATH = REPO / os.environ.get("HPA_PLAN", "experiment/plan.json")
+RAW_DIR = REPO / os.environ.get("HPA_RAW", "results/raw")
 
 
 def load_plan() -> dict:

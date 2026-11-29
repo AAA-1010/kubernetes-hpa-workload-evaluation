@@ -4,6 +4,10 @@ Environment variables (set by experiment/run_experiments.py):
   WORKLOAD     steady | bursty | periodic
   PLAN_PATH    path to experiment/plan.json
   REQUEST_LOG  CSV file that receives one row per request
+  TARGET_HOSTS optional comma-separated base URLs (testbed B: one per worker
+               node); each request goes to a randomly chosen one. Unset or a
+               single URL: every request goes to Locust's --host, as on the
+               laptop.
 
 Every request is logged individually (start time, latency, success), so
 percentiles and SLA violations are computed from raw data rather than from
@@ -13,6 +17,7 @@ Locust's aggregated statistics.
 import csv
 import json
 import os
+import random
 import threading
 import time
 
@@ -24,6 +29,8 @@ WORKLOAD = os.environ.get("WORKLOAD", "steady")
 with open(os.environ.get("PLAN_PATH", "experiment/plan.json"), encoding="utf-8") as fh:
     PLAN = json.load(fh)
 DURATION = duration_s(WORKLOAD, PLAN)
+ENDPOINT = os.environ.get("ENDPOINT", "/work")  # /io or /mem on testbed B (revision 2)
+TARGETS = [h.strip().rstrip("/") for h in os.environ.get("TARGET_HOSTS", "").split(",") if h.strip()]
 
 _log_lock = threading.Lock()
 _log_file = None
@@ -74,7 +81,11 @@ class WebUser(HttpUser):
         # so kube-proxy spreads requests across all ready pods, including pods
         # added by the autoscaler during the run. With keep-alive, users would
         # stay pinned to the pods that existed when they connected.
-        self.client.get("/work", name="/work", headers={"Connection": "close"}, timeout=10)
+        if len(TARGETS) > 1:
+            url = random.choice(TARGETS) + ENDPOINT
+        else:
+            url = ENDPOINT
+        self.client.get(url, name=ENDPOINT, headers={"Connection": "close"}, timeout=10)
 
 
 class WorkloadShape(LoadTestShape):

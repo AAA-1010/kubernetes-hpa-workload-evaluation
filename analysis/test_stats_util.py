@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from stats_util import hedges_g, holm, mean_ci95, permutation_p, t_ppf975, t_sf2, welch
+from stats_util import bh, min_detectable_d, t_ppf_upper, hedges_g, holm, mean_ci95, permutation_p, t_ppf975, t_sf2, welch
 
 
 def close(a, b, tol=1e-3):
@@ -41,6 +41,14 @@ def main() -> None:
 
     # Holm: p = (0.01, 0.04, 0.03) -> (0.03, 0.06, 0.06).
     np.testing.assert_allclose(holm([0.01, 0.04, 0.03]), [0.03, 0.06, 0.06])
+    # Benjamini-Hochberg: sorted 0.01, 0.03, 0.04 -> 0.03, 0.04, 0.04
+    np.testing.assert_allclose(bh([0.01, 0.04, 0.03]), [0.03, 0.04, 0.04])
+    np.testing.assert_allclose(bh([0.5]), [0.5])
+    # t quantiles: t_{0.975, 8} = 2.306, t_{0.80, 8} = 0.889 (tables)
+    close(t_ppf_upper(0.025, 8), 2.306)
+    close(t_ppf_upper(0.20, 8), 0.889)
+    # 5 vs 5 runs, alpha 0.05, power 0.8: d of about 2.0
+    close(min_detectable_d(5, 5), (2.306 + 0.889) * (0.4 ** 0.5), 2e-3)
 
     # Hedges' g of two groups one pooled SD apart (n = 5 each) is 1 * (1 - 3/31).
     g = hedges_g([0, 1, 2, 3, 4], [1.5811, 2.5811, 3.5811, 4.5811, 5.5811])

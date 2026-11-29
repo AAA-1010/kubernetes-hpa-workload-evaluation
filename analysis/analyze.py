@@ -7,9 +7,13 @@ Outputs: results/processed/run_metrics.csv     one row per run
          paper/tables/*.tex                    LaTeX tables used in the article
 
 Usage:  python analysis/analyze.py
+        Testbed B (revision 2): HPA_PLAN=experiment/plan_aws.json
+        HPA_RAW=results/testbed_b/raw HPA_OUT=results/testbed_b/processed
+        python analysis/analyze.py   (the LaTeX tables are then not rewritten)
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -17,11 +21,13 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parent.parent
-RAW = REPO / "results" / "raw"
-OUT = REPO / "results" / "processed"
+RAW = REPO / os.environ.get("HPA_RAW", "results/raw")
+OUT = REPO / os.environ.get("HPA_OUT", "results/processed")
+PLAN = REPO / os.environ.get("HPA_PLAN", "experiment/plan.json")
+TESTBED_A = "HPA_RAW" not in os.environ
 TABLES = REPO / "paper" / "tables"
 sys.path.insert(0, str(REPO / "workloads"))
-from shapes import users_at  # noqa: E402
+from shapes import duration_s, users_at  # noqa: E402
 
 CONFIG_ORDER = ["fixed", "default", "responsive", "balanced"]
 WORKLOAD_ORDER = ["steady", "bursty", "periodic"]
@@ -32,10 +38,15 @@ SLA_ALTERNATIVES_MS = [150, 200, 300, 400, 500]
 # latency percentiles: a user who gets an error is at least as badly served
 # as one who waited the full timeout (workloads/locustfile.py, openloop.py).
 TIMEOUT_MS = 10_000.0
+# Node-level cost model (revision 2): a c7i-flex.large node (2 vCPU) has about
+# 1.9 vCPU allocatable; after the per-node system pods (kube-proxy, Flannel)
+# seven web pods with a 250m CPU request fit on one node.
+PODS_PER_NODE = 7
+CA_UNNEEDED_S = 600
 
 
 def load_plan() -> dict:
-    return json.loads((REPO / "experiment" / "plan.json").read_text(encoding="utf-8"))
+    return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
 def load_run(run_dir: Path, plan: dict):
@@ -44,7 +55,7 @@ def load_run(run_dir: Path, plan: dict):
     t0_host = t0_docker - meta["docker_minus_host_s"]
     req = pd.read_csv(run_dir / "requests.csv")
     req["t"] = req["start_ts"] - t0_docker
-    req = req[(req["t"] >= 0) & (req["t"] < plan["duration_s"])].copy()
+    req = req[(req["t"] >= 0) & (req["t"] < duration_s(meta["workload"], plan))].copy()
     cl = pd.read_csv(run_dir / "cluster.csv")
     cl["t"] = cl["ts"] - t0_host
     return meta, req, cl
@@ -77,7 +88,7 @@ def first_increase_delay(cl: pd.DataFrame, column: str, onset: float, until: flo
 
 
 def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> dict:
-    dur = plan["duration_s"]
+    dur = duration_s(meta["workload"], plan)
     sla = plan["sla_ms"]
     ok = req[req["success"] == 1]
     total = len(req)
@@ -152,6 +163,16 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
     m["pods_ready_mean"] = in_run["pods_ready"].mean()
     m["pods_ready_max"] = in_run["pods_ready"].max()
     m["pod_seconds"] = step_integral(t, cl["pods_allocated"].to_numpy(dtype=float), 0, dur)
+    # Revision 2: node-level capacity. Pods are packed onto 2-vCPU nodes
+    # (PODS_PER_NODE web pods each, by CPU request); node_seconds adds and
+    # removes nodes the moment they are needed, node_seconds_ca keeps a node
+    # until it has been unneeded for CA_UNNEEDED_S, as the Kubernetes Cluster
+    # Autoscaler does by default (scale-down-unneeded-time 10 min).
+    pods = cl["pods_allocated"].to_numpy(dtype=float)
+    need = np.maximum(1, np.ceil(pods / PODS_PER_NODE))
+    m["node_seconds"] = step_integral(t, need, 0, dur)
+    held = np.array([need[(t >= ti - CA_UNNEEDED_S) & (t <= ti)].max() for ti in t])
+    m["node_seconds_ca"] = step_integral(t, held, 0, dur)
 
     spec = cl[(cl["t"] >= 0) & (cl["t"] <= dur)]["spec_replicas"].to_numpy()
     diffs = np.diff(spec) if len(spec) > 1 else np.array([])
@@ -161,7 +182,8 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
 
     onsets = plan["workloads"][meta["workload"]]["onsets_s"]
     bounds = onsets[1:] + [dur]
-    if not meta.get("hpa_manifest"):  # fixed replica counts: nothing scales
+    scales = meta.get("hpa_manifest") or meta["config"].startswith("predictive")
+    if not scales:  # fixed replica counts: nothing scales
         m["scale_up_delay_s"] = m["ready_delay_s"] = float("nan")
     else:
         d_spec = [first_increase_delay(cl, "spec_replicas", o, b) for o, b in zip(onsets, bounds)]
@@ -182,7 +204,7 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
 
 
 def timeseries(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> pd.DataFrame:
-    dur = plan["duration_s"]
+    dur = duration_s(meta["workload"], plan)
     edges = np.arange(0, dur + BIN_S, BIN_S)
     req = req.assign(bin=pd.cut(req["t"], edges, right=False, labels=edges[:-1]))
     grouped = req.groupby("bin", observed=False)
@@ -240,7 +262,7 @@ def health_metrics(run_dir: Path, meta: dict, cl: pd.DataFrame, plan: dict) -> d
     """Pod health during the run: probe failures and liveness restarts (from the
     Kubernetes events), the time the HPA had no CPU value to act on, and the
     fewest ready pods after the first 30 s."""
-    dur = plan["duration_s"]
+    dur = duration_s(meta["workload"], plan)
     h = {"readiness_failures": 0, "liveness_failures": 0, "liveness_restarts": 0}
     ev_path = run_dir / "events.json"
     if not ev_path.exists():  # the first session did not save events
@@ -293,7 +315,8 @@ def main() -> None:
     agg.columns = [f"{a}_{b}" for a, b in agg.columns]
     summary = agg.reset_index()
     summary.to_csv(OUT / "summary.csv", index=False)
-    write_tables(summary)
+    if TESTBED_A:
+        write_tables(summary)
     print(f"{len(runs)} runs analysed -> {OUT.relative_to(REPO)} and {TABLES.relative_to(REPO)}")
 
 

@@ -100,6 +100,54 @@
       "generator": "openloop",
       "revision": true,
       "_comment": "Same as balanced, driven by the open-loop generator (workloads/openloop.py)."
+    },
+    "fx-t80-udef-d300": {
+      "hpa": "k8s/hpa/fx-t80-udef-d300.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "2x2x2 factorial (revision 2): target 80%, scale-up default, scale-down window 300 s."
+    },
+    "fx-t80-udef-d60": {
+      "hpa": "k8s/hpa/fx-t80-udef-d60.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "2x2x2 factorial (revision 2): target 80%, scale-up default, scale-down window 60 s."
+    },
+    "fx-t80-u2p-d300": {
+      "hpa": "k8s/hpa/fx-t80-u2p-d300.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "2x2x2 factorial (revision 2): target 80%, scale-up 2 pods/15 s, scale-down window 300 s."
+    },
+    "fx-t80-u2p-d60": {
+      "hpa": "k8s/hpa/fx-t80-u2p-d60.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "2x2x2 factorial (revision 2): target 80%, scale-up 2 pods/15 s, scale-down window 60 s."
+    },
+    "fx-t50-udef-d300": {
+      "hpa": "k8s/hpa/fx-t50-udef-d300.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "2x2x2 factorial (revision 2): target 50%, scale-up default, scale-down window 300 s."
+    },
+    "fx-t50-udef-d60": {
+      "hpa": "k8s/hpa/fx-t50-udef-d60.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "2x2x2 factorial (revision 2): target 50%, scale-up default, scale-down window 60 s."
+    },
+    "fx-t50-u2p-d300": {
+      "hpa": "k8s/hpa/fx-t50-u2p-d300.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "2x2x2 factorial (revision 2): target 50%, scale-up 2 pods/15 s, scale-down window 300 s."
+    },
+    "fx-t50-u2p-d60": {
+      "hpa": "k8s/hpa/fx-t50-u2p-d60.yaml",
+      "initial_replicas": 2,
+      "revision": true,
+      "_comment": "2x2x2 factorial (revision 2): target 50%, scale-up 2 pods/15 s, scale-down window 60 s."
     }
   },
   "workloads": {
@@ -226,6 +274,36 @@
         "reps": [
           1,
           2
+        ]
+      }
+    ],
+    "batch": "revision1"
+  },
+  "revision2": {
+    "_comment": "Runs added in revision 2 on the laptop (testbed A): a 2x2x2 factorial design of CPU target, scale-up rule and scale-down window under the bursty workload, all corners run in one session.",
+    "seed": 20261129,
+    "batch": "revision2",
+    "blocks": [
+      {
+        "configs": [
+          "fx-t80-udef-d300",
+          "fx-t80-udef-d60",
+          "fx-t80-u2p-d300",
+          "fx-t80-u2p-d60",
+          "fx-t50-udef-d300",
+          "fx-t50-udef-d60",
+          "fx-t50-u2p-d300",
+          "fx-t50-u2p-d60"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
         ]
       }
     ]

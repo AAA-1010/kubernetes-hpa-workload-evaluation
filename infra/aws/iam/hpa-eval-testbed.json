@@ -1,0 +1,216 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOnlyInMumbai",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeAccountAttributes",
+        "ec2:DescribeAvailabilityZones",
+        "ec2:DescribeImages",
+        "ec2:DescribeInstanceAttribute",
+        "ec2:DescribeInstanceCreditSpecifications",
+        "ec2:DescribeInstanceStatus",
+        "ec2:DescribeInstanceTypes",
+        "ec2:DescribeInstanceTypeOfferings",
+        "ec2:DescribeInstances",
+        "ec2:DescribeInternetGateways",
+        "ec2:DescribeKeyPairs",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribePrefixLists",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroupRules",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeTags",
+        "ec2:DescribeVolumes",
+        "ec2:DescribeVpcAttribute",
+        "ec2:DescribeVpcs",
+        "servicequotas:GetServiceQuota"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1"
+        }
+      }
+    },
+    {
+      "Sid": "ReadPricesAndOwnSpend",
+      "Effect": "Allow",
+      "Action": [
+        "pricing:GetProducts",
+        "ce:GetCostAndUsage"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CreateOnlyTaggedTestbedResources",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateInternetGateway",
+        "ec2:CreateRouteTable",
+        "ec2:CreateSecurityGroup",
+        "ec2:CreateSubnet",
+        "ec2:CreateVpc",
+        "ec2:ImportKeyPair"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:internet-gateway/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:key-pair/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:route-table/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:security-group/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:subnet/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:vpc/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "hpa-eval"
+        }
+      }
+    },
+    {
+      "Sid": "UseAndChangeOnlyTestbedResources",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AssociateRouteTable",
+        "ec2:AttachInternetGateway",
+        "ec2:AuthorizeSecurityGroupEgress",
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:CreateRoute",
+        "ec2:CreateRouteTable",
+        "ec2:CreateSecurityGroup",
+        "ec2:CreateSubnet",
+        "ec2:DeleteInternetGateway",
+        "ec2:DeleteKeyPair",
+        "ec2:DeleteRoute",
+        "ec2:DeleteRouteTable",
+        "ec2:DeleteSecurityGroup",
+        "ec2:DeleteSubnet",
+        "ec2:DeleteVpc",
+        "ec2:DetachInternetGateway",
+        "ec2:DisassociateRouteTable",
+        "ec2:GetConsoleOutput",
+        "ec2:ModifyInstanceAttribute",
+        "ec2:ModifySecurityGroupRules",
+        "ec2:ModifySubnetAttribute",
+        "ec2:ModifyVpcAttribute",
+        "ec2:RebootInstances",
+        "ec2:ReplaceRoute",
+        "ec2:RevokeSecurityGroupEgress",
+        "ec2:RevokeSecurityGroupIngress",
+        "ec2:StartInstances",
+        "ec2:StopInstances",
+        "ec2:TerminateInstances"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:instance/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:internet-gateway/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:key-pair/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:route-table/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:security-group/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:security-group-rule/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:subnet/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:vpc/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "hpa-eval"
+        }
+      }
+    },
+    {
+      "Sid": "AddRulesToTestbedSecurityGroupOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupEgress",
+        "ec2:AuthorizeSecurityGroupIngress"
+      ],
+      "Resource": "arn:aws:ec2:ap-south-1:ACCOUNT_ID:security-group-rule/*"
+    },
+    {
+      "Sid": "TagResourcesOnlyWhileCreatingThem",
+      "Effect": "Allow",
+      "Action": "ec2:CreateTags",
+      "Resource": [
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:instance/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:internet-gateway/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:key-pair/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:network-interface/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:route-table/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:security-group-rule/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:security-group/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:subnet/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:volume/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:vpc/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:CreateAction": [
+            "AuthorizeSecurityGroupEgress",
+            "AuthorizeSecurityGroupIngress",
+            "CreateInternetGateway",
+            "CreateRouteTable",
+            "CreateSecurityGroup",
+            "CreateSubnet",
+            "CreateVpc",
+            "ImportKeyPair",
+            "RunInstances"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "LaunchOnlyTaggedTwoVcpuImdsV2Instances",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:ap-south-1:ACCOUNT_ID:instance/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "hpa-eval",
+          "ec2:InstanceType": [
+            "c7i-flex.large",
+            "m7i-flex.large"
+          ],
+          "ec2:MetadataHttpTokens": "required"
+        }
+      }
+    },
+    {
+      "Sid": "VolumesAndInterfacesOfThoseInstances",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": [
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:volume/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:network-interface/*"
+      ]
+    },
+    {
+      "Sid": "LaunchIntoTestbedNetworkOnly",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": [
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:security-group/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:subnet/*",
+        "arn:aws:ec2:ap-south-1:ACCOUNT_ID:key-pair/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "hpa-eval"
+        }
+      }
+    },
+    {
+      "Sid": "LaunchOnlyCanonicalUbuntuImages",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:ap-south-1::image/*",
+      "Condition": {
+        "StringEquals": {
+          "ec2:Owner": "099720109477"
+        }
+      }
+    }
+  ]
+}

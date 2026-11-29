@@ -143,3 +143,38 @@ def holm(pvalues) -> np.ndarray:
         running = max(running, (m - rank) * p[i])
         adjusted[i] = min(1.0, running)
     return adjusted
+
+
+def bh(pvalues) -> np.ndarray:
+    """Benjamini-Hochberg adjusted p-values (q-values; control the false discovery rate)."""
+    p = np.asarray(pvalues, dtype=float)
+    m = len(p)
+    order = np.argsort(p)[::-1]
+    adjusted = np.empty(m)
+    running = 1.0
+    for k, i in enumerate(order):
+        rank = m - k
+        running = min(running, p[i] * m / rank)
+        adjusted[i] = running
+    return adjusted
+
+
+def t_ppf_upper(alpha_one_sided: float, df: float) -> float:
+    """Quantile t such that P(T > t) = alpha_one_sided, by bisection."""
+    lo, hi = 0.0, 1000.0
+    for _ in range(200):
+        mid = (lo + hi) / 2.0
+        if t_sf2(mid, df) / 2.0 > alpha_one_sided:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
+def min_detectable_d(n1: int, n2: int, alpha: float = 0.05, power: float = 0.8) -> float:
+    """Smallest standardised difference a two-sided two-sample t-test detects.
+
+    Standard approximation d = (t_{1-alpha/2} + t_{power}) * sqrt(1/n1 + 1/n2)
+    with n1 + n2 - 2 degrees of freedom (e.g. about 2.0 for 5 vs 5 runs)."""
+    df = n1 + n2 - 2
+    return (t_ppf_upper(alpha / 2.0, df) + t_ppf_upper(1.0 - power, df)) * math.sqrt(1 / n1 + 1 / n2)

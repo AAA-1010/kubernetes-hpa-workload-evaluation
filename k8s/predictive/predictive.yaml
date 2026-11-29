@@ -1,0 +1,83 @@
+# Forecast-based autoscaler (revision 2), used instead of an HPA by the
+# `predictive` configuration. It runs in its own namespace so that the
+# collector, which counts every pod in hpa-exp, sees only the web pods. The
+# runner deletes hpa-ctl before every run and creates the ConfigMap holding
+# k8s/predictive/scaler.py.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hpa-ctl
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: predictive-scaler
+  namespace: hpa-ctl
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: predictive-scaler
+  namespace: hpa-exp
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-scaler
+  namespace: hpa-exp
+subjects:
+  - kind: ServiceAccount
+    name: predictive-scaler
+    namespace: hpa-ctl
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: predictive-scaler
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: predictive-scaler
+  namespace: hpa-ctl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: predictive-scaler
+  template:
+    metadata:
+      labels:
+        app: predictive-scaler
+    spec:
+      serviceAccountName: predictive-scaler
+      containers:
+        - name: scaler
+          image: hpa-web:1.1
+          imagePullPolicy: Never
+          command: ["python", "/scaler/scaler.py"]
+          env:
+            - name: TARGET
+              value: "0.65"
+            - name: HORIZON_S
+              value: "30"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: script
+              mountPath: /scaler
+      volumes:
+        - name: script
+          configMap:
+            name: predictive-scaler

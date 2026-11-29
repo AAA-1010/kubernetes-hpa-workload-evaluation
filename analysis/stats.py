@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from stats_util import hedges_g, holm, mean_ci95, permutation_p, welch  # noqa: E402
+from stats_util import bh, hedges_g, holm, mean_ci95, min_detectable_d, permutation_p, welch  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "results" / "processed"
@@ -54,7 +54,27 @@ def compare(runs: pd.DataFrame, a: str, b: str, workload: str, metric: str) -> d
         w = welch(x, y)
         row.update({"diff": w["diff"], "ci_lo": w["ci_lo"], "ci_hi": w["ci_hi"],
                     "p_welch": w["p"], "p_perm": permutation_p(x, y), "g": hedges_g(x, y)})
+        # Revision 2: smallest difference these run counts detect (alpha 0.05,
+        # power 0.8), standardised and in the metric's units (pooled SD).
+        sd = np.sqrt(((len(x) - 1) * x.var(ddof=1) + (len(y) - 1) * y.var(ddof=1))
+                     / (len(x) + len(y) - 2))
+        d = min_detectable_d(len(x), len(y))
+        row.update({"sd_pooled": sd, "mde_d": d, "mde": d * sd})
     return row
+
+
+def global_corrections(comp: pd.DataFrame) -> pd.DataFrame:
+    """Revision 2: Holm and Benjamini-Hochberg across every reported comparison.
+
+    The per-family Holm values (one workload x one metric) stay in the
+    *_holm columns; *_holm_all controls the family-wise error rate over all
+    comparisons of the study, and *_bh_all the false discovery rate."""
+    comp = comp.copy()
+    for col in ("p_welch", "p_perm"):
+        valid = comp[col].notna()
+        comp.loc[valid, col + "_holm_all"] = holm(comp.loc[valid, col].tolist())
+        comp.loc[valid, col + "_bh_all"] = bh(comp.loc[valid, col].tolist())
+    return comp
 
 
 def family(rows: list[dict]) -> list[dict]:
@@ -248,8 +268,9 @@ def main() -> None:
     write_sla_table(main_runs)
     ofat = write_ofat_table(runs)
     extra = write_extra_table(runs)
-    pd.concat([comp.assign(study="main"), ofat.assign(study="ofat"),
-               extra.assign(study="extra")]).to_csv(OUT / "comparisons.csv", index=False)
+    allc = global_corrections(pd.concat([comp.assign(study="main"), ofat.assign(study="ofat"),
+                                         extra.assign(study="extra")]))
+    allc.to_csv(OUT / "comparisons.csv", index=False)
     batch_check(runs).to_csv(OUT / "batch_check.csv", index=False)
     n = main_runs.groupby(["config", "workload"]).size()
     print(f"main cells: n = {n.min()}..{n.max()} runs; tables written to "

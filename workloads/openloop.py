@@ -13,7 +13,8 @@ Environment variables (set by experiment/run_experiments.py):
   WORKLOAD     steady | bursty | periodic
   PLAN_PATH    path to experiment/plan.json
   REQUEST_LOG  CSV file that receives one row per request
-  TARGET_HOST  e.g. http://hpa-exp-control-plane:30080
+  TARGET_HOST  e.g. http://hpa-exp-control-plane:30080; on testbed B a
+               comma-separated list (one URL per worker node), used in turn
   DURATION_S   optional override of the run length (smoke tests only)
 
 Output: the same requests.csv columns as the Locust runs, plus sched_lag_ms
@@ -41,8 +42,10 @@ def main() -> int:
     workload = os.environ.get("WORKLOAD", "steady")
     with open(os.environ.get("PLAN_PATH", "experiment/plan.json"), encoding="utf-8") as fh:
         plan = json.load(fh)
-    target = urlparse(os.environ.get("TARGET_HOST", plan["target_host"]))
-    host, port = target.hostname, target.port or 80
+    targets = [urlparse(u.strip()) for u in
+               os.environ.get("TARGET_HOST", plan["target_host"]).split(",") if u.strip()]
+    endpoints = [(u.hostname, u.port or 80) for u in targets]
+    path = os.environ.get("ENDPOINT", "/work")  # /io or /mem on testbed B (revision 2)
     duration = int(os.environ.get("DURATION_S") or duration_s(workload, plan))
     log_path = os.environ.get("REQUEST_LOG", "requests.csv")
 
@@ -51,13 +54,14 @@ def main() -> int:
     in_flight = threading.BoundedSemaphore(MAX_IN_FLIGHT)
     throttled = 0
 
-    def send(scheduled: float) -> None:
+    def send(scheduled: float, endpoint: tuple) -> None:
+        host, port = endpoint
         start = time.time()
         status, error = 0, ""
         try:
             conn = http.client.HTTPConnection(host, port, timeout=TIMEOUT_S)
             try:
-                conn.request("GET", "/work", headers={"Connection": "close"})
+                conn.request("GET", path, headers={"Connection": "close"})
                 resp = conn.getresponse()
                 resp.read()
                 status = resp.status
@@ -79,6 +83,7 @@ def main() -> int:
         marker.write(f"{t0:.4f}\n")
 
     pool = ThreadPoolExecutor(max_workers=MAX_IN_FLIGHT)
+    sent = 0
     for second in range(duration):
         rate = users_at(workload, second, plan)
         for k in range(rate):
@@ -89,7 +94,8 @@ def main() -> int:
             if not in_flight.acquire(blocking=False):
                 throttled += 1
                 in_flight.acquire()
-            pool.submit(send, scheduled)
+            pool.submit(send, scheduled, endpoints[sent % len(endpoints)])
+            sent += 1
     pool.shutdown(wait=True)
 
     with open(log_path, "w", newline="", encoding="utf-8") as fh:

@@ -1,0 +1,871 @@
+{
+  "_comment": "Testbed B (revision 2): kubeadm cluster of one control plane and three worker nodes (c7i-flex.large) in AWS ap-south-1, load generator on its own c7i-flex.large. Written by experiment/make_plan_aws.py; do not edit by hand.",
+  "namespace": "hpa-exp",
+  "cluster_name": "hpa-exp",
+  "app_image": "hpa-web:1.1",
+  "kind_node_image": "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5",
+  "metrics_server_version": "v0.7.2",
+  "locust_image": "locustio/locust:2.32.4",
+  "locust_cpus": "2",
+  "target_host": "http://10.42.1.11:30080,http://10.42.1.12:30080,http://10.42.1.13:30080",
+  "duration_s": 600,
+  "sample_interval_s": 5,
+  "settle_s": 30,
+  "repetitions": 3,
+  "seed": 20261116,
+  "sla_ms": 250,
+  "users": {
+    "base": 20,
+    "peak": 120,
+    "steady": 70
+  },
+  "configs": {
+    "fixed": {
+      "hpa": null,
+      "initial_replicas": 4
+    },
+    "default": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2
+    },
+    "responsive": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2
+    },
+    "balanced": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2
+    },
+    "responsive-drain": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "base": "k8s/base/app-drain.yaml",
+      "_comment": "Responsive HPA with graceful termination: a 10 s preStop sleep keeps the pod serving until it has left the Service."
+    },
+    "ofat-target50": {
+      "hpa": "k8s/hpa/ofat-target50.yaml",
+      "initial_replicas": 2,
+      "_comment": "Default with only the CPU target changed to 50%."
+    },
+    "ofat-target65": {
+      "hpa": "k8s/hpa/ofat-target65.yaml",
+      "initial_replicas": 2,
+      "_comment": "Default with only the CPU target changed to 65%."
+    },
+    "ofat-down60": {
+      "hpa": "k8s/hpa/ofat-down60.yaml",
+      "initial_replicas": 2,
+      "_comment": "Default with only the scale-down stabilisation window changed to 60 s."
+    },
+    "ofat-up2": {
+      "hpa": "k8s/hpa/ofat-up2.yaml",
+      "initial_replicas": 2,
+      "_comment": "Default with only the scale-up rule changed to Balanced's (2 pods per 15 s, 15 s window)."
+    },
+    "fixed8": {
+      "hpa": null,
+      "initial_replicas": 8,
+      "_comment": "Fixed baseline with about the same capacity as the HPA configurations used on average (7.7-8.9 pods in the main runs)."
+    },
+    "fixed-open": {
+      "hpa": null,
+      "initial_replicas": 4,
+      "generator": "openloop",
+      "_comment": "Same as fixed, driven by the open-loop generator (workloads/openloop.py)."
+    },
+    "default-open": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "Same as default, driven by the open-loop generator (workloads/openloop.py)."
+    },
+    "responsive-open": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "Same as responsive, driven by the open-loop generator (workloads/openloop.py)."
+    },
+    "balanced-open": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "Same as balanced, driven by the open-loop generator (workloads/openloop.py)."
+    },
+    "fx-t80-udef-d300": {
+      "hpa": "k8s/hpa/fx-t80-udef-d300.yaml",
+      "initial_replicas": 2,
+      "_comment": "2x2x2 factorial (revision 2): target 80%, scale-up default, scale-down window 300 s."
+    },
+    "fx-t80-udef-d60": {
+      "hpa": "k8s/hpa/fx-t80-udef-d60.yaml",
+      "initial_replicas": 2,
+      "_comment": "2x2x2 factorial (revision 2): target 80%, scale-up default, scale-down window 60 s."
+    },
+    "fx-t80-u2p-d300": {
+      "hpa": "k8s/hpa/fx-t80-u2p-d300.yaml",
+      "initial_replicas": 2,
+      "_comment": "2x2x2 factorial (revision 2): target 80%, scale-up 2 pods/15 s, scale-down window 300 s."
+    },
+    "fx-t80-u2p-d60": {
+      "hpa": "k8s/hpa/fx-t80-u2p-d60.yaml",
+      "initial_replicas": 2,
+      "_comment": "2x2x2 factorial (revision 2): target 80%, scale-up 2 pods/15 s, scale-down window 60 s."
+    },
+    "fx-t50-udef-d300": {
+      "hpa": "k8s/hpa/fx-t50-udef-d300.yaml",
+      "initial_replicas": 2,
+      "_comment": "2x2x2 factorial (revision 2): target 50%, scale-up default, scale-down window 300 s."
+    },
+    "fx-t50-udef-d60": {
+      "hpa": "k8s/hpa/fx-t50-udef-d60.yaml",
+      "initial_replicas": 2,
+      "_comment": "2x2x2 factorial (revision 2): target 50%, scale-up default, scale-down window 60 s."
+    },
+    "fx-t50-u2p-d300": {
+      "hpa": "k8s/hpa/fx-t50-u2p-d300.yaml",
+      "initial_replicas": 2,
+      "_comment": "2x2x2 factorial (revision 2): target 50%, scale-up 2 pods/15 s, scale-down window 300 s."
+    },
+    "fx-t50-u2p-d60": {
+      "hpa": "k8s/hpa/fx-t50-u2p-d60.yaml",
+      "initial_replicas": 2,
+      "_comment": "2x2x2 factorial (revision 2): target 50%, scale-up 2 pods/15 s, scale-down window 60 s."
+    },
+    "fixed-io": {
+      "hpa": null,
+      "initial_replicas": 4,
+      "endpoint": "/io",
+      "env": {
+        "IO_MS": "250",
+        "IO_ROUNDS": "1000"
+      },
+      "_comment": "fixed serving /io: 250 ms wait per request, little CPU (I/O-bound service)."
+    },
+    "fixed-mem": {
+      "hpa": null,
+      "initial_replicas": 4,
+      "endpoint": "/mem",
+      "env": {
+        "MEM_MB": "16"
+      },
+      "resources": {
+        "requests": "cpu=250m,memory=256Mi",
+        "limits": "cpu=500m,memory=512Mi"
+      },
+      "_comment": "fixed serving /mem: 16 MB allocated, touched and copied per request; memory limit 512Mi."
+    },
+    "default-io": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "endpoint": "/io",
+      "env": {
+        "IO_MS": "250",
+        "IO_ROUNDS": "1000"
+      },
+      "_comment": "default serving /io: 250 ms wait per request, little CPU (I/O-bound service)."
+    },
+    "default-mem": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "endpoint": "/mem",
+      "env": {
+        "MEM_MB": "16"
+      },
+      "resources": {
+        "requests": "cpu=250m,memory=256Mi",
+        "limits": "cpu=500m,memory=512Mi"
+      },
+      "_comment": "default serving /mem: 16 MB allocated, touched and copied per request; memory limit 512Mi."
+    },
+    "responsive-io": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "endpoint": "/io",
+      "env": {
+        "IO_MS": "250",
+        "IO_ROUNDS": "1000"
+      },
+      "_comment": "responsive serving /io: 250 ms wait per request, little CPU (I/O-bound service)."
+    },
+    "responsive-mem": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "endpoint": "/mem",
+      "env": {
+        "MEM_MB": "16"
+      },
+      "resources": {
+        "requests": "cpu=250m,memory=256Mi",
+        "limits": "cpu=500m,memory=512Mi"
+      },
+      "_comment": "responsive serving /mem: 16 MB allocated, touched and copied per request; memory limit 512Mi."
+    },
+    "balanced-io": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "endpoint": "/io",
+      "env": {
+        "IO_MS": "250",
+        "IO_ROUNDS": "1000"
+      },
+      "_comment": "balanced serving /io: 250 ms wait per request, little CPU (I/O-bound service)."
+    },
+    "balanced-mem": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "endpoint": "/mem",
+      "env": {
+        "MEM_MB": "16"
+      },
+      "resources": {
+        "requests": "cpu=250m,memory=256Mi",
+        "limits": "cpu=500m,memory=512Mi"
+      },
+      "_comment": "balanced serving /mem: 16 MB allocated, touched and copied per request; memory limit 512Mi."
+    },
+    "default-slow": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "env": {
+        "STARTUP_DELAY_S": "30"
+      },
+      "_comment": "default with a slow-starting app (30 s before a new pod can serve)."
+    },
+    "responsive-slow": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "env": {
+        "STARTUP_DELAY_S": "30"
+      },
+      "_comment": "responsive with a slow-starting app (30 s before a new pod can serve)."
+    },
+    "balanced-slow": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "env": {
+        "STARTUP_DELAY_S": "30"
+      },
+      "_comment": "balanced with a slow-starting app (30 s before a new pod can serve)."
+    },
+    "responsive-drain-slow": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "base": "k8s/base/app-drain.yaml",
+      "_comment": "responsive-drain with the slow-starting app.",
+      "env": {
+        "STARTUP_DELAY_S": "30"
+      }
+    },
+    "predictive": {
+      "hpa": null,
+      "initial_replicas": 2,
+      "extra_manifests": [
+        "k8s/predictive/predictive.yaml"
+      ],
+      "scaler_script": "k8s/predictive/scaler.py",
+      "_comment": "Forecast-based autoscaler (k8s/predictive/scaler.py, Holt's linear method, 30 s horizon, 65% target) instead of an HPA."
+    },
+    "predictive-slow": {
+      "hpa": null,
+      "initial_replicas": 2,
+      "extra_manifests": [
+        "k8s/predictive/predictive.yaml"
+      ],
+      "scaler_script": "k8s/predictive/scaler.py",
+      "env": {
+        "STARTUP_DELAY_S": "30"
+      },
+      "_comment": "predictive with the slow-starting app."
+    }
+  },
+  "workloads": {
+    "steady": {
+      "onsets_s": [
+        0
+      ]
+    },
+    "bursty": {
+      "onsets_s": [
+        120,
+        390
+      ],
+      "bursts_s": [
+        [
+          120,
+          210
+        ],
+        [
+          390,
+          480
+        ]
+      ]
+    },
+    "periodic": {
+      "onsets_s": [
+        0,
+        200,
+        400
+      ],
+      "period_s": 200
+    },
+    "calibration": {
+      "replicas": 1,
+      "step_s": 60,
+      "steps_users": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40
+      ]
+    },
+    "bursty-60": {
+      "like": "bursty",
+      "duration_s": 3600,
+      "bursts_s": [
+        [
+          120,
+          210
+        ],
+        [
+          390,
+          480
+        ],
+        [
+          660,
+          750
+        ],
+        [
+          930,
+          1020
+        ],
+        [
+          1200,
+          1290
+        ],
+        [
+          1470,
+          1560
+        ],
+        [
+          1740,
+          1830
+        ],
+        [
+          2010,
+          2100
+        ],
+        [
+          2280,
+          2370
+        ],
+        [
+          2550,
+          2640
+        ],
+        [
+          2820,
+          2910
+        ],
+        [
+          3090,
+          3180
+        ],
+        [
+          3360,
+          3450
+        ]
+      ],
+      "onsets_s": [
+        120,
+        390,
+        660,
+        930,
+        1200,
+        1470,
+        1740,
+        2010,
+        2280,
+        2550,
+        2820,
+        3090,
+        3360
+      ]
+    },
+    "periodic-60": {
+      "like": "periodic",
+      "duration_s": 3600,
+      "period_s": 200,
+      "onsets_s": [
+        0,
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600,
+        1800,
+        2000,
+        2200,
+        2400,
+        2600,
+        2800,
+        3000,
+        3200,
+        3400
+      ]
+    },
+    "trace": {
+      "like": "trace",
+      "file": "trace_600s.csv",
+      "onsets_s": []
+    }
+  },
+  "testbed": "aws",
+  "docker_network": "host",
+  "k8s_version": "1.37.0",
+  "flannel_version": "v0.28.11",
+  "batches": {
+    "aws_main": {
+      "seed": 20261201,
+      "blocks": [
+        {
+          "configs": [
+            "fixed",
+            "default",
+            "responsive",
+            "balanced"
+          ],
+          "workloads": [
+            "steady",
+            "bursty",
+            "periodic"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "batch": "aws_main"
+    },
+    "aws_open": {
+      "seed": 20261202,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-open",
+            "default-open",
+            "responsive-open",
+            "balanced-open"
+          ],
+          "workloads": [
+            "steady",
+            "bursty",
+            "periodic"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "aws_open"
+    },
+    "aws_factorial": {
+      "seed": 20261203,
+      "blocks": [
+        {
+          "configs": [
+            "fx-t80-udef-d300",
+            "fx-t80-udef-d60",
+            "fx-t80-u2p-d300",
+            "fx-t80-u2p-d60",
+            "fx-t50-udef-d300",
+            "fx-t50-udef-d60",
+            "fx-t50-u2p-d300",
+            "fx-t50-u2p-d60"
+          ],
+          "workloads": [
+            "bursty"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "aws_factorial"
+    },
+    "aws_baselines": {
+      "seed": 20261204,
+      "blocks": [
+        {
+          "configs": [
+            "predictive"
+          ],
+          "workloads": [
+            "steady",
+            "bursty",
+            "periodic"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "configs": [
+            "fixed8",
+            "responsive-drain"
+          ],
+          "workloads": [
+            "steady",
+            "bursty",
+            "periodic"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "aws_baselines"
+    },
+    "aws_workloads": {
+      "seed": 20261205,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-io",
+            "default-io",
+            "responsive-io",
+            "balanced-io",
+            "fixed-mem",
+            "default-mem",
+            "responsive-mem",
+            "balanced-mem"
+          ],
+          "workloads": [
+            "bursty"
+          ],
+          "reps": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "configs": [
+            "default-slow",
+            "responsive-slow",
+            "balanced-slow",
+            "responsive-drain-slow",
+            "predictive-slow"
+          ],
+          "workloads": [
+            "bursty"
+          ],
+          "reps": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "batch": "aws_workloads"
+    },
+    "aws_trace": {
+      "seed": 20261206,
+      "blocks": [
+        {
+          "configs": [
+            "fixed",
+            "default",
+            "responsive",
+            "balanced",
+            "predictive"
+          ],
+          "workloads": [
+            "trace"
+          ],
+          "reps": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "batch": "aws_trace"
+    },
+    "aws_long": {
+      "seed": 20261207,
+      "blocks": [
+        {
+          "configs": [
+            "fixed",
+            "default",
+            "responsive",
+            "balanced"
+          ],
+          "workloads": [
+            "bursty-60"
+          ],
+          "reps": [
+            1,
+            2
+          ]
+        }
+      ],
+      "batch": "aws_long"
+    }
+  },
+  "aws_main": {
+    "seed": 20261201,
+    "blocks": [
+      {
+        "configs": [
+          "fixed",
+          "default",
+          "responsive",
+          "balanced"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ],
+    "batch": "aws_main"
+  },
+  "aws_open": {
+    "seed": 20261202,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-open",
+          "default-open",
+          "responsive-open",
+          "balanced-open"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "aws_open"
+  },
+  "aws_factorial": {
+    "seed": 20261203,
+    "blocks": [
+      {
+        "configs": [
+          "fx-t80-udef-d300",
+          "fx-t80-udef-d60",
+          "fx-t80-u2p-d300",
+          "fx-t80-u2p-d60",
+          "fx-t50-udef-d300",
+          "fx-t50-udef-d60",
+          "fx-t50-u2p-d300",
+          "fx-t50-u2p-d60"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "aws_factorial"
+  },
+  "aws_baselines": {
+    "seed": 20261204,
+    "blocks": [
+      {
+        "configs": [
+          "predictive"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "configs": [
+          "fixed8",
+          "responsive-drain"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "aws_baselines"
+  },
+  "aws_workloads": {
+    "seed": 20261205,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-io",
+          "default-io",
+          "responsive-io",
+          "balanced-io",
+          "fixed-mem",
+          "default-mem",
+          "responsive-mem",
+          "balanced-mem"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "configs": [
+          "default-slow",
+          "responsive-slow",
+          "balanced-slow",
+          "responsive-drain-slow",
+          "predictive-slow"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "batch": "aws_workloads"
+  },
+  "aws_trace": {
+    "seed": 20261206,
+    "blocks": [
+      {
+        "configs": [
+          "fixed",
+          "default",
+          "responsive",
+          "balanced",
+          "predictive"
+        ],
+        "workloads": [
+          "trace"
+        ],
+        "reps": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "batch": "aws_trace"
+  },
+  "aws_long": {
+    "seed": 20261207,
+    "blocks": [
+      {
+        "configs": [
+          "fixed",
+          "default",
+          "responsive",
+          "balanced"
+        ],
+        "workloads": [
+          "bursty-60"
+        ],
+        "reps": [
+          1,
+          2
+        ]
+      }
+    ],
+    "batch": "aws_long"
+  }
+}

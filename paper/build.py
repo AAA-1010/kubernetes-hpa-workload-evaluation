@@ -1,4 +1,4 @@
-"""Copies the generated numbers and tables into main.tex and response_R1.tex.
+"""Copies the generated numbers and tables into main.tex and the response letters.
 
 main.tex contains blocks of the form
 
@@ -23,7 +23,8 @@ from pathlib import Path
 PAPER = Path(__file__).resolve().parent
 MAIN = PAPER / "main.tex"
 # The response letter quotes the same generated numbers.
-FILES = [MAIN, PAPER / "response_R1.tex"]
+# response_R1.tex is frozen as sent (revision 1); its numbers are not regenerated.
+FILES = [MAIN, PAPER / "response_R2.tex"]
 BLOCK = re.compile(r"^(%% BEGIN GENERATED (\S+)\n)(.*?)(^%% END GENERATED \2\n)",
                    re.MULTILINE | re.DOTALL)
 
@@ -53,7 +54,7 @@ def undefined_macros(text: str) -> list[str]:
                                 r"tenPods|upDelay|podsAtBurst|cycle|first|after|podRatio|cpuMs|"
                                 r"batch|nBatch|max|outside|delayOnGrid|periodicPod|burstyPod|cpuPod|minReady|"
                                 r"readyFail|restarts|blindMax|warn|open|trough|steady|rate|"
-                                r"readyLag|delaySpread|mem)"
+                                r"readyLag|delaySpread|mem|mde|holmAll|qAll|fx)"
                                 r"[A-Z][A-Za-z]*)\b", body))
     return sorted(c for c in candidates if c not in defined)
 
