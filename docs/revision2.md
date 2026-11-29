@@ -168,3 +168,19 @@ testbed A.
   (see Testbed B, 12:07).
 - `infra/aws/testbed.py queue --after-queue`: queues batches behind a queue
   that is already running, without touching its script.
+
+## Framework diagram (instructor's request, 29 Nov 2026)
+
+- The methodology now opens with a framework diagram (Figure 1,
+  `fig:framework`): experiment design and plan file, the per-run procedure of
+  the runner with its validity check, the system under test on testbeds A and
+  B, the raw data of each run, and the analysis that produces every reported
+  result.
+- Drawn by hand as vector graphics, not generated as an image:
+  `paper/figures/framework.tex` (TikZ, compiled with the paper, in the
+  paper's own fonts) is the source used in the article.
+  `paper/figures/framework.drawio` holds the same diagram for editing in
+  diagrams.net (app.diagrams.net, File > Open). A change made in one is not
+  copied to the other automatically.
+- Checked by compiling the whole article in a private scratch Overleaf
+  project (16 pages, no errors, no overfull boxes; the figure is on page 5).

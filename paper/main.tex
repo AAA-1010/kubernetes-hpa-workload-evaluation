@@ -4,6 +4,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shadows}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{amsmath}
@@ -2935,6 +2937,32 @@ HPA, graceful termination, a cost-matched fixed baseline and an open-loop
 load generator. Everything else (hardware, software versions, application
 image, resource requests and run length) is held constant. All code,
 manifests and raw data are in the public repository cited in the abstract.
+
+Figure~\ref{fig:framework} shows the framework used for every experiment in
+this article. The factors, workloads and repetitions of an experiment are
+fixed in a plan file before it starts. A runner executes the runs in the
+plan's random order on a testbed: before each run it resets the application,
+then applies the workload and records the run, and it discards and repeats any
+run that fails the validity checks. Each run leaves raw data at three levels
+(requests, cluster samples and pod lifecycle events) and a record of its
+settings. Every metric, statistical test, table and plot reported here is
+computed from these raw data by scripts, so that the whole analysis can be
+rerun from the repository.
+
+\begin{figure*}[t]
+\centering
+\input{figures/framework}
+\caption{Experimental framework. (1)~The factors and repetitions of an
+experiment are fixed in a plan file. (2)~A runner executes the runs in the
+plan's random order on testbed~A (a single-node cluster on a laptop) or
+testbed~B (a dedicated multi-node cluster in AWS with a separate machine for
+the load generator); it resets the application before every run and repeats
+any run that fails the validity checks. (3)~Each run leaves request-level,
+cluster-level and lifecycle raw data and a record of its settings. (4)~All
+results in this article (metrics, statistical tests, tables and plots) are
+computed from these raw data by the scripts in the public repository.}
+\label{fig:framework}
+\end{figure*}
 
 \subsection{Testbed}
 \label{sec:testbed}

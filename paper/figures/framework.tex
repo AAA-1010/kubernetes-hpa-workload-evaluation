@@ -1,0 +1,150 @@
+% Framework diagram (Figure fig:framework), drawn in TikZ.
+% Editable source: this file. A diagrams.net version with the same content is
+% paper/figures/framework.drawio. Needs \usepackage{tikz} and
+% \usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shadows}.
+\begin{tikzpicture}[
+  font=\scriptsize,
+  node distance=1.6mm,
+  >={Stealth[length=4pt,width=3.2pt]},
+  box/.style={draw=black!70, rounded corners=1pt, fill=white, align=left,
+              text width=#1, inner sep=2.5pt,
+              execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  design/.style={box=3.05cm, fill=blue!5},
+  runstep/.style={box=4.3cm, fill=orange!8},
+  rawdata/.style={box=2.95cm, fill=black!6},
+  ana/.style={box=3.45cm, fill=green!7},
+  part/.style={draw=black!70, rounded corners=1pt, fill=white, align=center,
+               inner sep=2pt, minimum height=7mm},
+  panel/.style={draw=black!45, rounded corners=3pt, inner sep=5pt},
+  ptitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=0pt},
+  flow/.style={->, semithick, black!80},
+  bigflow/.style={->, line width=1.4pt, black!55},
+  lbl/.style={font=\scriptsize\itshape, inner sep=1pt},
+]
+
+%% ---------------------------------------------------------------- 1 design
+\node[ptitle] (t1) at (0,0) {1\enspace Experiment design};
+\node[design, anchor=north west] (cfg) at (0,-0.55)
+  {\textbf{Scaling configuration}\\ Fixed (4 or 8 pods); HPA Default,
+   Responsive, Balanced; one-factor variants; $2^3$ factorial;
+   forecast-based controller};
+\node[design, below=of cfg] (wl)
+  {\textbf{Workload}\\ steady, bursty, periodic; NASA-HTTP trace;
+   60\,min runs};
+\node[design, below=of wl] (req)
+  {\textbf{Request type}\\ CPU (\texttt{/work}), I/O wait (\texttt{/io}),
+   memory (\texttt{/mem}); slow start};
+\node[design, below=of req] (gen)
+  {\textbf{Load generator}\\ closed loop (Locust) or open loop};
+\node[design, below=of gen] (rep)
+  {\textbf{Repetitions}\\ 3 to 10 runs per combination, in a random order
+   drawn with a fixed seed};
+\node[box=3.05cm, fill=yellow!14, below=3.5mm of rep] (plan)
+  {\textbf{Plan file}\\ \texttt{plan.json} (testbed A),\\
+   \texttt{plan\_aws.json} (testbed B)};
+\draw[flow] (rep) -- (plan);
+
+%% ---------------------------------------------------------------- 2 execution
+\node[ptitle] (t2) at (4.08,0) {2\enspace Execution, for every run};
+\node[runstep, anchor=north west] (s1) at (4.08,-0.55)
+  {\textbf{Reset:} re-create the application namespace and deploy the
+   configuration};
+\node[runstep, below=of s1] (s2)
+  {\textbf{Wait:} all pods ready, CPU metric available, 30\,s settling};
+\node[runstep, below=of s2] (s3)
+  {\textbf{Load:} apply the workload for 600\,s (or 60\,min)};
+\node[runstep, below=of s3] (s4)
+  {\textbf{Record:} every request; replicas, HPA and pod metrics every
+   5\,s; pod and endpoint changes};
+\node[runstep, below=of s4] (s5)
+  {\textbf{Check:} no sampling gap over 20\,s, no control-plane restart};
+\foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5} \draw[flow] (\a) -- (\b);
+\draw[flow] (s5.east) -- ++(0.32,0) coordinate (lc) |- (s1.east);
+\node[lbl, rotate=90, fill=white, align=center] (ll)
+  at ($(lc)!0.5!(lc |- s1.east)$) {next run (invalid runs are repeated)};
+
+% system under test
+\node[font=\scriptsize\bfseries, anchor=north west, inner sep=0pt] (tbt)
+  at ($(s5.south west)+(0.05,-0.45)$) {System under test};
+\node[part, text width=0.95cm, fill=black!6, anchor=north west] (lg)
+  at ($(tbt.south west)+(0,-0.22)$) {Load\\generator};
+\node[part, text width=1.1cm, right=7.5mm of lg] (svc) {Service\\(NodePort)};
+\node[part, text width=1.2cm, right=3mm of svc, fill=orange!8,
+      double copy shadow={shadow xshift=2pt, shadow yshift=2pt}] (pods)
+  {Web pods\\(2 to 10)};
+\node[part, text width=1.1cm, below=5mm of svc] (ms) {Metrics\\Server};
+\node[part, text width=1.2cm, below=5mm of pods] (hpa) {HPA or\\forecast};
+\draw[flow] (lg) -- node[lbl, above] {HTTP} (svc);
+\draw[flow] (svc) -- (pods);
+\draw[flow, dashed] (pods.south west) -- node[lbl, above left=-1pt] {CPU} (ms.north east);
+\draw[flow] (ms) -- (hpa);
+\draw[flow] (hpa) -- node[lbl, right] (rl) {replicas} (pods);
+\node[anchor=north west, align=left, text width=4.6cm, inner sep=0pt] (tbs)
+  at ($(lg.south west |- ms.south)+(0,-0.15)$)
+  {\textbf{Testbed A:} laptop; kind, one node; generator in a container
+   limited to 1 CPU.\\
+   \textbf{Testbed B:} AWS; kubeadm; control plane and 3 worker VMs;
+   generator and runner on a fifth VM.};
+\begin{scope}[on background layer]
+  \node[draw=black!50, dashed, rounded corners=2pt, inner sep=3pt,
+        fit=(tbt)(lg)(pods)(hpa)(rl)(tbs)] (tbox) {};
+\end{scope}
+\coordinate (bot) at (tbox.south);
+
+%% ---------------------------------------------------------------- 3 raw data
+\node[ptitle] (t3) at (9.88,0) {3\enspace Raw data per run};
+\node[rawdata, anchor=north west] (d1) at (9.88,-0.55)
+  {\textbf{Request log}\\ start time, latency and outcome of every
+   request};
+\node[rawdata, below=of d1] (d2)
+  {\textbf{Cluster samples} (every 5\,s)\\ desired and ready replicas, the
+   HPA's CPU reading, CPU and memory of every pod};
+\node[rawdata, below=of d2] (d3)
+  {\textbf{Lifecycle logs}\\ pod and EndpointSlice changes, events, probe
+   failures, restarts};
+\node[rawdata, below=of d3] (d4)
+  {\textbf{Run record}\\ configuration, workload, software versions,
+   container image and settings};
+\node[rawdata, below=of d4] (d5)
+  {\textbf{Validity}\\ largest sampling gap and control-plane restarts
+   during the run, which decide whether the run is kept};
+
+%% ---------------------------------------------------------------- 4 analysis
+\node[ptitle] (t4) at (13.86,0) {4\enspace Analysis and reporting};
+\node[ana, anchor=north west] (a1) at (13.86,-0.55)
+  {\textbf{Metrics per run}\\ median, p95 and p99 latency;
+   failure-inclusive p95; SLA violation rate at 150 to 500\,ms; goodput;
+   failed requests; pod-seconds; node-seconds and US\$; scale-up delay};
+\node[ana, below=of a1] (a2)
+  {\textbf{Statistics}\\ Welch confidence intervals and $t$-tests;
+   permutation tests; Hedges' $g$; Holm and Benjamini--Hochberg
+   corrections; factorial effects; smallest detectable effect};
+\node[ana, below=of a2] (a3)
+  {\textbf{Comparison of testbeds}\\ the main experiment and the factorial
+   design, run on both testbeds, compared between A and B};
+\node[ana, below=of a3] (a4)
+  {\textbf{Paper}\\ every number, table and plot generated from the raw
+   data by scripts};
+\draw[flow] (a1) -- (a2);
+\draw[flow] (a2) -- (a3);
+\draw[flow] (a3) -- (a4);
+
+%% ---------------------------------------------------------------- panels
+\begin{scope}[on background layer]
+  \node[panel, fit=(t1)(cfg)(plan)(t1.west |- bot)] (p1) {};
+  \node[panel, fit=(t2)(s1)(ll)(tbox)] (p2) {};
+  \node[panel, fit=(t3)(d1)(d5)(t3.west |- bot)] (p3) {};
+  \node[panel, fit=(t4)(a1)(a4)(t4.west |- bot)] (p4) {};
+\end{scope}
+\draw[bigflow] (p1.east |- s3.west) -- (p2.west |- s3.west);
+\draw[bigflow] (p2.east |- s3.west) -- (p3.west |- s3.west);
+\draw[bigflow] (p3.east |- s3.west) -- (p4.west |- s3.west);
+
+%% ---------------------------------------------------------------- repository
+\node[draw=black!45, dashed, rounded corners=2pt, anchor=north west,
+      inner sep=3pt, minimum width=17.85cm, align=center]
+  at ($(p1.south west)+(0,-0.2)$)
+  {\textbf{Public repository:} application, Kubernetes manifests, runner,
+   plan files, raw data of every run, analysis scripts, and the Terraform
+   and bootstrap scripts that build testbed B};
+\end{tikzpicture}
