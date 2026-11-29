@@ -118,6 +118,23 @@ testbed A.
   tried to record a kind environment; fixed (commit 9f60e67), restarted at
   09:43. The first run (`default__steady__r6`) was valid: no sampling gap,
   no restart, the pods ran `hpa-web:1.1` with the configured resources.
+- 12:07: trace downloaded with Ali's approval: `NASA_access_log_Jul95.gz`
+  from the Internet Traffic Archive (ita.ee.lbl.gov/traces/), 20,676,672
+  bytes, SHA-256 `199109ed0f273e09...9d27488` (full value in
+  `workloads/traces/trace_600s.json`). The site did not answer from the
+  laptop, so the file was fetched on the load VM and copied over; both copies
+  have the same SHA-256. The log itself is not committed.
+- 12:10: `make_trace.py` run with the window fixed in its usage line before the
+  download (commit ffbc151): 5 July 1995 (a Wednesday), 12:00-13:00 log time
+  (UTC-4), 6 s bins, so 600 workload seconds. The window holds 6,165 requests,
+  0-27 per bin, scaled to 20-120 users (mean 58). One of 1,891,715 log lines
+  could not be parsed. The pattern is noisy from bin to bin; it was used as
+  produced, without smoothing, since smoothing was not part of the declared
+  method.
+- `aws_trace` (15 runs: the four main configurations and the predictive
+  baseline, 3 runs each) queued to start after the main queue has finished
+  (`testbed.py queue --after-queue`, which writes its own script and waits
+  for the running queue's "queue finished" line).
 
 ## Code added for revision 2
 
@@ -147,6 +164,7 @@ testbed A.
 - `workloads/make_trace.py`: builds the trace-driven workload from a public
   access log in Common Log Format (requests per bin, a fixed window, linear
   scaling to the plan's base and peak users) and records its provenance.
-  Tested on a synthetic log only; the trace file itself waits for Ali's
-  approval of the download (the NASA-HTTP page could not be read
-  automatically on 29 Nov 2026).
+  Tested on a synthetic log first, then run on the NASA-HTTP July 1995 log
+  (see Testbed B, 12:07).
+- `infra/aws/testbed.py queue --after-queue`: queues batches behind a queue
+  that is already running, without touching its script.

@@ -220,11 +220,23 @@ def cmd_queue(args) -> None:
     """Run several batches one after another on the load VM, unattended.
 
     Waits until no runner is active, checks out --ref, then runs the batches in
-    the given order; the commit of each batch is written next to its log."""
+    the given order; the commit of each batch is written next to its log.
+    With --after-queue it first waits until the queue already running has
+    written "queue finished", so a running queue is never disturbed. Each call
+    writes its own script, so a running script is never overwritten."""
     load = ips()["load"]
+    wait_queue = []
+    if args.after_queue:
+        out = ssh(load, "grep -c 'queue finished' /home/ubuntu/queue.log 2>/dev/null || true",
+                  capture=True, check=False).stdout.decode().split()
+        target = (int(out[-1]) if out else 0) + 1
+        wait_queue = [f"until [ \"$(grep -c 'queue finished' /home/ubuntu/queue.log)\" -ge {target} ]; "
+                      "do sleep 60; done"]
+    name = f"/home/ubuntu/queue_{time.strftime('%Y%m%d%H%M%S')}.sh"
     script = "\n".join([
         "set -u",
         f"cd {REMOTE_REPO}",
+        *wait_queue,
         "while pgrep -f '[r]un_experiments.py' >/dev/null; do sleep 60; done",
         f"git fetch -q origin && git checkout -q {args.ref} || exit 1",
         f"for b in {' '.join(args.batches)}; do",
@@ -236,8 +248,8 @@ def cmd_queue(args) -> None:
         "done",
         "echo \"$(date -u +%FT%TZ) queue finished\"",
     ]) + "\n"
-    ssh(load, "cat > /home/ubuntu/queue.sh", input_bytes=script.encode())
-    ssh(load, "(nohup bash /home/ubuntu/queue.sh >> /home/ubuntu/queue.log 2>&1 &)")
+    ssh(load, f"cat > {name}", input_bytes=script.encode())
+    ssh(load, f"(nohup bash {name} >> /home/ubuntu/queue.log 2>&1 &)")
     log(f"queued {' '.join(args.batches)} at {args.ref}; log: /home/ubuntu/queue.log on the load VM")
 
 
@@ -307,6 +319,8 @@ def main() -> None:
     r.add_argument("batch")
     q = sub.add_parser("queue")
     q.add_argument("--ref", required=True)
+    q.add_argument("--after-queue", action="store_true",
+                   help="start only after the queue already running has finished")
     q.add_argument("batches", nargs="+")
     args = ap.parse_args()
     globals()[f"cmd_{args.cmd}"](args)
