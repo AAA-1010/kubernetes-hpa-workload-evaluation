@@ -2790,8 +2790,20 @@ between CPU targets, scale-up policies and scale-down windows.
 \end{comment}
 \response We ran a $2^3$ full factorial design of the three settings under
 the bursty workload, five runs per corner on each testbed, and estimate main
-effects and all interactions by least squares with Holm correction.
-\todo{factorial results A and B}
+effects and all interactions by least squares with Holm correction. On
+testbed~A, no interaction was significant for any of the four metrics
+(\fxNSigInteractions{} of 16; smallest unadjusted $p=\fxMinPInteraction$), so
+in the range studied the effect of each setting does not depend on the other
+two. The scale-down window had the largest main effects: a 60\,s window
+reduced pod-seconds by \fxDownPodSavingPct\% but added \fxFailnDown{} failed
+requests per run and \fxPnfDown\,ms of p95 latency. The design also corrected
+one of our earlier conclusions: averaged over the other settings, the shorter
+window did not reduce SLA violations significantly (\fxSlaDown{} percentage
+points, unadjusted $p=\fxMinPSla$), whereas the one-factor study with three
+runs had suggested it did; the revised article no longer makes that claim.
+Four corners repeat configurations of earlier sessions, and none of the
+\fxRepN{} comparisons with those earlier runs differed significantly.
+\todo{factorial results on testbed B}
 \changes Section ``Factorial design'', Table ``Factorial effects''.
 
 \section*{Concern 9: Limited real-world validation}
