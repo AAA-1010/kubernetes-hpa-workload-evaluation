@@ -58,6 +58,26 @@ python experiment/run_experiments.py --batch revision2
   (predictive, `/io`, `/mem`, slow start, open loop, trace). Results in
   `results/pilot_b/` are not used in the article.
 
+- Pilot results (29 Nov 2026, 09:00-09:39, all six runs valid):
+  - `/mem` (16 MB): about 19 ms of CPU per request at low load, against
+    12.5 ms for `/work` (docs/pilot.md), so this size mixes memory traffic with
+    extra CPU; median latency 322 ms with two pods at the base load. To be
+    calibrated (below).
+  - slow start: new pods became ready 33-35 s after creation (3-5 s without
+    the delay).
+  - trace: requests sent per second matched the trace (45, 70, 95, 120 per s
+    at the targets 45, 70, 95, 120).
+  - predictive: the controller saw the burst 32 s after it began (metrics
+    lag), scaled 2 -> 6 -> 10 pods within 15 s, then held for its 120 s window
+    and removed one pod per 30 s.
+  - open loop with two target URLs: exactly 120 requests/s during the burst;
+    the overload failure of revision 1 appeared again (Unhealthy pods,
+    restarts, `FailedGetResourceMetric`).
+  - `/io` with 250 ms: every request took at least 250 ms, the SLA threshold,
+    so the SLA metric is meaningless at that setting; during the burst two pods
+    were overloaded (median 2.8 s) while CPU stayed near 30% and the HPA did
+    not scale. The wait must be below the SLA: 150 ms is calibrated below.
+
 ## Code added for revision 2
 
 - `experiment/run_experiments.py`: `--batch <plan key>`; testbed-B settings

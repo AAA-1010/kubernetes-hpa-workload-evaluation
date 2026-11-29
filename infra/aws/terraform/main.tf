@@ -163,7 +163,8 @@ resource "aws_instance" "node" {
     volume_type = "gp3"
     volume_size = 30
     encrypted   = true
-    tags        = { Name = "hpa-eval-${each.key}", Project = "hpa-eval" }
+    # Only tags set at launch: the IAM policy allows tagging only while creating.
+    tags        = { Project = "hpa-eval" }
   }
 
   tags = { Name = "hpa-eval-${each.key}", Role = each.key }

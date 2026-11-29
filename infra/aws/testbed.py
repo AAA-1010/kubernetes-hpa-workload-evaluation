@@ -164,7 +164,7 @@ def cmd_bootstrap(args) -> None:
         for tag in ("1.0", "1.1"):
             ssh(hosts[w], f"curl -sf http://10.42.1.20:8000/hpa-web-{tag}.tar | sudo ctr -n k8s.io images import -",
                 timeout=600)
-    ssh(load, "pkill -f 'http.server 8000' || true")
+    ssh(load, "pkill -f 'http[.]server 8000' || true")  # [.] keeps pkill from matching this shell
     record_environment(hosts, plan)
     log("bootstrap complete")
 

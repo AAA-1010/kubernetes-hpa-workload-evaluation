@@ -341,7 +341,9 @@ def main() -> None:
         return
 
     require_tools(["docker", "kubectl"])
-    if key and not (REPO / "results" / f"environment_{batch}.json").exists():
+    # Testbed B records its environment in infra/aws/testbed.py (no kind there).
+    if key and plan.get("testbed") != "aws" and \
+            not (REPO / "results" / f"environment_{batch}.json").exists():
         from setup_cluster import record_environment
         record_environment(plan, f"environment_{batch}.json")
 
