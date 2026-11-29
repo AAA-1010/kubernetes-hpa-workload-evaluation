@@ -128,7 +128,8 @@ def main() -> None:
         cells_t = []
         for m, _, dg in METRICS:
             r = res[(res["metric"] == m) & (res["term"] == term)].iloc[0]
-            cells_t += [f"{r['effect']:+.{dg}f}", p_fmt(r["p_holm"])]
+            eff = f"{r['effect']:+.{dg}f}".replace("-", "$-$")
+            cells_t += [eff, p_fmt(r["p_holm"])]
         lines.append(f"{LABEL[term]} & " + " & ".join(cells_t) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     TABLES.mkdir(parents=True, exist_ok=True)

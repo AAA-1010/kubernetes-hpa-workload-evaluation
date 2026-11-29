@@ -2231,6 +2231,8 @@
 \newcommand{\nFixedOpenBursty}{2}
 \newcommand{\nFixedPeriodic}{5}
 \newcommand{\nFixedSteady}{5}
+\newcommand{\nFxReps}{5}
+\newcommand{\nFxRuns}{40}
 \newcommand{\nGeneratorCpuWarnings}{1}
 \newcommand{\nGeneratorCpuWarningsMain}{1}
 \newcommand{\nHpaRunsOpen}{6}
@@ -3151,6 +3153,22 @@ scale-down window to 60\,s, or the scale-up rule to at most two pods per 15\,s
 after a 15\,s window. They ran under the bursty workload, where the main
 configurations differed most, with three repetitions each.
 
+\paragraph{Factorial design}
+The one-factor variants change one setting while the others keep Default's
+values, so they cannot show whether the effect of one setting depends on
+another. A $2^3$ full factorial design therefore varies, under the bursty
+workload, the CPU target (80\% or 50\%), the scale-up rule (the built-in rule,
+or at most two pods per 15\,s after a 15\,s window) and the scale-down window
+(300\,s or 60\,s), with every other setting at its default. Each of the eight
+corners ran \nFxReps{} times, all \nFxRuns{} runs in one session and in random
+order. The design contains Default and three of the one-factor variants, and
+adds the four combinations in which two or three settings change. For each
+metric, a least-squares model with $\pm1$ coding of the three factors and all
+their interactions gives the effect of every term: the change from its first
+to its second level, averaged over the other factors. Each effect is tested
+with a $t$-test on the residual degrees of freedom, and Holm's correction is
+applied over the seven terms of a metric.
+
 \paragraph{Graceful termination}
 \emph{Responsive + drain} is Responsive with a 10\,s pre-stop delay and a 30\,s
 termination grace period, so that a pod that is being removed keeps serving
@@ -3565,6 +3583,72 @@ Up 2 pods/15\,s & 3 & 25.5 $\pm$ 15.3 & 1048 $\pm$ 1900 & 0.00 $\pm$ 0.00 & 4490
 \bottomrule
 \end{tabular}
 %% END GENERATED tables/ofat.tex
+\end{table*}
+
+\subsection{Interactions between the settings: factorial design}
+\label{sec:factorial}
+Table~\ref{tab:factorial} gives the effects estimated from the factorial
+design. No interaction between the three settings was significant for any of
+the four metrics (\fxNSigInteractions{} of 16 after correction; smallest
+unadjusted $p=\fxMinPInteraction$). Within the range studied, the effect of
+each setting therefore did not depend on the values of the other two, and
+the one-factor comparisons of Section~\ref{sec:ofat} can be read as main
+effects.
+
+The scale-down window had the largest main effects. A 60\,s window instead of
+300\,s reduced pod-seconds by \fxDownPodSavingPct\% (\fxPodsDown{}
+pod-seconds, $p\fxPodsDownP$), but added \fxFailnDown{} failed requests per
+run ($p\fxFailnDownP$) and raised the p95 latency by \fxPnfDown\,ms
+($p\fxPnfDownP$). A 50\% target added \fxPodsTarget{} pod-seconds
+($p\fxPodsTargetP$) and changed the p95 latency by \fxPnfTarget\,ms
+($p\fxPnfTargetP$). The scale-up rule changed pod-seconds by \fxPodsUp{}
+($p\fxPodsUpP$) and none of the other metrics significantly.
+
+No term changed the SLA violation rate significantly after correction. The
+largest effect was that of the scale-down window, \fxSlaDown{} percentage
+points (unadjusted $p=\fxMinPSla$). The one-factor study had found a
+significant reduction of violations with the 60\,s window
+(Section~\ref{sec:ofat}); averaged over the target and the scale-up rule, the
+reduction is smaller and, with \nFxReps{} runs per corner and Holm's
+correction over seven terms, not significant. We therefore no longer claim
+that the shorter window reduces violations; its effects on capacity, failed
+requests and tail latency hold in both designs.
+
+Four corners are, once the documented defaults of the HPA are filled in,
+identical to configurations run in earlier sessions: Default and the variants
+with a 50\% target, a 60\,s window and the two-pod scale-up rule. None of the
+\fxRepN{} comparisons of these corners with their earlier runs (four corners,
+four metrics) differed significantly (smallest unadjusted
+$p=\fxRepMinP$). With three earlier runs per variant, however, only large
+differences ($d\approx\mdeFiveThree$) could have been detected, so this is a
+consistency check rather than a proof of equality.
+
+\begin{table*}[t]
+\centering
+\caption{Effects in the $2^3$ factorial design (bursty workload, testbed~A,
+\nFxReps{} runs per corner): change from the first to the second level of
+each setting (target 80\% $\to$ 50\%, built-in scale-up rule $\to$ two pods
+per 15\,s, scale-down window 300\,s $\to$ 60\,s), averaged over the other
+two; $p_\mathrm{Holm}$: $t$-test of the effect, Holm-adjusted over the seven
+terms of each metric.}
+\label{tab:factorial}
+\footnotesize
+%% BEGIN GENERATED tables/factorial.tex
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Term & \multicolumn{2}{c}{SLA viol.\ (pp)} & \multicolumn{2}{c}{Pod-s} & \multicolumn{2}{c}{Failed req.} & \multicolumn{2}{c}{p95 (ms)} \\
+ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ \\
+\midrule
+Target 50\% & $-$3.7 & 0.353 & +306 & $<$0.001 & $-$1.6 & 1.000 & $-$399 & 0.009 \\
+Up 2 pods/15\,s & +3.0 & 0.512 & $-$126 & 0.050 & +2.4 & 1.000 & +70 & 1.000 \\
+Down window 60\,s & $-$4.0 & 0.297 & $-$1485 & $<$0.001 & +25.8 & $<$0.001 & +664 & $<$0.001 \\
+Target $\times$ Up & $-$1.5 & 0.694 & +30 & 1.000 & $-$0.8 & 1.000 & $-$142 & 1.000 \\
+Target $\times$ Down & $-$2.1 & 0.694 & +29 & 1.000 & $-$1.6 & 1.000 & $-$38 & 1.000 \\
+Up $\times$ Down & +3.3 & 0.434 & $-$84 & 0.305 & +2.4 & 1.000 & +107 & 1.000 \\
+Three-way & $-$2.3 & 0.694 & $-$10 & 1.000 & $-$0.8 & 1.000 & $-$72 & 1.000 \\
+\bottomrule
+\end{tabular}
+%% END GENERATED tables/factorial.tex
 \end{table*}
 
 \subsection{Failed requests and pod termination}

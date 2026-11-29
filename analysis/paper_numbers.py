@@ -609,6 +609,9 @@ def main() -> None:
         sla = fac[fac["metric"] == "sla_violation_pct"]
         put("fxNSigSla", int((sla["p_holm"] < 0.05).sum()), 0)
         put("fxMinPSla", sla["p"].min(), 2)
+        fx_runs = runs[runs["config"].str.startswith("fx-")]
+        put("nFxReps", fx_runs.groupby("config").size().min(), 0)
+        put("nFxRuns", len(fx_runs), 0)
         cells = pd.read_csv(OUT / "factorial_cells.csv").set_index("config")
         d300 = cells[cells.index.str.endswith("d300")]["pod_seconds"].mean()
         d60 = cells[cells.index.str.endswith("d60")]["pod_seconds"].mean()
