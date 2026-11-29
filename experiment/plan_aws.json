@@ -136,92 +136,92 @@
       "initial_replicas": 4,
       "endpoint": "/io",
       "env": {
-        "IO_MS": "250",
+        "IO_MS": "150",
         "IO_ROUNDS": "1000"
       },
-      "_comment": "fixed serving /io: 250 ms wait per request, little CPU (I/O-bound service)."
+      "_comment": "fixed serving /io: 150 ms wait per request, little CPU (I/O-bound service)."
     },
     "fixed-mem": {
       "hpa": null,
       "initial_replicas": 4,
       "endpoint": "/mem",
       "env": {
-        "MEM_MB": "16"
+        "MEM_MB": "8"
       },
       "resources": {
         "requests": "cpu=250m,memory=256Mi",
         "limits": "cpu=500m,memory=512Mi"
       },
-      "_comment": "fixed serving /mem: 16 MB allocated, touched and copied per request; memory limit 512Mi."
+      "_comment": "fixed serving /mem: 8 MB allocated, touched and copied per request; memory limit 512Mi."
     },
     "default-io": {
       "hpa": "k8s/hpa/default.yaml",
       "initial_replicas": 2,
       "endpoint": "/io",
       "env": {
-        "IO_MS": "250",
+        "IO_MS": "150",
         "IO_ROUNDS": "1000"
       },
-      "_comment": "default serving /io: 250 ms wait per request, little CPU (I/O-bound service)."
+      "_comment": "default serving /io: 150 ms wait per request, little CPU (I/O-bound service)."
     },
     "default-mem": {
       "hpa": "k8s/hpa/default.yaml",
       "initial_replicas": 2,
       "endpoint": "/mem",
       "env": {
-        "MEM_MB": "16"
+        "MEM_MB": "8"
       },
       "resources": {
         "requests": "cpu=250m,memory=256Mi",
         "limits": "cpu=500m,memory=512Mi"
       },
-      "_comment": "default serving /mem: 16 MB allocated, touched and copied per request; memory limit 512Mi."
+      "_comment": "default serving /mem: 8 MB allocated, touched and copied per request; memory limit 512Mi."
     },
     "responsive-io": {
       "hpa": "k8s/hpa/responsive.yaml",
       "initial_replicas": 2,
       "endpoint": "/io",
       "env": {
-        "IO_MS": "250",
+        "IO_MS": "150",
         "IO_ROUNDS": "1000"
       },
-      "_comment": "responsive serving /io: 250 ms wait per request, little CPU (I/O-bound service)."
+      "_comment": "responsive serving /io: 150 ms wait per request, little CPU (I/O-bound service)."
     },
     "responsive-mem": {
       "hpa": "k8s/hpa/responsive.yaml",
       "initial_replicas": 2,
       "endpoint": "/mem",
       "env": {
-        "MEM_MB": "16"
+        "MEM_MB": "8"
       },
       "resources": {
         "requests": "cpu=250m,memory=256Mi",
         "limits": "cpu=500m,memory=512Mi"
       },
-      "_comment": "responsive serving /mem: 16 MB allocated, touched and copied per request; memory limit 512Mi."
+      "_comment": "responsive serving /mem: 8 MB allocated, touched and copied per request; memory limit 512Mi."
     },
     "balanced-io": {
       "hpa": "k8s/hpa/balanced.yaml",
       "initial_replicas": 2,
       "endpoint": "/io",
       "env": {
-        "IO_MS": "250",
+        "IO_MS": "150",
         "IO_ROUNDS": "1000"
       },
-      "_comment": "balanced serving /io: 250 ms wait per request, little CPU (I/O-bound service)."
+      "_comment": "balanced serving /io: 150 ms wait per request, little CPU (I/O-bound service)."
     },
     "balanced-mem": {
       "hpa": "k8s/hpa/balanced.yaml",
       "initial_replicas": 2,
       "endpoint": "/mem",
       "env": {
-        "MEM_MB": "16"
+        "MEM_MB": "8"
       },
       "resources": {
         "requests": "cpu=250m,memory=256Mi",
         "limits": "cpu=500m,memory=512Mi"
       },
-      "_comment": "balanced serving /mem: 16 MB allocated, touched and copied per request; memory limit 512Mi."
+      "_comment": "balanced serving /mem: 8 MB allocated, touched and copied per request; memory limit 512Mi."
     },
     "default-slow": {
       "hpa": "k8s/hpa/default.yaml",

@@ -78,6 +78,47 @@ python experiment/run_experiments.py --batch revision2
     were overloaded (median 2.8 s) while CPU stayed near 30% and the HPA did
     not scale. The wait must be below the SLA: 150 ms is calibrated below.
 
+## Calibration of `/mem` and `/io` (laptop, 29 Nov 2026, 09:39-10:16)
+
+One pod, no autoscaler, users rising from 5 to 40 in 60 s steps (the
+calibration workload of the first pilot), image `hpa-web:1.1`.
+`python analysis/calibration.py <run> <csv>`; tables in
+`results/processed/calibration_r2/`. Rules fixed before the runs: `/mem`
+takes the tested buffer size whose CPU cost per request is closest to
+`/work`'s; `/io` takes a wait below the 250 ms SLA at which one pod's
+capacity is close to `/work`'s.
+
+| Endpoint | CPU per request | One pod saturates at | p50 at 5-20 req/s |
+|---|---|---|---|
+| `/work` (reference, today) | about 10 ms | not reached at 40 req/s (403 m) | 33-36 ms |
+| `/mem`, 8 MB | 12-18 ms (about 15) | about 30 req/s | 69-82 ms |
+| `/mem`, 12 MB | 13-23 ms (about 18) | about 24 req/s | 28-104 ms |
+| `/io`, 150 ms | about 2.7 ms | about 33 req/s (94 m) | 162-163 ms |
+
+Decisions for testbed B (`experiment/make_plan_aws.py`): `MEM_MB=8` and
+`IO_MS=150` (`IO_ROUNDS=1000`). `/mem` at 8 MB still costs about 1.5 times the
+CPU of `/work`. At `IO_MS=150` a saturated pod uses about 94 m of CPU, 38% of
+its request, so a CPU-based HPA with an 80% target cannot see the overload.
+The first pilot measured 12.5 ms per `/work` request; today's 10 ms is within
+the run-to-run variation of a laptop and does not change any setting of
+testbed A.
+
+## Testbed B (AWS)
+
+- 09:35: `testbed.py apply` created the 15 resources. Terraform then tried to
+  add a `Name` tag to the root volumes after launch, which the IAM policy
+  forbids (tagging only while creating); the volumes carry `Project=hpa-eval`
+  from launch. `main.tf` now sets only launch-time tags.
+- 09:39: four nodes Ready (v1.37.0, containerd 2.4.2); both images on all
+  workers. The last bootstrap step failed because `pkill -f 'http.server 8000'`
+  matched its own SSH shell; fixed with `[.]`, and the environment was recorded
+  by hand (`results/testbed_b/environment.json`). All clocks within a few
+  microseconds of the Amazon Time Sync Service.
+- 09:41: the first start of `aws_main` stopped immediately because the runner
+  tried to record a kind environment; fixed (commit 9f60e67), restarted at
+  09:43. The first run (`default__steady__r6`) was valid: no sampling gap,
+  no restart, the pods ran `hpa-web:1.1` with the configured resources.
+
 ## Code added for revision 2
 
 - `experiment/run_experiments.py`: `--batch <plan key>`; testbed-B settings

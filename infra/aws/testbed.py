@@ -5,6 +5,8 @@
   python infra/aws/testbed.py bootstrap --ref <git-ref>
                                                    # Kubernetes, images, runner
   python infra/aws/testbed.py run <batch>          # start a batch on the load VM
+  python infra/aws/testbed.py queue --ref <git-ref> <batch> ...
+                                                   # run batches in a row, unattended
   python infra/aws/testbed.py status               # progress of the running batch
   python infra/aws/testbed.py fetch                # copy results/testbed_b back
   python infra/aws/testbed.py stop | start         # stop/start the VMs (no compute cost)
@@ -214,9 +216,34 @@ def cmd_run(args) -> None:
     log(f"started {args.batch}; log: {log_file} on the load VM")
 
 
+def cmd_queue(args) -> None:
+    """Run several batches one after another on the load VM, unattended.
+
+    Waits until no runner is active, checks out --ref, then runs the batches in
+    the given order; the commit of each batch is written next to its log."""
+    load = ips()["load"]
+    script = "\n".join([
+        "set -u",
+        f"cd {REMOTE_REPO}",
+        "while pgrep -f '[r]un_experiments.py' >/dev/null; do sleep 60; done",
+        f"git fetch -q origin && git checkout -q {args.ref} || exit 1",
+        f"for b in {' '.join(args.batches)}; do",
+        "  git log -1 --format=%H > results/testbed_b/commit_$b.txt",
+        "  echo \"$(date -u +%FT%TZ) start $b\"",
+        "  HPA_PLAN=experiment/plan_aws.json HPA_RAW=results/testbed_b/raw "
+        "python3 -u experiment/run_experiments.py --batch $b >> results/testbed_b/run_log_$b.txt 2>&1",
+        "  echo \"$(date -u +%FT%TZ) end $b exit $?\"",
+        "done",
+        "echo \"$(date -u +%FT%TZ) queue finished\"",
+    ]) + "\n"
+    ssh(load, "cat > /home/ubuntu/queue.sh", input_bytes=script.encode())
+    ssh(load, "(nohup bash /home/ubuntu/queue.sh >> /home/ubuntu/queue.log 2>&1 &)")
+    log(f"queued {' '.join(args.batches)} at {args.ref}; log: /home/ubuntu/queue.log on the load VM")
+
+
 def cmd_status(_args) -> None:
     load = ips()["load"]
-    out = ssh(load, f"cd {REMOTE_REPO}/results/testbed_b && pgrep -af run_experiments | grep -v pgrep; "
+    out = ssh(load, f"tail -3 /home/ubuntu/queue.log 2>/dev/null; cd {REMOTE_REPO}/results/testbed_b && pgrep -af '[r]un_experiments'; "
                     f"for f in run_log_*.txt; do echo == $f; grep -c ' - done' $f; tail -2 $f; done",
               capture=True, check=False).stdout.decode()
     print(out)
@@ -278,6 +305,9 @@ def main() -> None:
     b.add_argument("--ref", default="main")
     r = sub.add_parser("run")
     r.add_argument("batch")
+    q = sub.add_parser("queue")
+    q.add_argument("--ref", required=True)
+    q.add_argument("batches", nargs="+")
     args = ap.parse_args()
     globals()[f"cmd_{args.cmd}"](args)
 

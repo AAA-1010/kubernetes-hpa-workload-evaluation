@@ -4,17 +4,19 @@ For every load step it reports throughput, latency and the pod's CPU use,
 which shows the request rate one pod can sustain. That capacity is used to
 choose the user counts and SLA threshold in experiment/plan.json.
 
-Usage:  python analysis/calibration.py
+Usage:  python analysis/calibration.py [RUN_DIR [OUT_CSV]]
+        (revision 2: other calibration runs, e.g. of the /mem and /io endpoints)
 Output: results/processed/calibration.csv (+ printed table)
 """
 
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 REPO = Path(__file__).resolve().parent.parent
-RUN = REPO / "results" / "raw" / "fixed__calibration__r1"
+RUN = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "results" / "raw" / "fixed__calibration__r1"
 
 
 def main() -> None:
@@ -45,7 +47,8 @@ def main() -> None:
             "pod_cpu_m": pd.to_numeric(c["cpu_m_total"], errors="coerce").mean(),
         })
     out = pd.DataFrame(rows)
-    path = REPO / "results" / "processed" / "calibration.csv"
+    out["cpu_ms_per_req"] = out["pod_cpu_m"] / out["throughput_rps"]
+    path = Path(sys.argv[2]) if len(sys.argv) > 2 else REPO / "results" / "processed" / "calibration.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)
     print(out.round(1).to_string(index=False))

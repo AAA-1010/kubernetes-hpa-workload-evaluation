@@ -36,8 +36,11 @@ for c in cfgs.values():
     c.pop("revision", None)
 
 # Open-loop variants (fixed-open etc.) already exist in plan.json.
-IO_ENV = {"IO_MS": "250", "IO_ROUNDS": "1000"}
-MEM_ENV = {"MEM_MB": "16"}
+# Calibrated on the laptop on 29 Nov 2026 (docs/revision2.md, "Calibration"):
+# a wait below the 250 ms SLA with about the per-pod capacity of /work, and the
+# tested buffer size whose CPU cost per request is closest to /work's.
+IO_ENV = {"IO_MS": "150", "IO_ROUNDS": "1000"}
+MEM_ENV = {"MEM_MB": "8"}
 MEM_RES = {"requests": "cpu=250m,memory=256Mi", "limits": "cpu=500m,memory=512Mi"}
 for base in MAIN:
     cfgs[f"{base}-io"] = dict(plan["configs"][base], endpoint="/io", env=IO_ENV,
