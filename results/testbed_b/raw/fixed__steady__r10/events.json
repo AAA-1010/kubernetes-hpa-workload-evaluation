@@ -1,0 +1,1871 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "web-5dd9447894-95n2f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14023",
+                "uid": "e1275ba0-c899-4b4b-8223-a5a1e5c84f90"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:11Z",
+            "message": "Successfully assigned hpa-exp/web-5dd9447894-95n2f to ip-10-42-1-12",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:11Z",
+                "name": "web-5dd9447894-95n2f.18ec6f5bea328c52",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14033",
+                "uid": "2901e7ea-dba0-448b-95f4-00866391c41b"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-95n2f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14030",
+                "uid": "e1275ba0-c899-4b4b-8223-a5a1e5c84f90"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container image \"hpa-web:1.0\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-95n2f.18ec6f5c05217e6d",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14078",
+                "uid": "89fc4ff4-e382-4425-9863-36b94e62d464"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-95n2f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14030",
+                "uid": "e1275ba0-c899-4b4b-8223-a5a1e5c84f90"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-95n2f.18ec6f5c06f3098c",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14083",
+                "uid": "ff1b0ea0-1c6d-4d38-99d6-33553308f3ba"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-95n2f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14030",
+                "uid": "e1275ba0-c899-4b4b-8223-a5a1e5c84f90"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-95n2f.18ec6f5c0b3fac93",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14088",
+                "uid": "14b3448a-2c4f-41f8-8665-f64b2cf9309d"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-95n2f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14030",
+                "uid": "e1275ba0-c899-4b4b-8223-a5a1e5c84f90"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:13Z",
+            "message": "Readiness probe failed: Get \"http://10.244.2.32:8080/healthz\": dial tcp 10.244.2.32:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-95n2f.18ec6f5c0b99c929",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14117",
+                "uid": "f44a0178-c356-466d-a620-90caa3c46f4c"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-95n2f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14030",
+                "uid": "e1275ba0-c899-4b4b-8223-a5a1e5c84f90"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:16Z",
+            "message": "Stopping container web",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:16Z",
+                "name": "web-5dd9447894-95n2f.18ec6f5ce1dcbb9b",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14211",
+                "uid": "d774e74e-93ef-4fc3-bd0d-16dcebed827c"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:17Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-95n2f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14030",
+                "uid": "e1275ba0-c899-4b4b-8223-a5a1e5c84f90"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:17Z",
+            "message": "Readiness probe failed: Get \"http://10.244.2.32:8080/healthz\": read tcp 10.244.2.1:36878-\u003e10.244.2.32:8080: read: connection reset by peer",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:17Z",
+                "name": "web-5dd9447894-95n2f.18ec6f5d1d10e485",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14219",
+                "uid": "3b268d65-53db-4b39-94a8-547ac03df5dc"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "web-5dd9447894-j8qkk",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14058",
+                "uid": "f219c02c-aab7-46cb-b84f-9ff37e2a5aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Successfully assigned hpa-exp/web-5dd9447894-j8qkk to ip-10-42-1-11",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-j8qkk.18ec6f5bf1e10d3e",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14071",
+                "uid": "ebba87a0-bed0-4004-be69-31bdbc795735"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-j8qkk",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14066",
+                "uid": "f219c02c-aab7-46cb-b84f-9ff37e2a5aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container image \"hpa-web:1.0\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-j8qkk.18ec6f5c0e7d9b32",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14096",
+                "uid": "f1ee640b-4fe5-4bba-abdb-3cc91cd76c62"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-j8qkk",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14066",
+                "uid": "f219c02c-aab7-46cb-b84f-9ff37e2a5aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-j8qkk.18ec6f5c102743e7",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14100",
+                "uid": "2a2cb380-085a-4b4b-8cfc-4f0377f46591"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-j8qkk",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14066",
+                "uid": "f219c02c-aab7-46cb-b84f-9ff37e2a5aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-j8qkk.18ec6f5c13aaa812",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14107",
+                "uid": "118952c5-ee62-4439-a272-d50b5fa963ee"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-j8qkk",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14066",
+                "uid": "f219c02c-aab7-46cb-b84f-9ff37e2a5aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:13Z",
+            "message": "Readiness probe failed: Get \"http://10.244.1.15:8080/healthz\": dial tcp 10.244.1.15:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-j8qkk.18ec6f5c13d8d3eb",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14121",
+                "uid": "f501629c-0b9c-4f71-8c02-458a3312501f"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-j8qkk",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14066",
+                "uid": "f219c02c-aab7-46cb-b84f-9ff37e2a5aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Stopping container web",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-5dd9447894-j8qkk.18ec6f5caa9e6c60",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14150",
+                "uid": "d3824119-b40a-4a1a-8b54-b09dbcdb6ae8"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "web-5dd9447894-zbzmb",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14026",
+                "uid": "fa749f7e-bd57-43e9-9cca-a5a22cf97086"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:11Z",
+            "message": "Successfully assigned hpa-exp/web-5dd9447894-zbzmb to ip-10-42-1-13",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:11Z",
+                "name": "web-5dd9447894-zbzmb.18ec6f5beac3d9bb",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14039",
+                "uid": "b86a141e-fde6-4f90-9740-4f9cde5458f9"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-zbzmb",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14032",
+                "uid": "fa749f7e-bd57-43e9-9cca-a5a22cf97086"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container image \"hpa-web:1.0\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-zbzmb.18ec6f5c0541a259",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14080",
+                "uid": "6bce3a34-cc26-416b-847f-a61077b9f977"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-zbzmb",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14032",
+                "uid": "fa749f7e-bd57-43e9-9cca-a5a22cf97086"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-zbzmb.18ec6f5c066aeac5",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14082",
+                "uid": "fd3e8646-eccf-42af-a58c-ddb9390a2af1"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-zbzmb",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14032",
+                "uid": "fa749f7e-bd57-43e9-9cca-a5a22cf97086"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894-zbzmb.18ec6f5c091e326b",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14084",
+                "uid": "c8a6a4b1-d870-42a2-8fce-191062978082"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:18Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-zbzmb",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14032",
+                "uid": "fa749f7e-bd57-43e9-9cca-a5a22cf97086"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:18Z",
+            "message": "Stopping container web",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:18Z",
+                "name": "web-5dd9447894-zbzmb.18ec6f5d5d75d29d",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14245",
+                "uid": "846d4d06-9171-4baa-888d-3b8d26504fa5"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:18Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-5dd9447894-zbzmb",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14032",
+                "uid": "fa749f7e-bd57-43e9-9cca-a5a22cf97086"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:18Z",
+            "message": "Readiness probe failed: Get \"http://10.244.3.28:8080/healthz\": EOF",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:18Z",
+                "name": "web-5dd9447894-zbzmb.18ec6f5d6fd03b28",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14253",
+                "uid": "ec9252b4-756c-45b3-94de-93fc42644ff5"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:11Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-5dd9447894",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14018",
+                "uid": "3370db3f-a6c5-4194-b55d-2ef6ab604f48"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:11Z",
+            "message": "Created pod: web-5dd9447894-95n2f",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:11Z",
+                "name": "web-5dd9447894.18ec6f5be92c016d",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14029",
+                "uid": "b898ca36-53b3-4912-bddf-a0a5bb67f24e"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:11Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-5dd9447894",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14018",
+                "uid": "3370db3f-a6c5-4194-b55d-2ef6ab604f48"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:11Z",
+            "message": "Created pod: web-5dd9447894-zbzmb",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:11Z",
+                "name": "web-5dd9447894.18ec6f5be9ecf79b",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14035",
+                "uid": "89fdf5b2-e779-4f48-8347-ecc7bf11828b"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-5dd9447894",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14055",
+                "uid": "3370db3f-a6c5-4194-b55d-2ef6ab604f48"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Created pod: web-5dd9447894-j8qkk",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-5dd9447894.18ec6f5bf0cfc67a",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14063",
+                "uid": "6cd80f5f-7f07-4a2b-a235-5fb32ca114fa"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-5dd9447894",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14140",
+                "uid": "3370db3f-a6c5-4194-b55d-2ef6ab604f48"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Deleted pod: web-5dd9447894-j8qkk",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-5dd9447894.18ec6f5caab81ae9",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14148",
+                "uid": "390535b0-c198-46c2-9a49-d9f34340fc41"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-5dd9447894",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14170",
+                "uid": "3370db3f-a6c5-4194-b55d-2ef6ab604f48"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Deleted pod: web-5dd9447894-95n2f",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-5dd9447894.18ec6f5cb742e68f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14179",
+                "uid": "8907f009-9795-4c49-beb5-06d5f1459f6d"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:18Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-5dd9447894",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14239",
+                "uid": "3370db3f-a6c5-4194-b55d-2ef6ab604f48"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:18Z",
+            "message": "Deleted pod: web-5dd9447894-zbzmb",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:18Z",
+                "name": "web-5dd9447894.18ec6f5d5d92882c",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14248",
+                "uid": "5d1d4c97-2f29-4013-ad4c-5f23c4ff18b2"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "web-6d99f54765-d4g7f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14060",
+                "uid": "5bd6385b-cbff-4fca-b5b0-c6b52eeacb3c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Successfully assigned hpa-exp/web-6d99f54765-d4g7f to ip-10-42-1-12",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-d4g7f.18ec6f5bf2349d26",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14077",
+                "uid": "b4d3b0bc-969d-4279-b1c0-5b72aedef0d5"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-d4g7f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14068",
+                "uid": "5bd6385b-cbff-4fca-b5b0-c6b52eeacb3c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container image \"hpa-web:1.1\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-d4g7f.18ec6f5c0fa8660c",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14098",
+                "uid": "7ee8ab78-ea29-40f4-987b-351bf0010470"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-d4g7f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14068",
+                "uid": "5bd6385b-cbff-4fca-b5b0-c6b52eeacb3c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-d4g7f.18ec6f5c1105d108",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14103",
+                "uid": "8f21aa2a-2313-4c0f-a847-361bae53b7f1"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-d4g7f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14068",
+                "uid": "5bd6385b-cbff-4fca-b5b0-c6b52eeacb3c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-d4g7f.18ec6f5c13faba7a",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14108",
+                "uid": "64d0bd65-dc2a-4b94-a598-d8fef8136815"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-d4g7f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14068",
+                "uid": "5bd6385b-cbff-4fca-b5b0-c6b52eeacb3c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:13Z",
+            "message": "Readiness probe failed: Get \"http://10.244.2.33:8080/healthz\": dial tcp 10.244.2.33:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-d4g7f.18ec6f5c142f8fe3",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14118",
+                "uid": "bae3e8a3-df2b-414e-b108-483b650a9e72"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "web-6d99f54765-ml9tt",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14151",
+                "uid": "1b381343-8b1a-480b-951a-3ea2065140a5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Successfully assigned hpa-exp/web-6d99f54765-ml9tt to ip-10-42-1-13",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-ml9tt.18ec6f5cad09c6c6",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14163",
+                "uid": "b31acaaa-10bc-471f-9c40-11b076348371"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-ml9tt",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14157",
+                "uid": "1b381343-8b1a-480b-951a-3ea2065140a5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Container image \"hpa-web:1.1\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-ml9tt.18ec6f5cc7ef4f78",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14193",
+                "uid": "54c580aa-c183-4128-8944-a641ac32f307"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-ml9tt",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14157",
+                "uid": "1b381343-8b1a-480b-951a-3ea2065140a5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-ml9tt.18ec6f5cc9421487",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14195",
+                "uid": "7ab3e6bf-cdf9-40ba-927c-1b39d1e1d55d"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-ml9tt",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14157",
+                "uid": "1b381343-8b1a-480b-951a-3ea2065140a5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-ml9tt.18ec6f5ccb4c643d",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14196",
+                "uid": "1c465085-4ecf-43df-97f5-5648425ce95e"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-ml9tt",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14157",
+                "uid": "1b381343-8b1a-480b-951a-3ea2065140a5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:16Z",
+            "message": "Readiness probe failed: Get \"http://10.244.3.29:8080/healthz\": dial tcp 10.244.3.29:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-ml9tt.18ec6f5ccba512d4",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14214",
+                "uid": "c8798d1c-254d-4676-954b-6c1e3a479b97"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-13",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-13"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "web-6d99f54765-mwm45",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14045",
+                "uid": "5bec0ce7-0496-47bf-bfd1-ee3622730d55"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Successfully assigned hpa-exp/web-6d99f54765-mwm45 to ip-10-42-1-11",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-mwm45.18ec6f5beec39b64",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14052",
+                "uid": "1f120e5e-73a4-4396-b267-6135b11d9d30"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-mwm45",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14050",
+                "uid": "5bec0ce7-0496-47bf-bfd1-ee3622730d55"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container image \"hpa-web:1.1\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-mwm45.18ec6f5c0bf9d824",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14091",
+                "uid": "ede8433d-bfe1-4aff-b290-a28a81da3b13"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-mwm45",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14050",
+                "uid": "5bec0ce7-0496-47bf-bfd1-ee3622730d55"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-mwm45.18ec6f5c0d6ac0ce",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14095",
+                "uid": "f0623fe5-5f56-4154-b018-1a736006a9c1"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-mwm45",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14050",
+                "uid": "5bec0ce7-0496-47bf-bfd1-ee3622730d55"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-mwm45.18ec6f5c109ec144",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14101",
+                "uid": "8b57d2dd-5fc0-4cdf-acb6-967b03d058d5"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-mwm45",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14050",
+                "uid": "5bec0ce7-0496-47bf-bfd1-ee3622730d55"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:13Z",
+            "message": "Readiness probe failed: Get \"http://10.244.1.14:8080/healthz\": dial tcp 10.244.1.14:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765-mwm45.18ec6f5c10efd68c",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14120",
+                "uid": "7417277d-3930-4a6b-8f8d-120c0945b8aa"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-11",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-11"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "web-6d99f54765-r62c4",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14183",
+                "uid": "3fc8900a-484b-40c9-b184-a8c840d68d33"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Successfully assigned hpa-exp/web-6d99f54765-r62c4 to ip-10-42-1-12",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-r62c4.18ec6f5cb948a56e",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14190",
+                "uid": "9ca41afd-8d46-4bcf-81c3-62b440d3bc46"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-r62c4",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14187",
+                "uid": "3fc8900a-484b-40c9-b184-a8c840d68d33"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Container image \"hpa-web:1.1\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-r62c4.18ec6f5cd417fd78",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14203",
+                "uid": "e96ed5b6-ee3e-4c42-80ef-a7a8e27175aa"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-r62c4",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14187",
+                "uid": "3fc8900a-484b-40c9-b184-a8c840d68d33"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-r62c4.18ec6f5cd56ad0b6",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14205",
+                "uid": "cd0bafd7-54a7-4448-bfb3-74d34ff2e3ca"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-r62c4",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14187",
+                "uid": "3fc8900a-484b-40c9-b184-a8c840d68d33"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-r62c4.18ec6f5cd7a5b589",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14206",
+                "uid": "b1c49b4d-c219-4738-b05a-3a8800026ab1"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{web}",
+                "kind": "Pod",
+                "name": "web-6d99f54765-r62c4",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14187",
+                "uid": "3fc8900a-484b-40c9-b184-a8c840d68d33"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:16Z",
+            "message": "Readiness probe failed: Get \"http://10.244.2.34:8080/healthz\": dial tcp 10.244.2.34:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765-r62c4.18ec6f5cd8162885",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14213",
+                "uid": "7bd4d45d-191a-4772-b5f8-7efdc615b76e"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "ip-10-42-1-12",
+            "source": {
+                "component": "kubelet",
+                "host": "ip-10-42-1-12"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-6d99f54765",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14042",
+                "uid": "079054d0-a0a7-470c-ab7e-d9e402ab8144"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Created pod: web-6d99f54765-mwm45",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765.18ec6f5bedd08c60",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14048",
+                "uid": "73089d5c-45ee-49d0-9948-3c608562981e"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-6d99f54765",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14056",
+                "uid": "079054d0-a0a7-470c-ab7e-d9e402ab8144"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Created pod: web-6d99f54765-d4g7f",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web-6d99f54765.18ec6f5bf156b2a9",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14072",
+                "uid": "4ccce37a-6909-4026-bb96-121051560000"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-6d99f54765",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14144",
+                "uid": "079054d0-a0a7-470c-ab7e-d9e402ab8144"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Created pod: web-6d99f54765-ml9tt",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765.18ec6f5cac15de23",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14160",
+                "uid": "f8f4b089-b80c-4be1-b7aa-92ab847ee53c"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "web-6d99f54765",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14175",
+                "uid": "079054d0-a0a7-470c-ab7e-d9e402ab8144"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Created pod: web-6d99f54765-r62c4",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web-6d99f54765.18ec6f5cb8871e24",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14186",
+                "uid": "f01dc891-9f4e-45c9-98f1-30cd065e7b36"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:11Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14017",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:11Z",
+            "message": "Scaled up replica set web-5dd9447894 from 0 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:11Z",
+                "name": "web.18ec6f5be80395ca",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14022",
+                "uid": "63026b92-b562-45cf-b794-a15d174ea1a5"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14041",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Scaled up replica set web-6d99f54765 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web.18ec6f5bed02ad34",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14044",
+                "uid": "606803e4-7456-42f1-bb84-409c2705a6cf"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14054",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Scaled up replica set web-5dd9447894 from 2 to 3",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web.18ec6f5bf02d61d1",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14057",
+                "uid": "d6d3e8db-ca58-4621-a5bc-1ce6de87e8d6"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:12Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14054",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:12Z",
+            "message": "Scaled up replica set web-6d99f54765 from 1 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:12Z",
+                "name": "web.18ec6f5bf0802e28",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14062",
+                "uid": "a9a8bd1c-e57b-4554-9270-cbf78bfc568c"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14135",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Scaled down replica set web-5dd9447894 from 3 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web.18ec6f5ca9a8885f",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14142",
+                "uid": "07d18ce5-c35d-4134-8ecc-2508feb98a62"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14141",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Scaled up replica set web-6d99f54765 from 2 to 3",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web.18ec6f5caad9ebd9",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14154",
+                "uid": "ebaa22df-ad8b-4596-866d-3bcaf9cf899a"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14164",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Scaled down replica set web-5dd9447894 from 2 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web.18ec6f5cb6972a46",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14172",
+                "uid": "0a7a102f-f93e-48b9-b298-4e5807aba0c4"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:15Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14171",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:15Z",
+            "message": "Scaled up replica set web-6d99f54765 from 3 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:15Z",
+                "name": "web.18ec6f5cb78dc601",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14181",
+                "uid": "5355bfda-211c-42bc-8030-10759c92d3dd"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-11-29T06:13:18Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "web",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14225",
+                "uid": "01895ed4-bdcd-4561-84fc-3191821ff88f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-11-29T06:13:18Z",
+            "message": "Scaled down replica set web-5dd9447894 from 1 to 0",
+            "metadata": {
+                "creationTimestamp": "2026-11-29T06:13:18Z",
+                "name": "web.18ec6f5d5cf2156c",
+                "namespace": "hpa-exp",
+                "resourceVersion": "14242",
+                "uid": "3931f3c9-030e-401f-995f-abac299cc1b4"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

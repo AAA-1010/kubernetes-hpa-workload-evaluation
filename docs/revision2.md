@@ -143,6 +143,37 @@ testbed A.
   and the remaining batches were queued again at the same commit
   (`aws_open` started 10:47). No run was affected; about 2.5 h were lost.
 
+### Testbed B main experiment: first analysis (30 Nov, 11:00-11:40)
+
+- Fetched 120 finished `aws_main` runs (162 MB raw). Validity: largest
+  sampling gap 5.0 s (limit 20 s), no control-plane restart, every pod ran
+  `hpa-web:1.1`. No address other than private 10.x cluster addresses is in
+  the raw data.
+- `analyze.py` (testbed-B paths) and the new `analysis/testbed_b.py`: the
+  same pairwise tests as on testbed A (Welch, exact permutation, Holm within
+  families of six), and each comparison classified across the testbeds.
+- CPU time per request (CPU cores used / requests per second, main runs):
+  testbed A 16.3-18.3 ms, testbed B 7.4-7.9 ms. The same workloads are
+  therefore about 2.2-2.4 times lighter relative to a pod's CPU request on
+  testbed B: four fixed pods are enough for the steady and periodic loads on
+  B, but not on A.
+- Testbed B, 10 runs per group: 79 of 108 comparisons significant after Holm
+  within families (54 after Holm over all 108, 82 with Benjamini-Hochberg).
+- Agreement of the 108 comparisons between the testbeds: 16 same direction,
+  3 opposite, 3 only A, 60 only B, 26 neither. The three opposite results are
+  all pod-seconds: Fixed against Default and against Balanced under the
+  steady workload (the HPA held fewer than four pods on B), and Default
+  against Responsive under bursts. No significant result for SLA violations,
+  latency or failed requests reversed.
+- Replicated on both testbeds: Responsive (no graceful termination) loses
+  requests under the bursty and periodic workloads, and Balanced does not;
+  under bursts every HPA configuration violates the SLA less than four fixed
+  pods (significant for Default and Responsive on A, all three on B).
+- Different on testbed B: under the steady load Default violates the SLA most
+  (26.6% against 8.1-15.2%), because with an 80% target it settles at three
+  pods; the fixed deployment is not under-provisioned on B, so it is no
+  longer the worst configuration under steady and periodic load.
+
 ## Code added for revision 2
 
 - `experiment/run_experiments.py`: `--batch <plan key>`; testbed-B settings
