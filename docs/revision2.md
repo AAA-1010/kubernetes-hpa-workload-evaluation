@@ -135,6 +135,13 @@ testbed A.
   baseline, 3 runs each) queued to start after the main queue has finished
   (`testbed.py queue --after-queue`, which writes its own script and waits
   for the running queue's "queue finished" line).
+- 30 Nov, 08:17: `aws_main` complete, 120 of 120 runs valid. The queue then
+  stopped: its `git checkout` of 03fd6ad refused to overwrite the load VM's
+  untracked `results/testbed_b/environment.json` (the VM's own copy, with
+  addresses; the committed copy has none). The laptop was asleep, so this was
+  found at 10:47. The VM's copy was moved to `/home/ubuntu/environment_vm.json`
+  and the remaining batches were queued again at the same commit
+  (`aws_open` started 10:47). No run was affected; about 2.5 h were lost.
 
 ## Code added for revision 2
 
