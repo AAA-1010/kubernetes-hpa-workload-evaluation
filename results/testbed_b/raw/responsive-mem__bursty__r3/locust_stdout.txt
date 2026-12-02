@@ -1,0 +1,25 @@
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      /mem                                                                           29861    22(0.07%) |     88       1   10001     13 |   49.69        0.04
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     29861    22(0.07%) |     88       1   10001     13 |   49.69        0.04
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      /mem                                                                                   13     18     27     41    180    550   1000   1400   2000  10000  10000  29861
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             13     18     27     41    180    550   1000   1400   2000  10000  10000  29861
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+4                  GET /mem: ConnectionResetError(104, 'Connection reset by peer')                                     
+9                  GET /mem: ConnectionRefusedError(111, 'Connection refused')                                         
+5                  GET /mem: OSError(113, 'No route to host')                                                          
+1                  GET /mem: ConnectTimeoutError(<urllib3.connection.HTTPConnection object at 0x743ddf1f0f50>, 'Connection to 10.42.1.12 timed out. (connect timeout=10)')
+1                  GET /mem: ConnectTimeoutError(<urllib3.connection.HTTPConnection object at 0x743dc5feb1d0>, 'Connection to 10.42.1.13 timed out. (connect timeout=10)')
+1                  GET /mem: RemoteDisconnected('Remote end closed connection without response')                       
+1                  GET /mem: ConnectTimeoutError(<urllib3.connection.HTTPConnection object at 0x743dc5c49050>, 'Connection to 10.42.1.11 timed out. (connect timeout=10)')
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

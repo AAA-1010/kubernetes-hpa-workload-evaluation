@@ -1,0 +1,25 @@
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      /work                                                                          30086    27(0.09%) |    169       0   10002    110 |   50.06        0.04
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     30086    27(0.09%) |    169       0   10002    110 |   50.06        0.04
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      /work                                                                                 110    180    230    270    420    590    720    820   1000  10000  10000  30086
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            110    180    230    270    420    590    720    820   1000  10000  10000  30086
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+1                  GET /work: ConnectTimeoutError(<urllib3.connection.HTTPConnection object at 0x7b7966402cd0>, 'Connection to 10.42.1.11 timed out. (connect timeout=10)')
+1                  GET /work: ConnectTimeoutError(<urllib3.connection.HTTPConnection object at 0x7b79664858d0>, 'Connection to 10.42.1.13 timed out. (connect timeout=10)')
+4                  GET /work: ConnectionResetError(104, 'Connection reset by peer')                                    
+16                 GET /work: ConnectionRefusedError(111, 'Connection refused')                                        
+2                  GET /work: RemoteDisconnected('Remote end closed connection without response')                      
+2                  GET /work: ConnectTimeoutError(<urllib3.connection.HTTPConnection object at 0x7b796665f250>, 'Connection to 10.42.1.12 timed out. (connect timeout=10)')
+1                  GET /work: OSError(113, 'No route to host')                                                         
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+
