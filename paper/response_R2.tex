@@ -4182,9 +4182,9 @@ others. The scale-down window was again the largest lever on capacity (a
 60\,s window saved \fxbDownPodSavingPct\% of pod-seconds) and added failed
 requests (\fxbFailnDown{} per run), and the scale-up rule again had no
 significant effect. Unlike on testbed~A, the target and the window both
-changed the violation rate significantly: a 50\% target reduced it by
-\fxbSlaTarget{} points and a 60\,s window \emph{raised} it by \fxbSlaDown{}
-points, the opposite sign of the non-significant estimate on testbed~A.
+changed the violation rate significantly: a 50\% target lowered it (effect
+\fxbSlaTarget{} points) and a 60\,s window \emph{raised} it (effect
++\fxbSlaDown{} points), the opposite sign of the non-significant estimate on testbed~A.
 \fxbNSigInteractions{} interactions were significant, both between target
 and window (pod-seconds and failed requests): the short window saved more
 capacity and cost more failures when the target was low. The article reports
@@ -4282,7 +4282,7 @@ baselines and whether code is available. None of them varies the
 window) or estimates interactions between HPA settings, and only one counts
 failed requests during scaling, at scale-up rather than at pod termination.
 \changes Related Work, paragraph ``Closest studies and gap'' and
-Table~\ref{tab:related} of the manuscript.
+Table ``Closest studies of the Kubernetes HPA'' of the manuscript.
 
 \section*{Concern 14: Reproducibility verification}
 \begin{comment}
