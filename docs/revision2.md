@@ -222,3 +222,52 @@ testbed A.
   copied to the other automatically.
 - Checked by compiling the whole article in a private scratch Overleaf
   project (16 pages, no errors, no overfull boxes; the figure is on page 5).
+
+## Testbed B: remaining batches, teardown and cost (30 Nov - 2 Dec 2026)
+
+- After `aws_main`, the queue ran the other six batches one after another
+  without intervention (times from the run logs, load-VM clock in UTC):
+  `aws_open` 60 runs (05:47-17:07), `aws_factorial` 40 runs (17:07-00:39),
+  `aws_baselines` 60 runs (00:39-12:21), `aws_workloads` 39 runs
+  (12:21-19:57), `aws_long` 8 runs (19:57-04:08) and `aws_trace` 15 runs
+  (04:09-07:01). Every run was valid on the first attempt: largest sampling
+  gap 5.0 s (the sampling interval), no control-plane restart. Locust printed
+  no CPU warning in any of the 342 runs. The commit of each batch is in
+  `results/testbed_b/commit_<batch>.txt`.
+- The 60-minute periodic workload (`periodic-60`) was defined in the plan but
+  not run; only `bursty-60` was in the queue. The response letter says so.
+- 2 Dec 2026: all raw data fetched (`testbed.py fetch`, 342 runs, about
+  486 MB), then the testbed destroyed at 19:07 (`testbed.py destroy`):
+  15 resources destroyed, 5 instances terminated, no volumes or addresses
+  left.
+- Cost (AWS Cost Explorer, unblended, all paid from credits): 29 Nov
+  US$9.10, 30 Nov US$11.23, 1 Dec US$11.22, 2 Dec US$1.24 at the time of
+  reading (day not complete); US$32.79 in total so far.
+
+## Analysis of all testbed-B batches (2 Dec 2026)
+
+- `HPA_PLAN=experiment/plan_aws.json HPA_RAW=results/testbed_b/raw
+  HPA_OUT=results/testbed_b/processed python analysis/analyze.py`, then
+  `analysis/factorial.py` with `HPA_OUT`, then `analysis/testbed_b.py`
+  (main comparisons, A vs B, 188 supplementary comparisons, exact permutation
+  tests; about 10 minutes) and `analysis/tables_b.py` (agreement and
+  node-cost tables).
+- New macros in `analysis/paper_numbers.py`: p-values of all main
+  comparisons on B (`pTbMain...`), detectable SLA differences on B,
+  agreement per metric, generator checks on B, first and second half hour of
+  the long runs.
+- Main points (numbers in the article): with the open-loop generator every
+  configuration met the SLA on B (at most 4.4% violations in any run), so the
+  violations measured with Locust came from synchronised arrivals; the
+  forecast-based controller had fewer violations under bursts at more
+  pod-seconds and scaled up later than the HPA; the HPA never scaled the
+  `/io` service (CPU about 15% of the request); the factorial design on B
+  found significant effects of target and window on SLA violations (the 60 s
+  window raised them, unlike the non-significant estimate on A) and two
+  significant interactions (target x window for pod-seconds and failed
+  requests); the long runs showed no drift of the violation rate between the
+  two half hours (at most 3.3 points).
+- Corrections made while writing: the response letter had said that
+  60-minute periodic runs were made; they were not, and the letter now says
+  so. Testbed B ran from recorded commits, not from a tag; the text now says
+  "recorded commit".

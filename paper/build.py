@@ -54,7 +54,7 @@ def undefined_macros(text: str) -> list[str]:
                                 r"tenPods|upDelay|podsAtBurst|cycle|first|after|podRatio|cpuMs|"
                                 r"batch|nBatch|max|outside|delayOnGrid|periodicPod|burstyPod|cpuPod|minReady|"
                                 r"readyFail|restarts|blindMax|warn|open|trough|steady|rate|"
-                                r"readyLag|delaySpread|mem|mde|holmAll|qAll|fx)"
+                                r"readyLag|delaySpread|mem|mde|holmAll|qAll|fx|tb|agr|io|priceNode|startupDelay)"
                                 r"[A-Z][A-Za-z]*)\b", body))
     return sorted(c for c in candidates if c not in defined)
 
