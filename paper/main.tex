@@ -4075,8 +4075,8 @@ contributions are:
         published raw data.
 \end{itemize}
 
-The rest of the article is organised as follows. Section~\ref{sec:background}
-explains how the HPA works. Section~\ref{sec:related} reviews related work.
+The rest of the article is organised as follows. Section~\ref{sec:related}
+reviews related work. Section~\ref{sec:background} explains how the HPA works.
 Section~\ref{sec:method} describes the experimental design.
 Section~\ref{sec:results} presents the results of testbed~A and
 Section~\ref{sec:resultsb} those of testbed~B and the agreement between the
@@ -4084,44 +4084,6 @@ two. Section~\ref{sec:framework} states the evaluation procedure,
 Section~\ref{sec:discussion} discusses the results together with threats to
 validity, and
 Section~\ref{sec:conclusion} concludes.
-
-\section{Background: the Kubernetes Horizontal Pod Autoscaler}
-\label{sec:background}
-
-A Kubernetes \emph{Deployment} keeps a requested number of identical pods
-running, and a \emph{Service} spreads incoming connections over the pods that
-are ready. The HPA controller adjusts the Deployment's replica count. Every
-synchronisation period (15\,s by default) it reads the current metric for the
-target pods from the Metrics API, which the Metrics Server fills by scraping
-the kubelets, and computes
-\begin{equation}
-  r_{\text{desired}} = \left\lceil r_{\text{current}} \cdot
-  \frac{m_{\text{current}}}{m_{\text{target}}} \right\rceil ,
-  \label{eq:hpa}
-\end{equation}
-where $r$ is the replica count and $m$ the metric value.
-For CPU, the metric is average utilisation expressed as a percentage of each
-pod's CPU \emph{request}, so a pod that requests 250 millicores and uses
-200 millicores is at 80\%. Changes are skipped when the ratio is within a
-tolerance of 10\%, and the result is clamped to the configured
-\texttt{minReplicas} and \texttt{maxReplicas}~\cite{nguyen2020horizontal}.
-
-The \texttt{autoscaling/v2} API adds a \texttt{behavior} section with separate
-rules for scaling up and down. Each direction has \emph{policies} that cap the
-change per period (for example, at most four pods or 100\% of the current
-count per 15\,s), a \texttt{selectPolicy} that picks the most or least
-permissive policy, and a \emph{stabilisation window}. During a window the
-controller uses the most conservative recommendation it has computed, the
-highest for scale-down and the lowest for scale-up, which damps
-oscillation. When no behaviour is given, the defaults are: scale-up with no
-window and up to the larger of 100\% or four pods per 15\,s; scale-down with a
-300\,s window and up to 100\% per 15\,s.\footnote{Kubernetes documentation,
-``Horizontal Pod Autoscaling'',
-\url{https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/}.}
-Because new pods need time to start, pass readiness checks and appear in the
-Metrics API, the effective reaction time of the loop is longer than the
-synchronisation period. Recent work analyses the stability of this control
-loop formally~\cite{serracanta2025on}.
 
 \section{Related Work}
 \label{sec:related}
@@ -4248,6 +4210,44 @@ This study & CPU target, scale-up rule and scale-down window (full factorial), g
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\section{Background: the Kubernetes Horizontal Pod Autoscaler}
+\label{sec:background}
+
+A Kubernetes \emph{Deployment} keeps a requested number of identical pods
+running, and a \emph{Service} spreads incoming connections over the pods that
+are ready. The HPA controller adjusts the Deployment's replica count. Every
+synchronisation period (15\,s by default) it reads the current metric for the
+target pods from the Metrics API, which the Metrics Server fills by scraping
+the kubelets, and computes
+\begin{equation}
+  r_{\text{desired}} = \left\lceil r_{\text{current}} \cdot
+  \frac{m_{\text{current}}}{m_{\text{target}}} \right\rceil ,
+  \label{eq:hpa}
+\end{equation}
+where $r$ is the replica count and $m$ the metric value.
+For CPU, the metric is average utilisation expressed as a percentage of each
+pod's CPU \emph{request}, so a pod that requests 250 millicores and uses
+200 millicores is at 80\%. Changes are skipped when the ratio is within a
+tolerance of 10\%, and the result is clamped to the configured
+\texttt{minReplicas} and \texttt{maxReplicas}~\cite{nguyen2020horizontal}.
+
+The \texttt{autoscaling/v2} API adds a \texttt{behavior} section with separate
+rules for scaling up and down. Each direction has \emph{policies} that cap the
+change per period (for example, at most four pods or 100\% of the current
+count per 15\,s), a \texttt{selectPolicy} that picks the most or least
+permissive policy, and a \emph{stabilisation window}. During a window the
+controller uses the most conservative recommendation it has computed, the
+highest for scale-down and the lowest for scale-up, which damps
+oscillation. When no behaviour is given, the defaults are: scale-up with no
+window and up to the larger of 100\% or four pods per 15\,s; scale-down with a
+300\,s window and up to 100\% per 15\,s.\footnote{Kubernetes documentation,
+``Horizontal Pod Autoscaling'',
+\url{https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/}.}
+Because new pods need time to start, pass readiness checks and appear in the
+Metrics API, the effective reaction time of the loop is longer than the
+synchronisation period. Recent work analyses the stability of this control
+loop formally~\cite{serracanta2025on}.
 
 \section{Experimental Methodology}
 \label{sec:method}
