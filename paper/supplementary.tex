@@ -2970,6 +2970,28 @@
 \newcommand{\restartsRevMain}{0}
 \newcommand{\rhoSyncPfiftyBurstTwo}{0.69}
 \newcommand{\rhoSyncPfiftySteady}{0.69}
+\newcommand{\robABoth}{22}
+\newcommand{\robANComp}{108}
+\newcommand{\robANSig}{22}
+\newcommand{\robANWarned}{1}
+\newcommand{\robANoWarned}{22}
+\newcommand{\robANoWarnedMaxP}{0.047}
+\newcommand{\robASession}{22}
+\newcommand{\robASessionNew}{11}
+\newcommand{\robASync}{22}
+\newcommand{\robBFailN}{8}
+\newcommand{\robBFailOpenSign}{8}
+\newcommand{\robBNSig}{79}
+\newcommand{\robBNWarned}{0}
+\newcommand{\robBOpenLatN}{54}
+\newcommand{\robBOpenLatSig}{0}
+\newcommand{\robBOpenSig}{6}
+\newcommand{\robBOpenSign}{26}
+\newcommand{\robBPodsN}{17}
+\newcommand{\robBPodsOpenSig}{6}
+\newcommand{\robBPodsOpenSign}{9}
+\newcommand{\robBSyncKept}{50}
+\newcommand{\robBSyncN}{53}
 \newcommand{\slaLooseBalSteady}{6.3}
 \newcommand{\slaLooseDefaultSteady}{5.5}
 \newcommand{\slaLooseFixedSteady}{15.0}
@@ -3958,7 +3980,9 @@ comparisons of the main configurations on testbed~A. Table~S2: SLA violation
 rate at other latency thresholds. Table~S3: one-factor-at-a-time variants of
 Default. Table~S4: supplementary experiments on testbed~A. Table~S5:
 agreement between the testbeds. Table~S6: node cost on testbed~B.
-Table~S7: main findings and the testbed on which each was observed.
+Table~S7: main findings, the testbed on which each was observed and the
+strength of the evidence. Table~S8: sensitivity of the main comparisons to
+the sessions, the run with a generator warning and the arrival process.
 
 \begin{figure}[!htbp]
 \centering
@@ -4171,40 +4195,94 @@ Fixed-8 & 17.0 & 17.0 & 17.0 & 17.0 & 17.0 & 17.0 \\
 B: testbed~B (AWS); Locust: closed loop; open: open-loop generator.
 ``Yes'': significant after Holm's correction within its family; ``n.s.'':
 same direction, not significant; $^{\dagger}$: \tbRespOpenBurstyFailn{}
-failed requests per bursty run, not tested; ``--'': not run.}
+failed requests per bursty run, same direction in all \robBFailN{}
+comparisons, not significant with five runs; ``--'': not run. Evidence:
+S = supported (main experiment or factorial design, significant after
+correction on both testbeds, not dependent on the sessions or, where tested,
+the generator; Table~S8); C = conditional on the testbed or the
+generator; E = exploratory (three runs or fewer per combination).}
 \label{tab:findings}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.4cm}c@{}}
 \toprule
-Finding & A, Locust & B, Locust & B, open loop & Other conditions (B) \\
+Finding & A, Locust & B, Locust & B, open loop & Other conditions (B) & Evidence \\
 \midrule
 Fast scale-down without graceful termination (Responsive) loses requests
-  & yes & yes & observed$^{\dagger}$ & also \texttt{/mem}, slow start, 60\,min \\
+  & yes & yes & observed$^{\dagger}$ & also \texttt{/mem}, slow start, 60\,min & S \\
 A pre-stop delay removes these failures without more violations or pods
-  & yes & yes & -- & also slow start \\
+  & yes & yes & -- & also slow start & S \\
 The scale-down window is the main lever on pod-seconds (factorial)
-  & yes & yes & -- & -- \\
+  & yes & yes & -- & -- & S \\
 The scale-down window changes SLA violations (factorial)
-  & n.s., fewer & yes, \emph{more} & -- & -- \\
+  & n.s., fewer & yes, \emph{more} & -- & -- & C \\
 A lower target reduces SLA violations (factorial)
-  & n.s. & yes & -- & -- \\
+  & n.s. & yes & -- & -- & C \\
 Interactions between target, scale-up rule and window
-  & none & target $\times$ window (pod-s, failures) & -- & -- \\
+  & none & target $\times$ window (pod-s, failures) & -- & -- & C \\
 HPA (Default, Responsive) has fewer violations than 4 fixed pods under bursts
-  & yes & yes & no violations either way & also \texttt{/mem}; not \texttt{/io} \\
+  & yes & yes & no violations either way & also \texttt{/mem}; not \texttt{/io} & C \\
 Default has the most violations under steady load
-  & no (Fixed most) & yes & no violations & -- \\
+  & no (Fixed most) & yes & no violations & -- & C \\
 Eight fixed pods are not worse than any HPA configuration
-  & yes & yes, better & -- & -- \\
+  & yes & yes, better & -- & -- & C \\
 A forecast-based controller has fewer violations than the HPA under bursts
-  & -- & yes, at more pod-s & -- & slow start: n.s. \\
+  & -- & yes, at more pod-s & -- & slow start: n.s. & C \\
 A CPU-based HPA does not scale an I/O-bound service
-  & -- & yes & -- & -- \\
+  & -- & yes & -- & -- & E \\
 Violations come mainly from synchronised closed-loop arrivals
-  & partly & yes & -- & -- \\
+  & partly & yes & -- & -- & C \\
 \bottomrule
 \end{tabular}
+\end{table*}
+
+
+\begin{table*}[!htbp]
+\centering
+\caption{Sensitivity of the main comparisons (four configurations, three
+workloads, six metrics; \robANComp{} comparisons per testbed). Sig.: number
+significant in the reported analysis (Welch, Holm within workload and
+metric). The other columns give how many of these stay significant with the
+same sign: without the \robANWarned{} run in which Locust reported CPU
+overload; by least squares with the session as a covariate; within each
+session (same sign only); with each run's arrival synchronisation as a
+covariate; and with the open-loop generator instead of Locust (testbed~B,
+five runs per combination; same sign, and significant). On testbed~B all
+steady runs were fully synchronised, so the synchronisation covariate is
+estimable for bursty and periodic load only. ``--'': not applicable.
+Generated by \texttt{analysis/robustness.py}.}
+\label{tab:robustness}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+%% BEGIN GENERATED tables/robustness.tex
+% Generated by analysis/robustness.py. Do not edit by hand.
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Sessions and warned run} & \multicolumn{3}{c}{Arrival process} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+ & & & Without & Session- & Same sign & Sync- & \multicolumn{2}{c}{Open loop} \\
+Testbed & Metric & Sig. & warned run & adjusted & in both & adjusted & same sign & sig. \\
+\midrule
+A & SLA violations & 2 & 2/2 & 2/2 & 2/2 & 2/2 & -- & -- \\
+A & p95 latency & 1 & 1/1 & 1/1 & 1/1 & 1/1 & -- & -- \\
+A & p95$^{*}$ & 1 & 1/1 & 1/1 & 1/1 & 1/1 & -- & -- \\
+A & Failed requests & 6 & 6/6 & 6/6 & 6/6 & 6/6 & -- & -- \\
+A & Pod-seconds & 11 & 11/11 & 11/11 & 11/11 & 11/11 & -- & -- \\
+A & Goodput & 1 & 1/1 & 1/1 & 1/1 & 1/1 & -- & -- \\
+\midrule
+A & \textbf{All metrics} & \textbf{22} & \textbf{22/22} & \textbf{22/22} & \textbf{22/22} & \textbf{22/22} & \textbf{--} & \textbf{--} \\
+\midrule
+B & SLA violations & 13 & -- & -- & -- & 8/8 & 1/13 & 0/13 \\
+B & p95 latency & 13 & -- & -- & -- & 7/8 & 3/13 & 0/13 \\
+B & p95$^{*}$ & 15 & -- & -- & -- & 8/10 & 4/15 & 0/15 \\
+B & Failed requests & 8 & -- & -- & -- & 8/8 & 8/8 & 0/8 \\
+B & Pod-seconds & 17 & -- & -- & -- & 11/11 & 9/17 & 6/17 \\
+B & Goodput & 13 & -- & -- & -- & 8/8 & 1/13 & 0/13 \\
+\midrule
+B & \textbf{All metrics} & \textbf{79} & \textbf{--} & \textbf{--} & \textbf{--} & \textbf{50/53} & \textbf{26/79} & \textbf{6/79} \\
+\bottomrule
+\end{tabular}
+%% END GENERATED tables/robustness.tex
 \end{table*}
 
 

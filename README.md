@@ -98,7 +98,8 @@ docs/pilot.md        what each pilot run showed and what was changed
 docs/revision1.md    revision runs: plan, environment, incidents
 paper/               article source (main.tex, self-contained after
                      build.py; at most six figures and six tables),
-                     supplementary.tex (Figure S1, Tables S1-S7),
+                     supplementary.tex (Figure S1, Tables S1-S8),
+                     responses to the reviews (response_R2.tex, response_R3.tex),
                      DOI-verified bibliography, generated tables and figures
 ```
 
@@ -140,6 +141,7 @@ python analysis/factorial.py                   # factorial effects (testbed B)
 unset HPA_PLAN HPA_RAW HPA_OUT
 python analysis/testbed_b.py                   # comparisons, A vs B, tables (slow: exact permutation tests)
 python analysis/tables_b.py                    # agreement and node-cost tables
+python analysis/robustness.py                  # sensitivity to sessions, warned run, arrival process (Table S8)
 python analysis/paper_numbers.py && python paper/build.py
 ```
 

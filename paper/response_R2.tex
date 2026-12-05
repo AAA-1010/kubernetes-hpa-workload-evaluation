@@ -2964,6 +2964,28 @@
 \newcommand{\restartsRevMain}{0}
 \newcommand{\rhoSyncPfiftyBurstTwo}{0.69}
 \newcommand{\rhoSyncPfiftySteady}{0.69}
+\newcommand{\robABoth}{22}
+\newcommand{\robANComp}{108}
+\newcommand{\robANSig}{22}
+\newcommand{\robANWarned}{1}
+\newcommand{\robANoWarned}{22}
+\newcommand{\robANoWarnedMaxP}{0.047}
+\newcommand{\robASession}{22}
+\newcommand{\robASessionNew}{11}
+\newcommand{\robASync}{22}
+\newcommand{\robBFailN}{8}
+\newcommand{\robBFailOpenSign}{8}
+\newcommand{\robBNSig}{79}
+\newcommand{\robBNWarned}{0}
+\newcommand{\robBOpenLatN}{54}
+\newcommand{\robBOpenLatSig}{0}
+\newcommand{\robBOpenSig}{6}
+\newcommand{\robBOpenSign}{26}
+\newcommand{\robBPodsN}{17}
+\newcommand{\robBPodsOpenSig}{6}
+\newcommand{\robBPodsOpenSign}{9}
+\newcommand{\robBSyncKept}{50}
+\newcommand{\robBSyncN}{53}
 \newcommand{\slaLooseBalSteady}{6.3}
 \newcommand{\slaLooseDefaultSteady}{5.5}
 \newcommand{\slaLooseFixedSteady}{15.0}
@@ -3990,7 +4012,7 @@ than characteristics of the specific testbed.
 \end{comment}
 \response We agree. The revised article reports, for each finding, whether
 it holds on both testbeds, on one only, or depends on the load generator
-(Section~``Summary of findings across testbeds'' and Table~S7 of the
+(Discussion, ``Strength of the evidence'', and Table~S7 of the
 supplementary material). Several findings held on both testbeds: under
 bursts the HPA had fewer SLA violations than four fixed pods but provisioned
 more capacity, and eight fixed pods did not do worse; the scale-down window
@@ -4027,9 +4049,9 @@ that became significant only on testbed~B. One new result is that Default
 had the most violations under steady load on testbed~B
 (\tbDefaultSteadySla\%), because it settled at three pods below its CPU
 target while synchronised arrivals overloaded them.
-\changes New Section ``Testbed B: dedicated cluster in AWS''; new Section
-``Results on testbed B'' with Table ``Main experiment on testbed B'';
-agreement between the testbeds in Table~S5 of the supplementary material.
+\changes Section ``Testbeds''; new Section ``Results on testbed B'' with
+the table ``Main experiment on testbed~B''; agreement between the testbeds in
+Table~S5 of the supplementary material.
 
 \section*{Concern 2: Insufficient workload diversity}
 \begin{comment}
@@ -4053,9 +4075,9 @@ violation rate of every HPA configuration significantly, and graceful
 termination still removed Responsive's failed requests. Under the trace all
 configurations had few violations (\tbFixedTraceSla\% to
 \tbBalTraceSla\%), and no configuration lost requests.
-\changes Section ``Application'' (new endpoints), Section
-``Other request types and a slow-starting application'', Section ``Workloads''
-(trace), new results subsection.
+\changes Section ``Application and configurations'' (new endpoints),
+Section ``Workloads'' (trace), Section ``Baselines, request types, trace, long
+runs and cost''.
 
 \section*{Concern 3: Limited statistical power}
 \begin{comment}
@@ -4094,7 +4116,7 @@ generator's influence: the closed-loop users synchronised on testbed~B as
 well (\tbSyncClosed\% of each second's requests within its busiest
 100\,ms), so this effect is a property of the closed-loop generator, not of
 the shared laptop.
-\changes Section ``Testbed B'', Threats to validity (internal validity).
+\changes Section ``Testbeds'', Threats to validity (internal validity).
 
 \section*{Concern 5: Weak generalisation of results}
 \begin{comment}
@@ -4113,9 +4135,9 @@ synchronised closed-loop arrivals rather than from a lack of capacity. The
 failed requests of Responsive did not depend on the generator. The article
 now separates conclusions
 that hold under both generators from those that depend on the generator.
-\changes Section ``The load generator on testbed B'', Discussion (``The load
-generator is part of the experiment''), Table~S7 of the supplementary
-material.
+\changes Section ``Results on testbed B'', subsection ``The load
+generator''; Discussion (``The load generator is part of the experiment'');
+Table~S7 of the supplementary material.
 
 \section*{Concern 6: Limited baseline comparisons}
 \begin{comment}
@@ -4140,9 +4162,9 @@ It achieved its advantage under bursts by scaling to more pods
 reacting earlier: its first scale-up came later than the HPA's. With the
 slow-starting application its advantage was not significant. Eight fixed
 pods met the SLA under every workload at the highest capacity.
-\changes Section ``Scaling configurations'' (Predictive), Section
-``Baselines: forecast-based autoscaler, eight pods, graceful termination'',
-Discussion (``Reactive and forecast-based scaling'').
+\changes Section ``Application and configurations'' (Predictive), Section
+``Baselines, request types, trace, long runs and cost'', Discussion
+(``Reactive and forecast-based scaling'').
 
 \section*{Concern 7: Narrow algorithmic contribution}
 \begin{comment}
@@ -4194,9 +4216,9 @@ and window (pod-seconds and failed requests): the short window saved more
 capacity and cost more failures when the target was low. The article reports
 both designs side by side and states which conclusion depends on the
 testbed.
-\changes Section ``Factorial design'' (both testbeds), Sections
-``Interactions between the settings'' and ``Factorial design on testbed B'',
-one table with the effects on both testbeds.
+\changes Section ``Supplementary experiments'' (design), Section ``Which
+setting matters'' (testbed~A), Section ``Factorial design'' (testbed~B), one
+table with the effects on both testbeds.
 
 \section*{Concern 9: Limited real-world validation}
 \begin{comment}
@@ -4210,8 +4232,9 @@ the differences between the configurations were a few percentage points and
 did not change any conclusion. We do not have access to production traffic
 of a real service,
 and the article states this as a remaining limit.
-\changes Section ``Testbed B'', Section ``Workloads'' (trace), Section
-``Trace-driven workload'', Threats to validity (external validity).
+\changes Section ``Testbeds'', Section ``Workloads'' (trace), Section
+``Baselines, request types, trace, long runs and cost'', Threats to validity
+(external validity).
 
 \section*{Concern 10: Cost-model limitations}
 \begin{comment}
@@ -4237,8 +4260,9 @@ start-up time of new nodes. The testbed itself (five machines, about 3.5
 days) cost about US\$33 according to AWS Cost Explorer on 2 December 2026,
 with the last day not yet complete, and was paid from AWS credits; it was
 destroyed after the runs and can be rebuilt from the repository.
-\changes Section ``Measurements and metrics'' (node cost), Section ``Cost'',
-Table~S6 of the supplementary material, Discussion (``Cost'').
+\changes Section ``Metrics'' (node cost), Section ``Baselines, request
+types, trace, long runs and cost'', Table~S6 of the supplementary
+material.
 
 \section*{Concern 11: Short experiment duration}
 \begin{comment}
@@ -4254,7 +4278,8 @@ and the rate of a run's second half hour differed from its first by at most
 requests per hour (\tbRespLongFailnFirst{} in the first and
 \tbRespLongFailnSecond{} in the second half hour); with two runs we cannot
 tell whether this increase is a trend. Default and Fixed lost none.
-\changes Section ``Workloads'' (long workload), Section ``Long runs''.
+\changes Section ``Workloads'' (long workload), Section ``Baselines,
+request types, trace, long runs and cost''.
 
 \section*{Concern 12: Uncertain practical recommendations}
 \begin{comment}
@@ -4270,9 +4295,9 @@ the slow-starting application (\tbDrainSlowBurstyFailn{} against
 \tbRespSlowBurstyFailn{}), again without a significant change of the
 violation rate or of pod-seconds. The recommendations are
 now stated with the conditions under which they were tested.
-\changes Discussion (``Scale-down needs graceful termination'',
-recommendations), Section ``Other request types and a slow-starting
-application''.
+\changes Section ``Failed requests and pod termination'', Section
+``Baselines, request types, trace, long runs and cost'', Discussion
+(``Recommendations'').
 
 \section*{Concern 13: Related-work positioning}
 \begin{comment}
@@ -4285,8 +4310,8 @@ baselines and whether code is available. None of them varies the
 \texttt{behavior} section of the HPA (scale-up policies and the scale-down
 window) or estimates interactions between HPA settings, and only one counts
 failed requests during scaling, at scale-up rather than at pod termination.
-\changes Related Work, paragraph ``Closest studies and gap'' and
-Table ``Closest studies of the Kubernetes HPA'' of the manuscript.
+\changes Related Work, paragraphs ``Studies of the Kubernetes HPA'' and
+``Gap'', and the table ``Closest studies of the Kubernetes HPA''.
 
 \section*{Concern 14: Reproducibility verification}
 \begin{comment}
@@ -4308,8 +4333,8 @@ reproduced were the ranking of the configurations under steady load and the
 sign of the window's effect on SLA violations. We note that it was done by the
 same authors; reproduction by another group remains open, and the
 repository documents every step needed for it.
-\changes Section ``Testbed B'', Results (agreement between testbeds),
-README.
+\changes Section ``Testbeds'', Section ``Main experiment and agreement
+with testbed~A'', README.
 
 \section*{Concern 15: Statistical multiplicity}
 \begin{comment}

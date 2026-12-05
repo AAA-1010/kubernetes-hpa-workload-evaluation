@@ -24,7 +24,8 @@ PAPER = Path(__file__).resolve().parent
 MAIN = PAPER / "main.tex"
 # The response letter quotes the same generated numbers.
 # response_R1.tex is frozen as sent (revision 1); its numbers are not regenerated.
-FILES = [MAIN, PAPER / "supplementary.tex", PAPER / "response_R2.tex"]
+FILES = [MAIN, PAPER / "supplementary.tex", PAPER / "response_R2.tex",
+         PAPER / "response_R3.tex"]
 BLOCK = re.compile(r"^(%% BEGIN GENERATED (\S+)\n)(.*?)(^%% END GENERATED \2\n)",
                    re.MULTILINE | re.DOTALL)
 
