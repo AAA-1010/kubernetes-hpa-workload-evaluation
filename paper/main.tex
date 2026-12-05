@@ -4751,7 +4751,8 @@ $\pm$ standard deviation over \nReps{} runs. p50/p95: latency percentiles of
 successful requests; SLA viol.: requests that failed or took longer than
 250\,ms; Pod-s: pod-seconds over the 600\,s run; Actions: changes of the
 desired replica count; Up delay: time from a load increase to the first
-scale-up.}
+scale-up. Bold: lowest mean of the workload in each column where lower is
+better.}
 \label{tab:results}
 \resizebox{\textwidth}{!}{%
 %% BEGIN GENERATED tables/results.tex
@@ -4759,20 +4760,20 @@ scale-up.}
 \toprule
 Workload & Config & p50 (ms) & p95 (ms) & SLA viol.\ (\%) & Fail (\%) & Avg pods & Pod-s & Actions & Up delay (s) \\
 \midrule
-Steady & Fixed & 126 $\pm$ 107 & 578 $\pm$ 149 & 27.1 $\pm$ 17.4 & 0.00 $\pm$ 0.00 & 4.0 $\pm$ 0.0 & 2400 $\pm$ 0 & 0.0 $\pm$ 0.0 & -- \\
+Steady & Fixed & 126 $\pm$ 107 & 578 $\pm$ 149 & 27.1 $\pm$ 17.4 & \textbf{0.00} $\pm$ 0.00 & 4.0 $\pm$ 0.0 & \textbf{2400} $\pm$ 0 & 0.0 $\pm$ 0.0 & -- \\
  & Default & 53 $\pm$ 68 & 311 $\pm$ 66 & 10.1 $\pm$ 10.5 & 0.01 $\pm$ 0.01 & 7.2 $\pm$ 1.6 & 4350 $\pm$ 990 & 4.0 $\pm$ 1.2 & 31.4 $\pm$ 6.4 \\
- & Responsive & 21 $\pm$ 4 & 177 $\pm$ 69 & 4.1 $\pm$ 0.8 & 0.01 $\pm$ 0.03 & 8.7 $\pm$ 0.8 & 5271 $\pm$ 472 & 5.2 $\pm$ 4.0 & 28.4 $\pm$ 0.3 \\
- & Balanced & 21 $\pm$ 2 & 296 $\pm$ 277 & 6.3 $\pm$ 5.0 & 0.00 $\pm$ 0.00 & 7.9 $\pm$ 1.3 & 4784 $\pm$ 800 & 4.4 $\pm$ 1.7 & 28.5 $\pm$ 0.2 \\
+ & Responsive & \textbf{21} $\pm$ 4 & \textbf{177} $\pm$ 69 & \textbf{4.1} $\pm$ 0.8 & 0.01 $\pm$ 0.03 & 8.7 $\pm$ 0.8 & 5271 $\pm$ 472 & 5.2 $\pm$ 4.0 & \textbf{28.4} $\pm$ 0.3 \\
+ & Balanced & \textbf{21} $\pm$ 2 & 296 $\pm$ 277 & 6.3 $\pm$ 5.0 & \textbf{0.00} $\pm$ 0.00 & 7.9 $\pm$ 1.3 & 4784 $\pm$ 800 & 4.4 $\pm$ 1.7 & 28.5 $\pm$ 0.2 \\
 \midrule
-Bursty & Fixed & 167 $\pm$ 61 & 1773 $\pm$ 640 & 43.7 $\pm$ 5.6 & 0.00 $\pm$ 0.00 & 4.0 $\pm$ 0.0 & 2400 $\pm$ 0 & 0.0 $\pm$ 0.0 & -- \\
- & Default & 98 $\pm$ 31 & 1511 $\pm$ 558 & 30.1 $\pm$ 5.0 & 0.00 $\pm$ 0.00 & 7.5 $\pm$ 0.3 & 4533 $\pm$ 201 & 4.0 $\pm$ 0.0 & 25.5 $\pm$ 6.7 \\
- & Responsive & 43 $\pm$ 12 & 1872 $\pm$ 442 & 21.1 $\pm$ 9.4 & 0.09 $\pm$ 0.01 & 5.5 $\pm$ 0.2 & 3427 $\pm$ 161 & 9.8 $\pm$ 0.4 & 20.9 $\pm$ 5.3 \\
+Bursty & Fixed & 167 $\pm$ 61 & 1773 $\pm$ 640 & 43.7 $\pm$ 5.6 & \textbf{0.00} $\pm$ 0.00 & 4.0 $\pm$ 0.0 & \textbf{2400} $\pm$ 0 & 0.0 $\pm$ 0.0 & -- \\
+ & Default & 98 $\pm$ 31 & \textbf{1511} $\pm$ 558 & 30.1 $\pm$ 5.0 & \textbf{0.00} $\pm$ 0.00 & 7.5 $\pm$ 0.3 & 4533 $\pm$ 201 & 4.0 $\pm$ 0.0 & 25.5 $\pm$ 6.7 \\
+ & Responsive & \textbf{43} $\pm$ 12 & 1872 $\pm$ 442 & \textbf{21.1} $\pm$ 9.4 & 0.09 $\pm$ 0.01 & 5.5 $\pm$ 0.2 & 3427 $\pm$ 161 & 9.8 $\pm$ 0.4 & \textbf{20.9} $\pm$ 5.3 \\
  & Balanced & 115 $\pm$ 53 & 1760 $\pm$ 537 & 32.5 $\pm$ 5.6 & 0.01 $\pm$ 0.01 & 7.4 $\pm$ 0.1 & 4491 $\pm$ 69 & 9.0 $\pm$ 0.0 & 27.2 $\pm$ 3.8 \\
 \midrule
-Periodic & Fixed & 83 $\pm$ 56 & 1032 $\pm$ 664 & 26.5 $\pm$ 17.0 & 0.00 $\pm$ 0.00 & 4.0 $\pm$ 0.0 & 2400 $\pm$ 0 & 0.0 $\pm$ 0.0 & -- \\
- & Default & 22 $\pm$ 7 & 595 $\pm$ 394 & 10.8 $\pm$ 6.7 & 0.00 $\pm$ 0.00 & 8.0 $\pm$ 1.2 & 4821 $\pm$ 737 & 3.6 $\pm$ 0.9 & 63.7 $\pm$ 12.6 \\
- & Responsive & 26 $\pm$ 7 & 744 $\pm$ 360 & 15.6 $\pm$ 8.2 & 0.07 $\pm$ 0.02 & 8.0 $\pm$ 0.3 & 4913 $\pm$ 194 & 13.8 $\pm$ 3.1 & 42.8 $\pm$ 17.5 \\
- & Balanced & 21 $\pm$ 5 & 407 $\pm$ 279 & 8.0 $\pm$ 6.0 & 0.00 $\pm$ 0.00 & 8.7 $\pm$ 0.5 & 5225 $\pm$ 292 & 7.6 $\pm$ 2.5 & 52.0 $\pm$ 19.1 \\
+Periodic & Fixed & 83 $\pm$ 56 & 1032 $\pm$ 664 & 26.5 $\pm$ 17.0 & \textbf{0.00} $\pm$ 0.00 & 4.0 $\pm$ 0.0 & \textbf{2400} $\pm$ 0 & 0.0 $\pm$ 0.0 & -- \\
+ & Default & 22 $\pm$ 7 & 595 $\pm$ 394 & 10.8 $\pm$ 6.7 & \textbf{0.00} $\pm$ 0.00 & 8.0 $\pm$ 1.2 & 4821 $\pm$ 737 & 3.6 $\pm$ 0.9 & 63.7 $\pm$ 12.6 \\
+ & Responsive & 26 $\pm$ 7 & 744 $\pm$ 360 & 15.6 $\pm$ 8.2 & 0.07 $\pm$ 0.02 & 8.0 $\pm$ 0.3 & 4913 $\pm$ 194 & 13.8 $\pm$ 3.1 & \textbf{42.8} $\pm$ 17.5 \\
+ & Balanced & \textbf{21} $\pm$ 5 & \textbf{407} $\pm$ 279 & \textbf{8.0} $\pm$ 6.0 & \textbf{0.00} $\pm$ 0.00 & 8.7 $\pm$ 0.5 & 5225 $\pm$ 292 & 7.6 $\pm$ 2.5 & 52.0 $\pm$ 19.1 \\
 \bottomrule
 \end{tabular}
 %% END GENERATED tables/results.tex
@@ -5024,7 +5025,7 @@ consistency check rather than a proof of equality.
 each setting (target 80\% $\to$ 50\%, built-in scale-up rule $\to$ two pods
 per 15\,s, scale-down window 300\,s $\to$ 60\,s), averaged over the other
 two; $p_\mathrm{Holm}$: $t$-test of the effect, Holm-adjusted over the seven
-terms of each metric.}
+terms of each metric. Bold: significant effects ($p_\mathrm{Holm}<0.05$).}
 \label{tab:factorial}
 \footnotesize
 {(a) Testbed~A, \nFxReps{} runs per corner}\\[2pt]
@@ -5034,9 +5035,9 @@ terms of each metric.}
 Term & \multicolumn{2}{c}{SLA viol.\ (pp)} & \multicolumn{2}{c}{Pod-s} & \multicolumn{2}{c}{Failed req.} & \multicolumn{2}{c}{p95 (ms)} \\
  & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ \\
 \midrule
-Target 50\% & $-$3.7 & 0.353 & +306 & $<$0.001 & $-$1.6 & 1.000 & $-$399 & 0.009 \\
+Target 50\% & $-$3.7 & 0.353 & \textbf{+306} & \textbf{$<$0.001} & $-$1.6 & 1.000 & \textbf{$-$399} & \textbf{0.009} \\
 Up 2 pods/15\,s & +3.0 & 0.512 & $-$126 & 0.050 & +2.4 & 1.000 & +70 & 1.000 \\
-Down window 60\,s & $-$4.0 & 0.297 & $-$1485 & $<$0.001 & +25.8 & $<$0.001 & +664 & $<$0.001 \\
+Down window 60\,s & $-$4.0 & 0.297 & \textbf{$-$1485} & \textbf{$<$0.001} & \textbf{+25.8} & \textbf{$<$0.001} & \textbf{+664} & \textbf{$<$0.001} \\
 Target $\times$ Up & $-$1.5 & 0.694 & +30 & 1.000 & $-$0.8 & 1.000 & $-$142 & 1.000 \\
 Target $\times$ Down & $-$2.1 & 0.694 & +29 & 1.000 & $-$1.6 & 1.000 & $-$38 & 1.000 \\
 Up $\times$ Down & +3.3 & 0.434 & $-$84 & 0.305 & +2.4 & 1.000 & +107 & 1.000 \\
@@ -5052,11 +5053,11 @@ Three-way & $-$2.3 & 0.694 & $-$10 & 1.000 & $-$0.8 & 1.000 & $-$72 & 1.000 \\
 Term & \multicolumn{2}{c}{SLA viol.\ (pp)} & \multicolumn{2}{c}{Pod-s} & \multicolumn{2}{c}{Failed req.} & \multicolumn{2}{c}{p95 (ms)} \\
  & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ \\
 \midrule
-Target 50\% & $-$8.1 & $<$0.001 & +997 & $<$0.001 & +9.3 & $<$0.001 & $-$97 & $<$0.001 \\
+Target 50\% & \textbf{$-$8.1} & \textbf{$<$0.001} & \textbf{+997} & \textbf{$<$0.001} & \textbf{+9.3} & \textbf{$<$0.001} & \textbf{$-$97} & \textbf{$<$0.001} \\
 Up 2 pods/15\,s & +0.7 & 1.000 & $-$57 & 0.839 & +2.6 & 0.227 & $-$4 & 1.000 \\
-Down window 60\,s & +5.2 & $<$0.001 & $-$905 & $<$0.001 & +20.9 & $<$0.001 & +211 & $<$0.001 \\
+Down window 60\,s & \textbf{+5.2} & \textbf{$<$0.001} & \textbf{$-$905} & \textbf{$<$0.001} & \textbf{+20.9} & \textbf{$<$0.001} & \textbf{+211} & \textbf{$<$0.001} \\
 Target $\times$ Up & $-$1.6 & 0.598 & $-$45 & 0.948 & +1.4 & 0.590 & $-$3 & 1.000 \\
-Target $\times$ Down & +0.7 & 1.000 & $-$321 & $<$0.001 & +9.3 & $<$0.001 & +11 & 1.000 \\
+Target $\times$ Down & +0.7 & 1.000 & \textbf{$-$321} & \textbf{$<$0.001} & \textbf{+9.3} & \textbf{$<$0.001} & +11 & 1.000 \\
 Up $\times$ Down & $-$0.3 & 1.000 & $-$16 & 1.000 & +2.6 & 0.227 & $-$4 & 1.000 \\
 Three-way & $-$1.4 & 0.636 & +25 & 1.000 & +1.4 & 0.590 & +7 & 1.000 \\
 \bottomrule
@@ -5346,7 +5347,8 @@ against \mdeSlaMin{} to \mdeSlaMax{} on testbed~A.
 \caption{Main experiment on testbed~B: mean $\pm$ half-width of the 95\%
 confidence interval over \nRepsB{} runs. p95$^{*}$: failure-inclusive 95th
 percentile latency; Failed req.: failed requests per run. Last column: SLA
-violation rate of the same combination on testbed~A (\nReps{} runs).}
+violation rate of the same combination on testbed~A (\nReps{} runs).
+Bold: lowest mean of the workload in each column.}
 \label{tab:mainb}
 \footnotesize
 \setlength{\tabcolsep}{6pt}
@@ -5356,20 +5358,20 @@ violation rate of the same combination on testbed~A (\nReps{} runs).}
 \toprule
 Workload & Config. & SLA viol.\ (\%) & p95$^{*}$ (ms) & Pod-s & Failed req. & A: SLA viol.\ (\%) \\
 \midrule
-Steady & Fixed & 8.7 $\pm$ 0.8 & 288 $\pm$ 10 & 2400 $\pm$ 0 & 0.0 & 27.1 \\
- & Default & 26.6 $\pm$ 1.7 & 370 $\pm$ 12 & 1763 $\pm$ 6 & 0.0 & 10.1 \\
- & Responsive & 8.1 $\pm$ 1.6 & 281 $\pm$ 17 & 2592 $\pm$ 160 & 0.0 & 4.1 \\
- & Balanced & 15.2 $\pm$ 4.2 & 321 $\pm$ 19 & 2172 $\pm$ 165 & 0.0 & 6.3 \\
+Steady & Fixed & 8.7 $\pm$ 0.8 & 288 $\pm$ 10 & 2400 $\pm$ 0 & \textbf{0.0} & 27.1 \\
+ & Default & 26.6 $\pm$ 1.7 & 370 $\pm$ 12 & \textbf{1763} $\pm$ 6 & \textbf{0.0} & 10.1 \\
+ & Responsive & \textbf{8.1} $\pm$ 1.6 & \textbf{281} $\pm$ 17 & 2592 $\pm$ 160 & \textbf{0.0} & \textbf{4.1} \\
+ & Balanced & 15.2 $\pm$ 4.2 & 321 $\pm$ 19 & 2172 $\pm$ 165 & \textbf{0.0} & 6.3 \\
 \addlinespace
-Bursty & Fixed & 21.8 $\pm$ 0.6 & 372 $\pm$ 12 & 2400 $\pm$ 0 & 0.0 & 43.7 \\
- & Default & 17.2 $\pm$ 1.5 & 476 $\pm$ 18 & 2526 $\pm$ 9 & 0.0 & 30.1 \\
- & Responsive & 15.3 $\pm$ 1.4 & 582 $\pm$ 80 & 2767 $\pm$ 57 & 22.8 & 21.1 \\
+Bursty & Fixed & 21.8 $\pm$ 0.6 & \textbf{372} $\pm$ 12 & \textbf{2400} $\pm$ 0 & \textbf{0.0} & 43.7 \\
+ & Default & 17.2 $\pm$ 1.5 & 476 $\pm$ 18 & 2526 $\pm$ 9 & \textbf{0.0} & 30.1 \\
+ & Responsive & \textbf{15.3} $\pm$ 1.4 & 582 $\pm$ 80 & 2767 $\pm$ 57 & 22.8 & \textbf{21.1} \\
  & Balanced & 18.5 $\pm$ 1.3 & 473 $\pm$ 34 & 2801 $\pm$ 78 & 0.3 & 32.5 \\
 \addlinespace
-Periodic & Fixed & 8.9 $\pm$ 0.5 & 283 $\pm$ 4 & 2400 $\pm$ 0 & 0.0 & 26.5 \\
- & Default & 10.6 $\pm$ 1.2 & 335 $\pm$ 15 & 2585 $\pm$ 154 & 0.0 & 10.8 \\
- & Responsive & 6.8 $\pm$ 0.9 & 270 $\pm$ 10 & 3355 $\pm$ 41 & 24.4 & 15.6 \\
- & Balanced & 8.1 $\pm$ 1.0 & 291 $\pm$ 13 & 2933 $\pm$ 104 & 5.1 & 8.0 \\
+Periodic & Fixed & 8.9 $\pm$ 0.5 & 283 $\pm$ 4 & \textbf{2400} $\pm$ 0 & \textbf{0.0} & 26.5 \\
+ & Default & 10.6 $\pm$ 1.2 & 335 $\pm$ 15 & 2585 $\pm$ 154 & \textbf{0.0} & 10.8 \\
+ & Responsive & \textbf{6.8} $\pm$ 0.9 & \textbf{270} $\pm$ 10 & 3355 $\pm$ 41 & 24.4 & 15.6 \\
+ & Balanced & 8.1 $\pm$ 1.0 & 291 $\pm$ 13 & 2933 $\pm$ 104 & 5.1 & \textbf{8.0} \\
 \bottomrule
 \end{tabular}
 %% END GENERATED tables/testbed_b_main.tex
@@ -5510,7 +5512,8 @@ pod-seconds, as on testbed~A.
 \caption{Supplementary experiments on testbed~B: mean over $n$ runs.
 p95$^{*}$: failure-inclusive 95th percentile latency; Failed req.: failed
 requests per run. The open-loop runs of the steady and periodic workloads,
-not shown, had at most \tbOpenMaxSla\% violations in any run.}
+not shown, had at most \tbOpenMaxSla\% violations in any run. Bold: lowest
+mean of each column within a group whose rows share one workload.}
 \label{tab:extrab}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -5537,41 +5540,41 @@ Resp.\ + drain & bursty & 5 & 15.7 & 607 & 0.0 & 2805 \\
 Resp.\ + drain & periodic & 5 & 7.3 & 275 & 0.0 & 3334 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Open-loop generator (bursty)}} \\
-Fixed & bursty & 5 & 0.0 & 7 & 0.0 & 2400 \\
-Default & bursty & 5 & 0.1 & 7 & 0.0 & 2091 \\
-Responsive & bursty & 5 & 0.5 & 7 & 14.2 & 1999 \\
+Fixed & bursty & 5 & \textbf{0.0} & \textbf{7} & \textbf{0.0} & 2400 \\
+Default & bursty & 5 & 0.1 & \textbf{7} & \textbf{0.0} & 2091 \\
+Responsive & bursty & 5 & 0.5 & \textbf{7} & 14.2 & \textbf{1999} \\
 Balanced & bursty & 5 & 1.0 & 9 & 0.2 & 2063 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{I/O-bound requests (bursty)}} \\
-Fixed & bursty & 3 & 43.2 & 619 & 0.0 & 2400 \\
-Default & bursty & 3 & 45.3 & 2027 & 0.0 & 1200 \\
-Responsive & bursty & 3 & 47.5 & 1989 & 0.0 & 1200 \\
-Balanced & bursty & 3 & 47.4 & 1962 & 0.0 & 1200 \\
+Fixed & bursty & 3 & \textbf{43.2} & \textbf{619} & \textbf{0.0} & 2400 \\
+Default & bursty & 3 & 45.3 & 2027 & \textbf{0.0} & \textbf{1200} \\
+Responsive & bursty & 3 & 47.5 & 1989 & \textbf{0.0} & \textbf{1200} \\
+Balanced & bursty & 3 & 47.4 & 1962 & \textbf{0.0} & \textbf{1200} \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Memory-bound requests (bursty)}} \\
-Fixed & bursty & 3 & 24.8 & 401 & 0.0 & 2400 \\
-Default & bursty & 3 & 11.4 & 411 & 0.0 & 2649 \\
-Responsive & bursty & 3 & 10.7 & 725 & 23.7 & 2805 \\
+Fixed & bursty & 3 & 24.8 & \textbf{401} & \textbf{0.0} & \textbf{2400} \\
+Default & bursty & 3 & 11.4 & 411 & \textbf{0.0} & 2649 \\
+Responsive & bursty & 3 & \textbf{10.7} & 725 & 23.7 & 2805 \\
 Balanced & bursty & 3 & 16.1 & 460 & 0.3 & 2984 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Slow start, 30\,s (bursty)}} \\
-Default & bursty & 3 & 24.7 & 874 & 0.0 & 2523 \\
+Default & bursty & 3 & 24.7 & 874 & \textbf{0.0} & \textbf{2523} \\
 Responsive & bursty & 3 & 33.2 & 1153 & 24.3 & 2792 \\
-Balanced & bursty & 3 & 31.9 & 676 & 0.3 & 2730 \\
-Resp.\ + drain & bursty & 3 & 31.6 & 1023 & 0.0 & 2750 \\
-Predictive & bursty & 3 & 22.1 & 713 & 0.0 & 3981 \\
+Balanced & bursty & 3 & 31.9 & \textbf{676} & 0.3 & 2730 \\
+Resp.\ + drain & bursty & 3 & 31.6 & 1023 & \textbf{0.0} & 2750 \\
+Predictive & bursty & 3 & \textbf{22.1} & 713 & \textbf{0.0} & 3981 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{NASA-HTTP trace}} \\
-Fixed & trace & 3 & 1.8 & 191 & 0.0 & 2400 \\
-Default & trace & 3 & 5.0 & 250 & 0.0 & 1771 \\
-Responsive & trace & 3 & 3.0 & 208 & 0.0 & 2367 \\
-Balanced & trace & 3 & 5.1 & 252 & 0.0 & 1818 \\
-Predictive & trace & 3 & 4.0 & 225 & 0.0 & 2420 \\
+Fixed & trace & 3 & \textbf{1.8} & \textbf{191} & \textbf{0.0} & 2400 \\
+Default & trace & 3 & 5.0 & 250 & \textbf{0.0} & \textbf{1771} \\
+Responsive & trace & 3 & 3.0 & 208 & \textbf{0.0} & 2367 \\
+Balanced & trace & 3 & 5.1 & 252 & \textbf{0.0} & 1818 \\
+Predictive & trace & 3 & 4.0 & 225 & \textbf{0.0} & 2420 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{60-minute bursty runs}} \\
-Fixed & bursty, 60\,min & 2 & 27.1 & 412 & 0.0 & 14400 \\
-Default & bursty, 60\,min & 2 & 17.0 & 337 & 0.0 & 17528 \\
-Responsive & bursty, 60\,min & 2 & 16.5 & 669 & 120.0 & 17508 \\
+Fixed & bursty, 60\,min & 2 & 27.1 & 412 & \textbf{0.0} & \textbf{14400} \\
+Default & bursty, 60\,min & 2 & 17.0 & \textbf{337} & \textbf{0.0} & 17528 \\
+Responsive & bursty, 60\,min & 2 & \textbf{16.5} & 669 & 120.0 & 17508 \\
 Balanced & bursty, 60\,min & 2 & 20.5 & 426 & 16.5 & 19308 \\
 \bottomrule
 \end{tabular}

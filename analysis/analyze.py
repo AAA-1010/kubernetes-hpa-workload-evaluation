@@ -228,15 +228,31 @@ def timeseries(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> p
     return ts
 
 
-def fmt(mean: float, std: float, digits: int = 1) -> str:
+def lowest(values: list, digits: int) -> set:
+    """Indices of the lowest value at the printed precision (ties included);
+    the tables print these in bold."""
+    r = [round(float(v), digits) if pd.notna(v) else None for v in values]
+    ok = [v for v in r if v is not None]
+    if not ok:
+        return set()
+    m = min(ok)
+    return {i for i, v in enumerate(r) if v == m}
+
+
+def fmt(mean: float, std: float, digits: int = 1, bold: bool = False) -> str:
     if pd.isna(mean):
         return "--"
-    return f"{mean:.{digits}f} $\\pm$ {std:.{digits}f}"
+    m = f"{mean:.{digits}f}"
+    if bold:
+        m = f"\\textbf{{{m}}}"
+    return f"{m} $\\pm$ {std:.{digits}f}"
 
 
 def write_tables(summary: pd.DataFrame) -> None:
     """Main results table: rows are workload x configuration (the four main
-    configurations, Locust generator), cells are mean +- std over runs."""
+    configurations, Locust generator), cells are mean +- std over runs. In
+    the columns where lower is better, the lowest mean of each workload is
+    printed in bold."""
     TABLES.mkdir(parents=True, exist_ok=True)
     columns = [
         ("lat_p50_ms", "p50 (ms)", 0),
@@ -247,11 +263,15 @@ def write_tables(summary: pd.DataFrame) -> None:
     ]
     lines = ["\\begin{tabular}{ll" + "r" * len(columns) + "}", "\\toprule",
              "Workload & Config & " + " & ".join(c[1] for c in columns) + " \\\\"]
+    lower_better = {"lat_p50_ms", "lat_p95_ms", "sla_violation_pct", "failure_pct",
+                    "pod_seconds", "scale_up_delay_s"}
     for workload in WORKLOAD_ORDER:
         sub = summary[summary["workload"] == workload].set_index("config").reindex(CONFIG_ORDER)
+        best = {c: lowest(sub[f"{c}_mean"].tolist(), d) if c in lower_better else set()
+                for c, _, d in columns}
         lines.append("\\midrule")
         for i, (config, row) in enumerate(sub.iterrows()):
-            cells = [fmt(row[f"{c}_mean"], row[f"{c}_std"], d) for c, _, d in columns]
+            cells = [fmt(row[f"{c}_mean"], row[f"{c}_std"], d, i in best[c]) for c, _, d in columns]
             label = workload.capitalize() if i == 0 else ""
             lines.append(f"{label} & {config.capitalize()} & " + " & ".join(cells) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]

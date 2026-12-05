@@ -129,7 +129,10 @@ def main() -> None:
         for m, _, dg in METRICS:
             r = res[(res["metric"] == m) & (res["term"] == term)].iloc[0]
             eff = f"{r['effect']:+.{dg}f}".replace("-", "$-$")
-            cells_t += [eff, p_fmt(r["p_holm"])]
+            p = p_fmt(r["p_holm"])
+            if r["p_holm"] < 0.05:  # significant effects in bold
+                eff, p = f"\\textbf{{{eff}}}", f"\\textbf{{{p}}}"
+            cells_t += [eff, p]
         lines.append(f"{LABEL[term]} & " + " & ".join(cells_t) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     TABLES.mkdir(parents=True, exist_ok=True)
