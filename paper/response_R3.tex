@@ -3966,206 +3966,265 @@ Configurations under Diverse Web Workloads\\[2pt]
 Ali Aamir Ashraf, Basim Kafeel, Basharat Hussain
 \end{center}
 
-We thank the reviewer for the assessment and the prioritised list of
-issues. We agree with the final editorial assessment that the contribution
-is the experimental evidence on HPA configurations, load generation and
-graceful termination, not a new autoscaling technique, and the revision
-sharpens the article in that direction. No new experiments were run for this
-revision; all new results are computed from the recorded raw data of the
-\nAllRuns{} runs on testbed~A and \tbNRuns{} runs on testbed~B by a new,
-published script (\texttt{analysis/robustness.py}). In summary:
+We thank the reviewer for the detailed report (\texttt{Review/R3.tex}). We
+agree with its central concern, that the conclusions must not be stronger
+than the evidence, and with its assessment that the contribution is the
+experimental evidence on HPA configurations, load generation and graceful
+termination, not a new autoscaling technique. We also adopted the new title.
+No new experiments were run for this revision. All new results are computed
+from the recorded raw data of the \nAllRuns{} runs on testbed~A and
+\tbNRuns{} runs on testbed~B by published scripts. In summary:
 \begin{itemize}[nosep]
   \item a sensitivity analysis of all \robANComp{} main comparisons per
-        testbed to the run with a generator warning, the two sessions and
-        the arrival process (new Table~S8);
+        testbed. It covers the run with a generator warning, the two
+        sessions and the arrival process (new Table~S8);
   \item three explicitly defined levels of evidence (supported, conditional,
         exploratory), used in the Discussion and in a new column of
         Table~S7;
-  \item a tighter scope for the evaluation procedure, the recommendations
-        and the conclusions, and explicit assumptions of the cost model and
-        the SLA threshold;
-  \item positioning against existing evaluation frameworks for
-        autoscalers.
+  \item effect sizes (Hedges' $g$) next to every difference in Table~S1, and
+        in the text where significance and size disagree;
+  \item results for the CPU-, I/O- and memory-bound request types kept
+        apart;
+  \item narrower claims for the evaluation procedure, graceful termination,
+        the recommendations and the conclusion; the assumptions of the cost
+        model and the SLA threshold are stated;
+  \item positioning against existing evaluation frameworks for autoscalers.
 \end{itemize}
-At the supervisor's request the manuscript was also condensed: details of
-the implementation are now only in the repository. It keeps six figures and
-six tables; the supplementary file holds Figure~S1 and Tables~S1--S8.
-Below, the reviewer's comments are in italics, followed by our response and
-the changes.
+At the supervisor's request the manuscript was also condensed from 20 to
+11 pages; details of the implementation are now only in the repository. It
+keeps six figures and six tables; the supplementary file holds Figure~S1 and
+Tables~S1--S8. Below, the numbering follows the review report. The required
+revision is quoted in italics, followed by our response and the changes.
 
-\section*{Major comment 1: load-generator interference and synchronisation}
+\section*{Major Issue 1 --- Experimental validity and load-generator interference}
 \begin{comment}
-Provide a sensitivity analysis addressing the influence of the Locust CPU
-warning and synchronisation effects on the principal results.
+Provide a sensitivity analysis excluding this run and clarify which principal
+conclusions remain unchanged. Discuss more explicitly the limitations of
+using closed-loop results to evaluate autoscaler performance.
 \end{comment}
 \response Locust warns when its own CPU use exceeds 90\%. It did so in
 \nGeneratorCpuWarnings{} of the \nAllRuns{} runs on testbed~A (Default under
-periodic load, first session) and in \tbGeneratorCpuWarnings{} runs on
-testbed~B, where the generator had its own machine. That run had the
-highest violation rate of its combination (\warnRunSla\%); without it, the
-mean of the combination falls from \warnCellSla\% to \warnCellSlaWithout\%.
-We recomputed all \robANComp{} comparisons of testbed~A's main experiment
-without it: all \robANSig{} significant differences remain significant with
-the same sign (largest Holm-adjusted $p=\robANoWarnedMaxP$).
+periodic load, first session). On testbed~B, where the generator had its
+own machine, it did so in \tbGeneratorCpuWarnings{} runs. We recomputed all
+\robANComp{} comparisons of testbed~A's main experiment without this run.
+All \robANSig{} significant differences remain significant with the same sign
+(largest Holm-adjusted $p=\robANoWarnedMaxP$), so no conclusion changes.
 
-For synchronisation we used two tests. First, the arrival synchronisation of
-each run (share of each second's requests in its busiest 100\,ms) was added
-as a covariate to every comparison. On testbed~A all \robANSig{} significant
-differences remained; on testbed~B \robBSyncKept{} of the \robBSyncN{}
-comparisons that can be estimated remained (every steady run on testbed~B
-was fully synchronised, so the covariate is constant there). Second, and
-more decisively, the main experiment on testbed~B was repeated with an
-open-loop generator. There, none of the \robBOpenLatN{} significant
-differences in SLA violations, latency and goodput remained, because every
-configuration met the SLA. Responsive's failed requests kept their direction
-in all \robBFailN{} comparisons (\tbRespOpenBurstyFailn{} failed requests per
-bursty run), though with five runs per combination they were not
-significant, and \robBPodsOpenSig{} of \robBPodsN{} differences in
-pod-seconds remained. Our reading is that one synchronisation measure does
-not capture the effect of the arrival process; only replacing the generator
-does. The findings about failed requests at pod termination and the effect
-of graceful termination do not depend on the generator; the rankings by SLA
-violations do, and the article now labels them as conditional.
+On the closed loop we did two things. First, the arrival synchronisation of
+each run was added as a covariate to every comparison. On testbed~A all
+\robANSig{} significant differences remained. On testbed~B \robBSyncKept{}
+of the \robBSyncN{} comparisons that can be estimated remained. Second, the
+main experiment on testbed~B was repeated with an open-loop generator. With
+it, none of the \robBOpenLatN{} significant differences in SLA violations,
+latency and goodput remained, because every configuration met the SLA.
+Responsive's failed requests kept their direction in all \robBFailN{}
+comparisons, though with five runs they were not significant. The article
+now states the limitation explicitly. Closed-loop users synchronise, so
+closed-loop violation rates partly measure the generator. Every finding about
+violations is therefore labelled conditional on the generator. The findings
+about failed requests at pod termination and graceful termination do not
+depend on it.
 \changes Results on testbed~A, paragraph ``Sessions and generator load'';
-Results on testbed~B, subsection ``The load generator''; Table~S8; Threats to
-validity (internal); script \texttt{analysis/robustness.py}.
+Results on testbed~B, subsection ``The load generator''; Discussion,
+paragraphs ``Strength of the evidence'' and ``The load generator is part of
+the experiment''; Table~S8; script \texttt{analysis/robustness.py}.
 
-\section*{Major comment 2: sensitivity to the experimental sessions}
+\section*{Major Issue 2 --- Limited reproducibility across experimental sessions}
 \begin{comment}
-Strengthen the analysis of differences between the two experimental sessions
-and establish whether pooling their results affects the conclusions.
+Provide stronger evidence that pooling these sessions does not materially
+distort the principal findings. Include session-stratified results or a
+sensitivity analysis where appropriate.
 \end{comment}
 \response Testbed~A's main experiment has three runs per combination from
-the first session and two from the second. The sessions differed (largest
-difference \batchMaxDiff{} percentage points of violations; \nBatchSig{} of
-\nBatchCells{} combinations significantly), partly because a request cost
+the first session and two from the second. The sessions differed, by at most
+\batchMaxDiff{} percentage points of violations, and \nBatchSig{} of
+\nBatchCells{} combinations differed significantly. A request also cost
 \cpuMsMainOld\,ms of CPU in the first session and \cpuMsRevClosed\,ms in the
-second. To test whether pooling affects the conclusions we (i) compared the
-sign of every significant difference within each session: all \robABoth{} of
-\robANSig{} have the same sign in both sessions; and (ii) re-estimated every
-comparison by least squares with the session as a covariate: all \robANSig{}
-remain significant, and \robASessionNew{} further comparisons become
-significant, because the session no longer inflates the residual variance.
-Pooling without adjustment is therefore the conservative choice, and we keep
-it for the reported results. Testbed~B's main experiment was run as one
-randomised batch.
+second, for reasons we could not identify. We did both analyses the review
+suggests:
+(i)~\emph{stratified}: each of the \robANSig{} significant differences has
+the same sign within each session (\robABoth{} of \robANSig{});
+(ii)~\emph{sensitivity}: re-estimated by least squares with the session as a
+covariate, all \robANSig{} remain significant, and \robASessionNew{} further
+comparisons become significant because the session no longer inflates the
+residual variance.
+Pooling therefore does not distort the principal findings; unadjusted pooling
+is the conservative choice, and we keep it for the reported results.
+Testbed~B's main experiment was run as one randomised batch.
 \changes Results on testbed~A, paragraph ``Sessions and generator load'';
 Table~S8.
 
-\section*{Major comment 3: statistically supported versus exploratory findings}
+\section*{Major Issue 3 --- Limited strength of supplementary experiments}
 \begin{comment}
-Clearly distinguish statistically supported findings from exploratory
-supplementary observations.
+Clearly distinguish exploratory observations from statistically established
+findings. Avoid drawing strong comparative conclusions from these small
+experimental groups.
 \end{comment}
-\response The Discussion now defines three levels. \emph{Supported}: from
-the main experiments or factorial designs (five or ten runs per
-combination), significant after correction on both testbeds and, where
-tested, independent of the sessions and the generator (failed requests of a
-short scale-down window, their removal by a pre-stop delay, the window's
-effect on pod-seconds). \emph{Conditional}: true on one testbed or with one
-generator only (for example the HPA's fewer burst violations than four fixed
-pods, which held with Locust on both testbeds but reversed on testbed~A and
-vanished on testbed~B with the open-loop generator). \emph{Exploratory}:
-batches of three runs or fewer, or model-based (other request types, slow
-start, trace, long runs, node cost). Table~S7 gives the level of every
-finding, and the recommendations and the conclusion use the same
-distinction.
-\changes Discussion, paragraph ``Strength of the evidence'' and
-``Recommendations''; Table~S7 (new column); Conclusion.
+\response The Discussion now defines three levels of evidence.
+\emph{Supported}: from the main experiments or factorial designs (five or
+ten runs per combination), significant after correction on both testbeds
+and, where tested, independent of the sessions and the generator. Examples
+are the failed requests of a short scale-down window, their removal by a
+pre-stop delay, and the window's effect on pod-seconds.
+\emph{Conditional}: true on one testbed or with one generator only.
+\emph{Exploratory}: batches of three runs or fewer, or model-based. These
+are the other request types, the slow start, the trace, the long runs and
+the node cost. Table~S7 gives the level of every finding. The text calls
+these batches exploratory where they are reported. None of them supports a
+finding or recommendation in the supported group, and the conclusion marks
+them as exploratory. We did not add runs to these batches: testbed~B was dismantled
+after the runs, and the review asks for a clear distinction rather than more
+runs.
+\changes Discussion, paragraphs ``Strength of the evidence'' and
+``Recommendations''; Results on testbed~B, subsection ``Baselines, request
+types, trace, long runs and cost''; Table~S7 (new column); Conclusion.
 
-\section*{Major comment 4: generalisability}
+\section*{Major Issue 4 --- Generalizability of the proposed evaluation framework}
 \begin{comment}
-Better delimit the generalizability of the proposed evaluation framework and
-its findings.
+Narrow generalization claims and clearly distinguish findings established
+across both testbeds from those specific to the experimental environment.
 \end{comment}
-\response We agree. The procedure is now described as a way to compare
-configurations of one autoscaler for one application on the user's own
-cluster, not as a benchmark of autoscalers, and its results describe that
-application. The threats to external validity now list what the findings do
-not cover: stateful or multi-tier services, large clusters, other metrics or
-autoscalers (custom metrics, KEDA, the Vertical Pod Autoscaler), production
-traffic, and runs longer than 60\,minutes. The abstract and the conclusion
-state that the findings describe one CPU-bound service on two small clusters.
+\response Table~S7 states for every finding whether it held on testbed~A,
+on testbed~B and with the open-loop generator. The Discussion separates
+findings that held on both testbeds (supported) from those specific to one
+testbed or generator (conditional). The evaluation procedure is now described
+as a way to compare configurations of one autoscaler for one application on
+the user's own cluster, not as a benchmark of autoscalers. Its usefulness has
+been shown only in this study, and adoption or independent reproduction by
+others is still to come. The threats to external validity list what the
+findings do not cover: stateful or multi-tier services, large clusters,
+other metrics or autoscalers (custom metrics, KEDA, the Vertical Pod
+Autoscaler), production traffic, and runs longer than 60\,minutes. They also
+state that testbed~B was built by the same authors and is therefore not an
+independent reproduction. The abstract and the conclusion state that the
+findings describe one CPU-bound service on two small clusters.
 \changes Section ``An evaluation procedure for autoscaler configurations''
-(scope); Threats to validity (external); Abstract; Conclusion.
+(scope); Discussion; Threats to validity (external); Table~S7; Abstract;
+Conclusion.
 
-\section*{Major comment 5: cost assumptions}
+\section*{Major Issue 5 --- Cost evaluation assumptions}
 \begin{comment}
-Clarify the assumptions and limitations of the estimated cloud
-infrastructure costs.
+Clearly qualify the reported dollar costs as model-based estimates rather
+than actual end-to-end deployment costs. Explain the implications of
+excluding control-plane, load-generator, and other infrastructure costs.
 \end{comment}
-\response The Metrics section now states that the node cost is a bound, not
-a bill. It assumes perfect packing of pods by CPU request (seven web pods per
-node), one instance type at on-demand prices (\priceNodeHour{} per hour), and
-no node start-up time. It leaves out the control plane, the generator,
-storage, network and discounts, which cost the same for every configuration
-or depend on the provider. The two variants (nodes released at once, or
-after the Cluster Autoscaler's default of 10\,minutes) bracket node-level
-autoscaling. Cost is classed as exploratory evidence.
+\response The Metrics section now calls the dollar figures model-based
+estimates, not measured end-to-end costs. It lists the assumptions: perfect
+packing by CPU request (seven web pods per node), one instance type at
+on-demand prices (\priceNodeHour{} per hour), and no node start-up time. It
+explains the exclusions. The control plane, the generator, storage, network
+and discounts cost the same for every configuration or depend on the
+provider. Including them would add the same amount to every configuration
+and shrink the relative differences. The two variants (nodes released at
+once, or after the Cluster Autoscaler's default of 10\,minutes) bracket
+node-level autoscaling but do not model it. Cost is classed as exploratory
+evidence.
 \changes Section ``Metrics''; Threats to validity (construct); Discussion
 (``Strength of the evidence'').
 
-\section*{Minor comment 1: positioning against existing evaluation frameworks}
-\begin{comment}
-Strengthen positioning against existing evaluation frameworks.
-\end{comment}
+\section*{Minor Issue 1 --- Comparison with established evaluation frameworks}
 \response The Related Work now describes the closest evaluation frameworks:
-the comparison of autoscaling policies with common metrics by Ilyushkin et
-al., PEAS, which evaluates autoscalers under workload uncertainty, the
-level-playing-field benchmark of Bauer et al., and the methodological
-principles of Papadopoulos et al. It states what this study adds. These
-frameworks rank autoscalers and treat the load generator as neutral. This
-study applies their principles inside the configuration space of one
-autoscaler, treats the arrival process as a factor, records pod lifecycle
+\begin{itemize}[nosep]
+  \item the comparison of autoscaling policies with common metrics by
+        Ilyushkin et al.;
+  \item PEAS, which evaluates autoscalers under workload uncertainty;
+  \item the level-playing-field benchmark of Bauer et al.;
+  \item the methodological principles of Papadopoulos et al.
+\end{itemize}
+These frameworks rank autoscalers and treat the load generator as neutral.
+This study applies their principles inside the configuration space of one
+autoscaler. It treats the arrival process as a factor, records pod lifecycle
 events, and repeats the study on a second testbed built from the published
 artefacts.
-\changes Related Work, paragraphs ``Evaluation methodology'' and ``Gap''.
+\changes Related Work, paragraphs ``Evaluation methodology'' and ``Gap'';
+Section ``An evaluation procedure for autoscaler configurations''.
 
-\section*{Minor comment 2: the application-specific SLA threshold}
-\begin{comment}
-Clarify the application-specific SLA selection.
-\end{comment}
-\response The 250\,ms threshold is about twice the p95 latency of one
-unloaded pod in the calibration pilot. It therefore marks a request that is
-clearly slowed by queueing, not a user-facing target, and it is specific to
-this service. Table~S2 repeats the comparison at 150 to 500\,ms. Every HPA
-configuration had fewer violations than four fixed pods at every threshold,
-but the burst ranking among the HPA configurations changed with the
-threshold, which the article reports.
+\section*{Minor Issue 2 --- Rationale for the 250\,ms SLA threshold}
+\response The threshold is about twice the p95 latency of one unloaded pod
+in the calibration pilot. It therefore marks a request clearly slowed by
+queueing, not a user-facing target, and it is specific to this service.
+Table~S2 repeats the comparison at 150 to 500\,ms. Every HPA configuration
+had fewer violations than four fixed pods at every threshold, but the burst
+ranking among the HPA configurations changed with the threshold.
 \changes Section ``Metrics''; Results on testbed~A, paragraph
 ``Robustness''.
 
-\section*{Minor comment 3: qualification of the recommendations}
-\begin{comment}
-Moderate general recommendations where evidence is limited to particular
-experimental configurations.
-\end{comment}
+\section*{Minor Issue 3 --- Statistical significance and practical effect sizes}
+\response Every difference is reported in its own units (percentage points,
+pod-seconds, failed requests per run) with its 95\% confidence interval.
+Table~S1 now also gives Hedges' $g$ next to each difference and its $p$-value,
+so that size and significance can be read separately. The text points out
+where they disagree. For example, Responsive had fewer burst violations than
+Default with a large standardised difference ($g=$\,\gSlaRespvsDefaultBursty)
+that five runs cannot confirm ($p\pSlaRespvsDefaultBursty$). Its saving in
+pod-seconds is both large and significant ($g=$\,\gPodsRespvsDefaultBursty,
+$p\pPodsRespvsDefaultBursty$). The Statistical analysis section states how
+practical relevance is judged.
+\changes Section ``Statistical analysis''; Results on testbed~A
+(``Steady, bursty and periodic load''); Table~S1 (new $g$ columns; generated
+by \texttt{analysis/stats.py}).
+
+\section*{Minor Issue 4 --- CPU-, I/O- and memory-bound findings}
+\response All main, factorial, generator and baseline results concern the
+CPU-bound \texttt{/work} request, and the text now says so. The I/O-bound
+and memory-bound requests ran three times per configuration under bursty
+load only, so their results are labelled exploratory and reported
+separately. With \texttt{/io} the CPU-based HPA did not scale. With
+\texttt{/mem} the HPA behaved as with \texttt{/work}, and Responsive again
+lost requests. Table~S7 marks which findings were also seen with
+\texttt{/mem} and which do not hold for \texttt{/io}.
+\changes Results on testbed~B, subsection ``Baselines, request types,
+trace, long runs and cost''; Table~S7.
+
+\section*{Minor Issue 5 --- Recommendations within the tested configurations}
 \response The recommendations are now introduced as starting points for
 CPU-bound, stateless services of a similar size, to be checked on the
-reader's own service. They are split into those supported by our evidence
-(the cost of a short scale-down window in failed requests, the pre-stop
-delay, a cost-matched static baseline, the choice of generator) and those
-only suggested (\texttt{minReplicas} with headroom, not scaling a waiting
-service on CPU, cost by node boundaries).
+reader's own service. They are split into two groups. Supported by our
+evidence: the cost of a short scale-down window in failed requests, the
+pre-stop delay, a cost-matched static baseline, and the choice of generator.
+Only suggested: \texttt{minReplicas} with headroom, not scaling a waiting
+service on CPU, and cost by node boundaries.
 \changes Discussion, paragraph ``Recommendations''.
 
-\section*{Other priority issues}
-\emph{Limited repetitions in supplementary experiments (issue 3).} We did
-not run further experiments: testbed~B was destroyed after the runs to stop
-its cost. The batches with three runs or fewer are labelled exploratory, are
-not used for supported findings. The article states the smallest
-standardised difference that five and ten runs can detect, and the
-repository gives it for every comparison (column \texttt{mde} of the
-comparison files).
-\emph{Novelty relative to existing frameworks (issue 6).} See minor comment
-1; the introduction states that the contribution is empirical and
-methodological.
-\emph{Interpretation of closed-loop results (issue 7).} See major comment 1;
-results that depend on the closed-loop generator are labelled conditional.
-\emph{Independent reproducibility (issue 8).} Testbed~B was built by the
-same authors from a fresh clone of the public repository, which reproduces
-the main experiment from the published artefacts but is not an independent
-reproduction. The article states this, and the repository documents every
-step needed by another group.
+\section*{Section 6 --- Unsupported or overstated claims}
+\begin{itemize}[nosep]
+  \item \emph{Reusable evaluation framework.} The article now says its
+        usefulness has been shown only in this study, and that adoption or
+        independent reproduction by others is still to come.
+  \item \emph{Graceful termination removes failures.} The claim is now
+        limited to the tested conditions: this application, whose requests
+        last milliseconds, a 10\,s delay, and two clusters. Services with
+        long-lived connections or slow shutdown were not tested.
+  \item \emph{Forecast-based autoscaling improves burst performance.} The
+        article attributes the improvement to retained capacity, not faster
+        reaction: the first scale-up came later than the HPA's, and the
+        controller held more pods. It also classes the result as conditional
+        on testbed~B.
+  \item \emph{Cost efficiency.} Dollar costs are now called model-based
+        estimates (Major Issue~5).
+  \item \emph{General applicability.} The claims are narrowed (Major
+        Issue~4).
+\end{itemize}
+
+\section*{Section 9 --- The ten highest-priority issues}
+\begin{enumerate}[nosep]
+  \item Load-generator interference and synchronisation: Major Issue~1.
+  \item Session variation: Major Issue~2.
+  \item Limited repetitions in supplementary experiments: Major Issue~3. The
+        results are labelled exploratory as required; no runs were added.
+  \item Generalisability: Major Issue~4.
+  \item Node-cost assumptions: Major Issue~5.
+  \item Novelty relative to existing frameworks: Minor Issue~1. The
+        introduction states that the contribution is empirical and
+        methodological.
+  \item Interpretation of closed-loop results: Major Issue~1.
+  \item Independent reproducibility: the article states that testbed~B was
+        built by the same authors and is not an independent reproduction.
+        The repository documents every step another group needs, and every
+        number in the article is generated from the raw data by scripts. An
+        independent reproduction can only be done by another group.
+  \item Application-specific SLA threshold: Minor Issue~2.
+  \item Qualification of practical recommendations: Minor Issue~5.
+\end{enumerate}
 
 \end{document}

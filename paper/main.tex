@@ -4322,10 +4322,12 @@ when all users send at once. For testbed~B, pod-seconds are also converted
 into nodes (seven web pods per node) and US dollars at the on-demand price
 (\priceNodeHour{} per hour), once with nodes added and removed
 instantly and once kept for the Cluster Autoscaler's default of 10\,minutes.
-This is a bound, not a bill: it assumes perfect packing by CPU request, one
-instance type at on-demand prices, no node start-up time, and leaves out the
-control plane, the generator, storage, network and discounts, which cost the
-same for every configuration or depend on the provider.
+The dollar figures are model-based estimates, not measured end-to-end costs:
+the model assumes perfect packing by CPU request, one instance type at
+on-demand prices and no node start-up time, and it leaves out the control
+plane, the generator, storage, network and discounts. These cost the same
+for every configuration or depend on the provider; including them would add
+the same amount to every configuration and shrink the relative differences.
 In the later runs, watchers recorded every pod and endpoint change, so that
 each failed request can be placed relative to pod terminations and readiness
 drops.
@@ -4377,6 +4379,11 @@ and Benjamini--Hochberg). A difference is \emph{significant} when its
 Holm-adjusted Welch $p$ is below 0.05. With five runs only standardised
 differences of about $d=\mdeFive$ can be detected, with ten about
 $d=\mdeTen$, so a non-significant difference is not read as equality.
+Practical relevance is judged separately from significance: every difference
+is reported in its own units (percentage points of violations, pod-seconds,
+failed requests per run) with its confidence interval, and Table~S1 adds
+Hedges' $g$, so that a large difference that the runs cannot confirm is
+visible as such.
 
 \begin{figure*}[t]
 \centering
@@ -4450,9 +4457,11 @@ within the bursts. Responsive reached ten ready pods \tenPodsOneResp\,s after
 the first burst began, against \tenPodsOneDefault\,s for Default. Between
 the bursts, Default's 300\,s window kept \podsAtBurstTwoDefault{} pods while
 Responsive returned to \podsAtBurstTwoResp. Responsive used \burstyPodSaving\%
-fewer pod-seconds than Default ($p\pPodsRespvsDefaultBursty$) and had the
-fewest violations, but not significantly fewer
-($p\pSlaRespvsDefaultBursty$), and \mFailRespBursty\% failed requests.
+fewer pod-seconds than Default ($g=$\,\gPodsRespvsDefaultBursty,
+$p\pPodsRespvsDefaultBursty$) and had the fewest violations, but not
+significantly fewer ($g=$\,\gSlaRespvsDefaultBursty,
+$p\pSlaRespvsDefaultBursty$: a large standardised difference that five runs
+cannot confirm), and \mFailRespBursty\% failed requests.
 In \nDefaultFullSecondBurst{} of Default's runs, ten pods at less than half
 their CPU limit still had a median latency of
 \pFiftyBurstTwoDefaultMin--\pFiftyBurstTwoDefaultMax\,ms in the second
@@ -4580,7 +4589,10 @@ connections to it. With a 10\,s pre-stop delay, Responsive had no failed
 request in \lcDrainRuns{} runs with \lcDrainTerminations{} terminations,
 against \lcRespFailPerTerm{} failures per terminated pod without it
 (Figure~\ref{fig:lifecycle}(b); $p\pFailnDrainvsRespBursty$ under bursts),
-with no significant change in pod-seconds or violations.
+with no significant change in pod-seconds or violations. This holds for
+this application, whose requests last milliseconds, and a 10\,s delay on two
+clusters; services with long-lived connections or slow shutdown were not
+tested.
 
 \begin{table*}[t]
 \centering
@@ -4818,11 +4830,14 @@ violations than Fixed and Responsive. Fixed-8 met the SLA under every
 workload at more pod-seconds than any autoscaled configuration, and graceful
 termination again removed Responsive's failed requests.
 
-With the I/O-bound endpoint, the HPA never left two pods: CPU use stayed at
-about \tbDefaultIoBurstyUtil\% of the request although the pods were
-overloaded, so a service that waits needs a metric such as requests in
-flight. The memory-bound endpoint, which also costs CPU, behaved like
-\texttt{/work}. The slow-starting application raised the violations of all
+All other results concern the CPU-bound \texttt{/work} request. The other
+request types ran three times per configuration under bursty load only, and
+their results are exploratory. With the I/O-bound \texttt{/io}, the HPA
+never left two pods: CPU use stayed at about \tbDefaultIoBurstyUtil\% of the
+request although the pods were overloaded, so a service that waits needs a
+metric such as requests in flight. The memory-bound \texttt{/mem}, which
+also costs CPU, behaved like \texttt{/work}, and Responsive again lost
+requests. The slow-starting application raised the violations of all
 HPA configurations, and Predictive's advantage was no longer significant
 ($p\pTbSlowAltBurstySlaPredSlowvsDefaultSlow$), since its 30\,s forecast was
 shorter than a pod's start-up. Under the NASA trace all configurations had
@@ -4843,7 +4858,8 @@ would have changed, a conclusion of this study. Its scope is narrower than
 that of autoscaler benchmarks~\cite{papadopoulos2016peas,ilyushkin2018an}:
 it compares configurations of one autoscaler for one application on the
 user's own cluster, and its results describe that application, not
-autoscaling in general.
+autoscaling in general. Its usefulness has been shown only in this
+study; adoption or independent reproduction by others is still to come.
 \begin{enumerate}
 \item \emph{Workload:} several shapes including bursts and a real trace;
 report how requests arrive within a second (Section~\ref{sec:sync}).
@@ -4974,9 +4990,10 @@ held between bursts, and a short window caused failed requests at pod
 termination, which a pre-stop delay removed. The load generator shaped the
 results on both testbeds, and on testbed~B nearly all violations
 disappeared with an open-loop generator. Other findings, such as which
-configuration did worst under steady load, depended on the testbed. In
-exploratory runs, a forecast-based controller helped under bursts by holding
-more pods, and a CPU-based HPA did not scale an I/O-bound service. The
+configuration did worst under steady load, depended on the testbed. On
+testbed~B a forecast-based controller helped under bursts by holding more
+pods, not by reacting earlier, and in exploratory runs a CPU-based HPA did
+not scale an I/O-bound service. The
 significant differences held under a sensitivity analysis of the sessions
 and the arrival process, but they describe one CPU-bound service on two
 small clusters. Future work should test

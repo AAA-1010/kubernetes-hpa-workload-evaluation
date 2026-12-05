@@ -118,9 +118,15 @@ def main_comparisons(runs: pd.DataFrame) -> pd.DataFrame:
 
 
 def write_stats_table(comp: pd.DataFrame) -> None:
-    lines = ["\\begin{tabular}{llrrrr}", "\\toprule",
-             "Workload & Comparison & $\\Delta$ SLA viol.\\ (pp) [95\\% CI] & $p_\\mathrm{Holm}$ "
-             "& $\\Delta$ pod-s [95\\% CI] & $p_\\mathrm{Holm}$ \\\\"]
+    # Revision 3: Hedges' g next to each difference, so that practical size
+    # and statistical significance can be read separately.
+    def fmt_g(r: dict) -> str:
+        g = r.get("g", np.nan)
+        return "--" if g is None or np.isnan(g) else f"{g:+.1f}".replace("-", "$-$")
+
+    lines = ["\\begin{tabular}{llrrrrrr}", "\\toprule",
+             "Workload & Comparison & $\\Delta$ SLA viol.\\ (pp) [95\\% CI] & $g$ & "
+             "$p_\\mathrm{Holm}$ & $\\Delta$ pod-s [95\\% CI] & $g$ & $p_\\mathrm{Holm}$ \\\\"]
     for w in WORKLOADS:
         lines.append("\\midrule")
         for i, (a, b) in enumerate(itertools.combinations(MAIN, 2)):
@@ -130,8 +136,8 @@ def write_stats_table(comp: pd.DataFrame) -> None:
                 return sel.iloc[0].to_dict()
             s, c = get("sla_violation_pct"), get("pod_seconds")
             label = w.capitalize() if i == 0 else ""
-            lines.append(f"{label} & {LABEL[b]} vs {LABEL[a]} & {fmt_ci(s)} & "
-                         f"{fmt_p(s.get('p_welch_holm'))} & {fmt_ci(c, 0)} & "
+            lines.append(f"{label} & {LABEL[b]} vs {LABEL[a]} & {fmt_ci(s)} & {fmt_g(s)} & "
+                         f"{fmt_p(s.get('p_welch_holm'))} & {fmt_ci(c, 0)} & {fmt_g(c)} & "
                          f"{fmt_p(c.get('p_welch_holm'))} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (TABLES / "stats.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
