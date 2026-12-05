@@ -3,9 +3,9 @@
 Experimental evaluation of Kubernetes Horizontal Pod Autoscaler (HPA)
 configurations under steady, bursty, and periodic web workloads.
 
-Research article: *Experimental Sensitivity Analysis of Kubernetes Horizontal
-Pod Autoscaler Configurations under Steady, Bursty, and Periodic Web
-Workloads*. Ali Aamir Ashraf (22I-1199), Basim Kafeel (22I-0775) and
+Research article: *An Experimental Sensitivity Analysis of Kubernetes
+Horizontal Pod Autoscaler Configurations under Diverse Web Workloads*. Ali
+Aamir Ashraf (22I-1199), Basim Kafeel (22I-0775) and
 Basharat Hussain. Ali Aamir Ashraf and Basim Kafeel are BS Computer
 Science students at FAST-NUCES Islamabad (Section CS-B, Group G01).
 
