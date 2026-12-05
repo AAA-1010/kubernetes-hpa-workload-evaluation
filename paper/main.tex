@@ -4087,6 +4087,28 @@ Section~\ref{sec:conclusion} concludes.
 
 \section{Related Work}
 \label{sec:related}
+\begin{table*}[t]
+\centering
+\caption{Closest studies of the Kubernetes HPA, as reported in their articles
+(--: not reported in the accessible text).}
+\label{tab:related}
+\footnotesize
+\begin{tabular}{@{}p{2.3cm}p{3.6cm}p{3.4cm}p{3.6cm}p{2.9cm}@{}}
+\toprule
+Study & What is varied or proposed & Testbed & Load & Compared with \\
+\midrule
+Nguyen et al.~\cite{nguyen2020horizontal} & Metric source (resource vs custom metrics), scraping period, readiness settings, cluster size & 1 control-plane and 4 worker VMs on one physical machine & Two request-rate levels, 300\,s runs; Gatling & HPA variants; failed requests during scale-up \\
+Casalicchio~\cite{casalicchio2019a} & Relative vs absolute CPU measures; HPA variant using absolute measures & -- & Several workload scenarios & Kubernetes algorithm \\
+Taherizadeh and Stankovski~\cite{taherizadeh2019dynamic} & New dynamic multi-level threshold rules & 12 hosts at an academic cloud provider & Five synthetic patterns and the World Cup 98 trace; httperf & HPA and six other methods \\
+Pozdniakova et al.~\cite{pozdniakova2024slaadaptive} & CPU threshold adjusted from data to meet an SLA & Azure Kubernetes Service, 4--5 workers, separate load VM & Real-world traces; Gatling & Default thresholds \\
+Augustyn et al.~\cite{augustyn2024tuning} & Maximum replica count from a load profile & A production medical-records system & Load profile of that system; Gatling & Node cost \\
+Serracanta et al.~\cite{serracanta2025on} & Stability of the control loop over a service graph & Control-theoretic model, simulation and a testbed & -- & Model vs testbed \\
+\midrule
+This study & CPU target, scale-up rule and scale-down window (full factorial), graceful termination & Laptop (1 node) and AWS (4 nodes, separate load machine) & Steady, bursty, periodic, trace; CPU-, I/O-, memory-bound; slow start; closed and open loop & Static (equal cost), forecast-based autoscaler \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 
 \paragraph{Autoscaling surveys}
 Lorido-Botran et al.\ classify cloud autoscaling techniques into threshold
@@ -4188,28 +4210,6 @@ the study on two testbeds: a single-node cluster on a laptop and a dedicated
 four-node cluster in a public cloud with a separate load-generator machine.
 Its contribution is empirical and methodological (an evaluation procedure and
 the evidence it produces), not a new autoscaling algorithm.
-
-\begin{table*}[t]
-\centering
-\caption{Closest studies of the Kubernetes HPA, as reported in their articles
-(--: not reported in the accessible text).}
-\label{tab:related}
-\footnotesize
-\begin{tabular}{@{}p{2.3cm}p{3.6cm}p{3.4cm}p{3.6cm}p{2.9cm}@{}}
-\toprule
-Study & What is varied or proposed & Testbed & Load & Compared with \\
-\midrule
-Nguyen et al.~\cite{nguyen2020horizontal} & Metric source (resource vs custom metrics), scraping period, readiness settings, cluster size & 1 control-plane and 4 worker VMs on one physical machine & Two request-rate levels, 300\,s runs; Gatling & HPA variants; failed requests during scale-up \\
-Casalicchio~\cite{casalicchio2019a} & Relative vs absolute CPU measures; HPA variant using absolute measures & -- & Several workload scenarios & Kubernetes algorithm \\
-Taherizadeh and Stankovski~\cite{taherizadeh2019dynamic} & New dynamic multi-level threshold rules & 12 hosts at an academic cloud provider & Five synthetic patterns and the World Cup 98 trace; httperf & HPA and six other methods \\
-Pozdniakova et al.~\cite{pozdniakova2024slaadaptive} & CPU threshold adjusted from data to meet an SLA & Azure Kubernetes Service, 4--5 workers, separate load VM & Real-world traces; Gatling & Default thresholds \\
-Augustyn et al.~\cite{augustyn2024tuning} & Maximum replica count from a load profile & A production medical-records system & Load profile of that system; Gatling & Node cost \\
-Serracanta et al.~\cite{serracanta2025on} & Stability of the control loop over a service graph & Control-theoretic model, simulation and a testbed & -- & Model vs testbed \\
-\midrule
-This study & CPU target, scale-up rule and scale-down window (full factorial), graceful termination & Laptop (1 node) and AWS (4 nodes, separate load machine) & Steady, bursty, periodic, trace; CPU-, I/O-, memory-bound; slow start; closed and open loop & Static (equal cost), forecast-based autoscaler \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 \section{Background: the Kubernetes Horizontal Pod Autoscaler}
 \label{sec:background}
