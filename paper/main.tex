@@ -4700,7 +4700,7 @@ The SLA threshold and load levels were fixed from pilot runs before the main
 experiment, as planned in the proposal; all pilots and their raw data are
 documented in the repository. In the final pilot a single pod was exposed to
 offered loads rising from 5 to 40 requests per second in 60\,s steps
-(Figure~\ref{fig:calibration}). Up to
+(Figure~S1 of the supplementary material). Up to
 15 requests per second the 95th-percentile latency stayed between 111 and
 123\,ms; it reached 219\,ms at 20 and 273\,ms at 25 requests per second, was
 210\,ms at 30, and above that the pod could no longer keep up: it served 32.9
@@ -4708,27 +4708,30 @@ and 38.3 requests per second at offered loads of 35 and 40, with a p95 above
 1.3\,s. We therefore set the SLA threshold to 250\,ms, about twice the
 unloaded p95.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{calibration}
-\caption{Final pilot, one pod: throughput and p95 latency (log scale) per
-60\,s load step; dotted line: the 250\,ms SLA threshold.}
-\label{fig:calibration}
-\end{figure}
-
 Earlier pilots were rejected because the request was too expensive, because
 the default probe timeout removed overloaded pods from service, or because the
 laptop lost mains power and went to sleep during the run; these experiences
 led to the validity checks described above.
+
+\paragraph{Supplementary material}
+To keep the article to six figures and six tables, the calibration pilot
+(Figure~S1), the pairwise comparisons of the main experiment on testbed~A
+(Table~S1), the SLA violation rate at other thresholds (Table~S2), the
+one-factor-at-a-time variants (Table~S3), the supplementary experiments on
+testbed~A (Table~S4), the agreement between the testbeds (Table~S5), the
+node cost on testbed~B (Table~S6) and a summary of the findings per testbed
+(Table~S7) are in the supplementary material
+(\texttt{paper/\allowbreak supplementary.tex} in the public repository).
+Every number in them is also generated from the raw data.
 
 \section{Results on testbed A}
 \label{sec:results}
 
 The \nMainRuns{} runs of the main experiment served \nRequestsMain{}
 requests, of which \nFailMain{} failed. Table~\ref{tab:results} summarises
-every combination and Table~\ref{tab:stats} compares the configurations
-pairwise; Figure~\ref{fig:replicas} shows how many pods were ready over time,
-Figure~\ref{fig:p95} the 95th-percentile latency over time, and
+every combination and Table~S1 compares the configurations
+pairwise; Figure~\ref{fig:replicas}(a) shows how many pods were ready over time,
+Figure~\ref{fig:replicas}(b) the 95th-percentile latency over time, and
 Figure~\ref{fig:tradeoff} each run's SLA violation rate against the capacity
 it used. In the text, values in square brackets are 95\% confidence intervals
 of the mean, and $p$ denotes a Holm-adjusted Welch $p$-value. Two
@@ -4776,59 +4779,17 @@ Periodic & Fixed & 83 $\pm$ 56 & 1032 $\pm$ 664 & 26.5 $\pm$ 17.0 & 0.00 $\pm$ 0
 }
 \end{table*}
 
-\begin{table*}[t]
-\centering
-\caption{Pairwise comparisons of the main configurations ($n=\nReps$ runs
-each): difference of the means (second minus first configuration) with Welch
-95\% confidence interval, and Welch $p$-value adjusted with the Holm method
-within each workload and metric. Negative SLA differences mean fewer
-violations.}
-\label{tab:stats}
-\footnotesize
-%% BEGIN GENERATED tables/stats.tex
-\begin{tabular}{llrrrr}
-\toprule
-Workload & Comparison & $\Delta$ SLA viol.\ (pp) [95\% CI] & $p_\mathrm{Holm}$ & $\Delta$ pod-s [95\% CI] & $p_\mathrm{Holm}$ \\
-\midrule
-Steady & Default vs Fixed & $-$17.0 [$-$38.7, +4.8] & 0.427 & +1950 [+720, +3179] & 0.047 \\
- & Responsive vs Fixed & $-$23.0 [$-$44.6, $-$1.4] & 0.249 & +2871 [+2285, +3457] & 0.001 \\
- & Balanced vs Fixed & $-$20.8 [$-$42.1, +0.5] & 0.267 & +2384 [+1390, +3377] & 0.013 \\
- & Responsive vs Default & $-$6.0 [$-$19.0, +7.0] & 0.802 & +921 [$-$293, +2135] & 0.336 \\
- & Balanced vs Default & $-$3.8 [$-$16.7, +9.0] & 0.802 & +434 [$-$889, +1757] & 0.565 \\
- & Balanced vs Responsive & +2.2 [$-$4.0, +8.4] & 0.802 & $-$487 [$-$1486, +511] & 0.565 \\
-\midrule
-Bursty & Default vs Fixed & $-$13.6 [$-$21.4, $-$5.8] & 0.019 & +2133 [+1884, +2382] & $<$0.001 \\
- & Responsive vs Fixed & $-$22.6 [$-$34.4, $-$10.8] & 0.018 & +1027 [+826, +1227] & $<$0.001 \\
- & Balanced vs Fixed & $-$11.2 [$-$19.4, $-$3.0] & 0.054 & +2091 [+2005, +2177] & $<$0.001 \\
- & Responsive vs Default & $-$9.0 [$-$20.6, +2.6] & 0.213 & $-$1106 [$-$1374, $-$839] & $<$0.001 \\
- & Balanced vs Default & +2.4 [$-$5.3, +10.1] & 0.494 & $-$42 [$-$286, +203] & 0.679 \\
- & Balanced vs Responsive & +11.4 [$-$0.3, +23.2] & 0.166 & +1064 [+867, +1261] & $<$0.001 \\
-\midrule
-Periodic & Default vs Fixed & $-$15.7 [$-$36.4, +5.1] & 0.554 & +2421 [+1505, +3336] & 0.007 \\
- & Responsive vs Fixed & $-$10.9 [$-$31.8, +9.9] & 0.732 & +2513 [+2272, +2754] & $<$0.001 \\
- & Balanced vs Fixed & $-$18.5 [$-$39.3, +2.2] & 0.420 & +2825 [+2462, +3188] & $<$0.001 \\
- & Responsive vs Default & +4.7 [$-$6.2, +15.7] & 0.732 & +92 [$-$811, +995] & 0.798 \\
- & Balanced vs Default & $-$2.9 [$-$12.2, +6.5] & 0.732 & +404 [$-$496, +1304] & 0.608 \\
- & Balanced vs Responsive & $-$7.6 [$-$18.2, +3.0] & 0.554 & +312 [$-$60, +683] & 0.263 \\
-\bottomrule
-\end{tabular}
-%% END GENERATED tables/stats.tex
-\end{table*}
-
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{replicas}
-\caption{Ready pods over time, averaged over the \nReps{} runs of each
-configuration (non-integer values mean that the runs differed).}
+\includegraphics[width=\textwidth]{replicas}\\[2pt]
+{\footnotesize (a) Ready pods}\\[4pt]
+\includegraphics[width=\textwidth]{p95_timeseries}\\[2pt]
+{\footnotesize (b) 95th-percentile latency}
+\caption{Main experiment on testbed~A, averaged over the \nReps{} runs of
+each configuration. (a)~Ready pods over time (non-integer values mean that
+the runs differed). (b)~95th-percentile latency in 10\,s windows
+(logarithmic scale); the SLA threshold is 250\,ms.}
 \label{fig:replicas}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{p95_timeseries}
-\caption{95th-percentile latency in 10\,s windows, averaged over the \nReps{}
-runs (logarithmic scale). The SLA threshold is 250\,ms.}
-\label{fig:p95}
 \end{figure*}
 
 \subsection{Steady workload}
@@ -4951,7 +4912,7 @@ better.}
 
 \subsection{Other SLA thresholds and failure-inclusive latency}
 \label{sec:sla}
-Table~\ref{tab:sla} repeats the violation rate for thresholds from 150 to
+Table~S2 repeats the violation rate for thresholds from 150 to
 500\,ms. The absolute rates change considerably with the threshold, but every
 HPA configuration had fewer violations than Fixed at every threshold and
 under every workload. The order among the HPA configurations is stable under
@@ -4961,40 +4922,6 @@ fewest at every threshold and Balanced fewer than Default up to 300\,ms but
 slightly more at 400 and 500\,ms. Under bursts it is not: Responsive had the fewest violations at thresholds up to
 400\,ms and the most of the three at 500\,ms, so the burst ranking of the HPA
 configurations depends on where the threshold is set.
-
-\begin{table}[t]
-\centering
-\caption{Mean SLA violation rate (\%) of the main configurations for
-alternative latency thresholds; failed requests count as violations at every
-threshold. 250\,ms is the threshold used in the rest of the article.}
-\label{tab:sla}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-%% BEGIN GENERATED tables/sla_sensitivity.tex
-\begin{tabular}{llrrrrrr}
-\toprule
- & & \multicolumn{6}{c}{SLA threshold (ms)} \\
-\cmidrule(l){3-8}
-Workload & Config. & 150 & 200 & 250 & 300 & 400 & 500 \\
-\midrule
-Steady & Fixed & 42.4 & 34.7 & 27.1 & 20.7 & 10.3 & 5.2 \\
- & Default & 17.2 & 13.5 & 10.1 & 7.4 & 4.4 & 3.2 \\
- & Responsive & 5.3 & 4.7 & 4.1 & 3.8 & 3.1 & 2.6 \\
- & Balanced & 8.3 & 7.2 & 6.3 & 5.7 & 4.6 & 3.7 \\
-\midrule
-Bursty & Fixed & 51.2 & 47.2 & 43.7 & 40.5 & 34.6 & 29.3 \\
- & Default & 41.8 & 36.0 & 30.1 & 25.4 & 18.7 & 15.1 \\
- & Responsive & 26.3 & 23.7 & 21.1 & 19.9 & 18.1 & 16.9 \\
- & Balanced & 44.4 & 38.1 & 32.5 & 27.7 & 20.9 & 16.7 \\
-\midrule
-Periodic & Fixed & 35.1 & 30.5 & 26.5 & 23.6 & 19.0 & 15.8 \\
- & Default & 15.6 & 13.1 & 10.8 & 9.3 & 7.0 & 5.6 \\
- & Responsive & 20.9 & 17.9 & 15.6 & 13.7 & 10.8 & 8.7 \\
- & Balanced & 12.5 & 10.0 & 8.0 & 6.7 & 4.7 & 3.6 \\
-\bottomrule
-\end{tabular}
-%% END GENERATED tables/sla_sensitivity.tex
-\end{table}
 
 Counting each failed request as the 10\,s time-out changed the 95th
 percentile of no run of the main experiment by more than \maxPnfAllDiff\,ms,
@@ -5018,7 +4945,7 @@ loop, not pod start-up, set the reaction time.
 
 \subsection{Which setting matters: one factor at a time}
 \label{sec:ofat}
-Table~\ref{tab:ofat} shows the four variants of Default under the bursty
+Table~S3 shows the four variants of Default under the bursty
 workload. Only the scale-down window changed the outcome significantly. With
 a 60\,s window instead of 300\,s, Default had \mSlaDownSixtyBursty\% instead of
 \mSlaDefaultBursty\% violations (\dSlaDownSixtyvsDefaultBursty{} percentage
@@ -5051,29 +4978,6 @@ bursts better. In the open-loop runs, the configuration that still had its
 added pods when the second burst began (Balanced) had almost no violations in
 it, and the one that had released them (Responsive) the most
 (Section~\ref{sec:openloop}).
-
-\begin{table*}[t]
-\centering
-\caption{One-factor-at-a-time variants of Default under the bursty workload:
-mean $\pm$ half-width of the 95\% confidence interval; $p_\mathrm{Holm}$:
-Welch test of the SLA violation rate against Default, Holm-adjusted over the
-four variants.}
-\label{tab:ofat}
-\footnotesize
-%% BEGIN GENERATED tables/ofat.tex
-\begin{tabular}{lrrrrrrr}
-\toprule
-Variant of Default & $n$ & SLA viol.\ (\%) & p95 (ms) & Fail (\%) & Pod-s & Up delay (s) & $p_\mathrm{Holm}$ (SLA) \\
-\midrule
-Default (80\%, built-in behaviour) & 5 & 30.1 $\pm$ 6.2 & 1511 $\pm$ 692 & 0.00 $\pm$ 0.00 & 4533 $\pm$ 249 & 25.5 $\pm$ 8.3 & -- \\
-Target 50\% & 3 & 23.8 $\pm$ 12.3 & 786 $\pm$ 1379 & 0.00 $\pm$ 0.00 & 4771 $\pm$ 169 & 18.6 $\pm$ 21.1 & 0.451 \\
-Target 65\% & 3 & 27.0 $\pm$ 14.7 & 1247 $\pm$ 1362 & 0.00 $\pm$ 0.00 & 4739 $\pm$ 195 & 22.6 $\pm$ 20.1 & 0.676 \\
-Down window 60\,s & 3 & 17.2 $\pm$ 6.4 & 1739 $\pm$ 798 & 0.08 $\pm$ 0.05 & 2855 $\pm$ 380 & 23.7 $\pm$ 21.4 & 0.012 \\
-Up 2 pods/15\,s & 3 & 25.5 $\pm$ 15.3 & 1048 $\pm$ 1900 & 0.00 $\pm$ 0.00 & 4490 $\pm$ 677 & 18.1 $\pm$ 19.1 & 0.676 \\
-\bottomrule
-\end{tabular}
-%% END GENERATED tables/ofat.tex
-\end{table*}
 
 \subsection{Interactions between the settings: factorial design}
 \label{sec:factorial}
@@ -5115,14 +5019,15 @@ consistency check rather than a proof of equality.
 
 \begin{table*}[t]
 \centering
-\caption{Effects in the $2^3$ factorial design (bursty workload, testbed~A,
-\nFxReps{} runs per corner): change from the first to the second level of
+\caption{Effects in the $2^3$ factorial design on (a)~testbed~A and
+(b)~testbed~B (bursty workload): change from the first to the second level of
 each setting (target 80\% $\to$ 50\%, built-in scale-up rule $\to$ two pods
 per 15\,s, scale-down window 300\,s $\to$ 60\,s), averaged over the other
 two; $p_\mathrm{Holm}$: $t$-test of the effect, Holm-adjusted over the seven
 terms of each metric.}
 \label{tab:factorial}
 \footnotesize
+{(a) Testbed~A, \nFxReps{} runs per corner}\\[2pt]
 %% BEGIN GENERATED tables/factorial.tex
 \begin{tabular}{lrrrrrrrr}
 \toprule
@@ -5139,6 +5044,24 @@ Three-way & $-$2.3 & 0.694 & $-$10 & 1.000 & $-$0.8 & 1.000 & $-$72 & 1.000 \\
 \bottomrule
 \end{tabular}
 %% END GENERATED tables/factorial.tex
+\\[6pt]
+{(b) Testbed~B, five runs per corner}\\[2pt]
+%% BEGIN GENERATED tables/factorial_b.tex
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Term & \multicolumn{2}{c}{SLA viol.\ (pp)} & \multicolumn{2}{c}{Pod-s} & \multicolumn{2}{c}{Failed req.} & \multicolumn{2}{c}{p95 (ms)} \\
+ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ \\
+\midrule
+Target 50\% & $-$8.1 & $<$0.001 & +997 & $<$0.001 & +9.3 & $<$0.001 & $-$97 & $<$0.001 \\
+Up 2 pods/15\,s & +0.7 & 1.000 & $-$57 & 0.839 & +2.6 & 0.227 & $-$4 & 1.000 \\
+Down window 60\,s & +5.2 & $<$0.001 & $-$905 & $<$0.001 & +20.9 & $<$0.001 & +211 & $<$0.001 \\
+Target $\times$ Up & $-$1.6 & 0.598 & $-$45 & 0.948 & +1.4 & 0.590 & $-$3 & 1.000 \\
+Target $\times$ Down & +0.7 & 1.000 & $-$321 & $<$0.001 & +9.3 & $<$0.001 & +11 & 1.000 \\
+Up $\times$ Down & $-$0.3 & 1.000 & $-$16 & 1.000 & +2.6 & 0.227 & $-$4 & 1.000 \\
+Three-way & $-$1.4 & 0.636 & +25 & 1.000 & +1.4 & 0.590 & +7 & 1.000 \\
+\bottomrule
+\end{tabular}
+%% END GENERATED tables/factorial_b.tex
 \end{table*}
 
 \subsection{Failed requests and pod termination}
@@ -5188,45 +5111,8 @@ with and without a 10\,s pre-stop delay (``+ drain'').}
 \label{fig:lifecycle}
 \end{figure}
 
-\begin{table*}[t]
-\centering
-\caption{Supplementary experiments: mean $\pm$ half-width of the 95\%
-confidence interval for $n\geq3$, and mean with the range of the two runs in
-parentheses for $n=2$ (a single value when both runs agree). p95$^{*}$:
-95th-percentile latency with each failed request counted as the 10\,s
-time-out, or its own duration if longer; Failed req.: failed requests per
-run; Offered: requests sent as a share of the requests scheduled.}
-\label{tab:extra}
-\footnotesize
-\resizebox{\textwidth}{!}{%
-%% BEGIN GENERATED tables/extra.tex
-\begin{tabular}{lllrrrrrr}
-\toprule
-Study & Workload & Config. & $n$ & SLA viol.\ (\%) & p95$^{*}$ (ms) & Failed req. & Pod-s & Offered (\%) \\
-\midrule
-Graceful termination & Steady & Responsive & 5 & 4.1 $\pm$ 1.0 & 178 $\pm$ 86 & 6.2 $\pm$ 17.2 & 5271 $\pm$ 586 & 99.0 $\pm$ 0.5 \\
- & Steady & Responsive + drain & 3 & 6.7 $\pm$ 5.1 & 282 $\pm$ 80 & 0.0 $\pm$ 0.0 & 4951 $\pm$ 825 & 99.5 $\pm$ 0.0 \\
- & Bursty & Responsive & 5 & 21.1 $\pm$ 11.7 & 1886 $\pm$ 544 & 23.6 $\pm$ 4.0 & 3427 $\pm$ 200 & 90.0 $\pm$ 5.0 \\
- & Bursty & Responsive + drain & 3 & 18.7 $\pm$ 4.5 & 1440 $\pm$ 209 & 0.0 $\pm$ 0.0 & 3387 $\pm$ 62 & 94.7 $\pm$ 4.2 \\
- & Periodic & Responsive & 5 & 15.6 $\pm$ 10.1 & 751 $\pm$ 448 & 28.8 $\pm$ 12.5 & 4913 $\pm$ 241 & 98.0 $\pm$ 2.6 \\
- & Periodic & Responsive + drain & 3 & 4.3 $\pm$ 1.9 & 233 $\pm$ 46 & 0.0 $\pm$ 0.0 & 4650 $\pm$ 106 & 100.3 $\pm$ 0.0 \\
-\midrule
-Cost-matched baseline & Steady & Fixed-8 & 2 & 8.6 (7.3--9.9) & 277 (272--283) & 0.0 & 4800 & 99.5 \\
- & Bursty & Fixed-8 & 2 & 33.8 (33.3--34.3) & 426 (426--427) & 0.0 & 4800 & 100.2 (100.1--100.4) \\
- & Periodic & Fixed-8 & 2 & 10.0 (1.9--18.1) & 538 (118--958) & 0.0 & 4800 & 99.2 (98.1--100.2) \\
-\midrule
-Open-loop generator (bursty) & Bursty & Fixed & 2 & 2.2 (0.7--3.7) & 82 (38--126) & 0.0 & 2400 & 100.0 \\
- & Bursty & Default & 2 & 44.6 (33.4--55.8) & 8171 (6330--10011) & 3130.5 (95.0--6166.0) & 2240 (2180--2300) & 100.0 \\
- & Bursty & Responsive & 2 & 49.4 (26.6--72.1) & 7846 (5627--10066) & 4806.5 (36.0--9577.0) & 2495 (1845--3145) & 100.0 \\
- & Bursty & Balanced & 2 & 8.9 (8.0--9.8) & 1312 (973--1651) & 0.5 (0.0--1.0) & 3657 (3543--3771) & 100.0 \\
-\bottomrule
-\end{tabular}
-%% END GENERATED tables/extra.tex
-}
-\end{table*}
-
 The graceful-termination experiment tests this explanation directly
-(Table~\ref{tab:extra}). With a 10\,s pre-stop delay, Responsive had no
+(Table~S4). With a 10\,s pre-stop delay, Responsive had no
 failed request in any of its \lcDrainRuns{} runs, although \lcDrainTerminations{}
 pods were terminated in them; without it, the Responsive runs of the same
 session had \lcRespFailures{} failures in \lcRespTerminations{} terminations,
@@ -5253,7 +5139,7 @@ Eight fixed pods provisioned \mPodsFixedEightSteady{} pod-seconds, within
 about 500 of every HPA configuration except Responsive under bursts, whose
 pod-seconds differed by \dPodsRespvsFixedEightBursty{}
 ($p\pPodsRespvsFixedEightBursty$;
-Table~\ref{tab:extra}). At this equal cost the static deployment was not
+Table~S4). At this equal cost the static deployment was not
 worse. Its violation rate was \mSlaFixedEightSteady\% under steady,
 \mSlaFixedEightBursty\% under bursty and \mSlaFixedEightPeriodic\% under
 periodic load, and no HPA configuration differed from it significantly under
@@ -5279,7 +5165,7 @@ Responsive under bursts provisioned clearly less capacity than it.
 The open-loop generator sent every scheduled request (offered load 100\% in
 all \nOpenRuns{} runs), and 99\% of its requests left at most
 \openLagNinetyNine\,ms after their scheduled time. Its results differ from
-the closed-loop ones in two ways (Table~\ref{tab:extra} and
+the closed-loop ones in two ways (Table~S4 and
 Figure~\ref{fig:openloop}).
 
 First, the same service was cheaper and faster with the open-loop generator.
@@ -5338,10 +5224,18 @@ the closed-loop generator added (Section~\ref{sec:sync}).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{openloop}
-\caption{Open-loop generator, bursty workload: ready pods and SLA
-violation rate in 10\,s windows, averaged over the two runs of each
-configuration. Shaded: the two bursts of 120 requests per second.}
+\includegraphics[width=\linewidth]{openloop}\\[2pt]
+{\footnotesize (a) Open-loop generator, bursty workload}\\[4pt]
+\includegraphics[width=\linewidth]{sync}\\[2pt]
+{\footnotesize (b) Arrival synchronisation and median latency}
+\caption{The load generator on testbed~A. (a)~Open-loop generator, bursty
+workload: ready pods and SLA violation rate in 10\,s windows, averaged over
+the two runs of each configuration; shaded: the two bursts of 120 requests
+per second. (b)~Median latency against arrival synchronisation (share of
+each second's requests that started within its busiest 100\,ms; 10\% means
+evenly spaced). Circles: closed-loop steady runs over the whole run; squares
+and triangles: quiet phase (20 requests per second, $t=40$--110\,s) of the
+closed-loop and open-loop bursty runs.}
 \label{fig:openloop}
 \end{figure}
 
@@ -5357,7 +5251,7 @@ each second's requests started within the same 100\,ms in the
 second's load at once. At this load, which two pods serve with ease, the
 median latency was \pFiftyLowBurstyMin--\pFiftyLowBurstyMax\,ms with Locust
 and at most \pFiftyLowOpenMax\,ms with the open-loop generator
-(Figure~\ref{fig:sync}). Locust's \texttt{constant\_throughput} wait keeps
+(Figure~\ref{fig:openloop}(b)). Locust's \texttt{constant\_throughput} wait keeps
 each user on its own one-second schedule, so users that start together, as
 the bursty workload's 20 initial users do, stay together as long as their
 responses arrive within the second, and a user whose response takes longer
@@ -5397,17 +5291,6 @@ burst. The closed-loop
 results that are most affected are the steady runs of Fixed and Fixed-8 and
 the comparisons within and after the bursts; Section~\ref{sec:threats}
 discusses the consequences.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{sync}
-\caption{Median latency against arrival synchronisation (share of each
-second's requests that started within its busiest 100\,ms; 10\% means evenly
-spaced). Circles: closed-loop steady runs over the whole run; squares and
-triangles: quiet phase (20 requests per second, $t=40$--110\,s) of the
-closed-loop and open-loop bursty runs.}
-\label{fig:sync}
-\end{figure}
 
 \subsection{Consistency of the two sessions}
 \label{sec:batch}
@@ -5492,7 +5375,7 @@ Periodic & Fixed & 8.9 $\pm$ 0.5 & 283 $\pm$ 4 & 2400 $\pm$ 0 & 0.0 & 26.5 \\
 %% END GENERATED tables/testbed_b_main.tex
 \end{table*}
 
-Table~\ref{tab:agreement} classifies each comparison by whether it was
+Table~S5 classifies each comparison by whether it was
 significant on each testbed and in which direction. \agrSame{} of the
 \agrTotal{} comparisons were significant in the same direction on both
 testbeds, \agrOpp{} in opposite directions, \agrOnlyA{} only on testbed~A,
@@ -5527,33 +5410,6 @@ more pods. With a closed-loop generator, a deployment can therefore run below
 its CPU target and still violate the SLA for a quarter of its requests. The
 next section shows why.
 
-\begin{table}[t]
-\centering
-\caption{Agreement between the testbeds: number of pairwise comparisons of
-the main configurations (six pairs, three workloads) significant after Holm's
-correction within the family on both testbeds in the same direction, in
-opposite directions, on one testbed only, or on neither.}
-\label{tab:agreement}
-\footnotesize
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Metric & Same & Opposite & Only A & Only B & Neither \\
-\midrule
-%% BEGIN GENERATED tables/agreement.tex
-% Generated by analysis/tables_b.py. Do not edit by hand.
-SLA violation rate & 2 & 0 & 0 & 11 & 5 \\
-p95 latency & 0 & 0 & 1 & 13 & 4 \\
-p95$^{*}$ (failure-incl.) & 0 & 0 & 1 & 15 & 2 \\
-Failure rate & 6 & 0 & 0 & 2 & 10 \\
-Goodput & 1 & 0 & 0 & 12 & 5 \\
-Pod-seconds & 7 & 3 & 1 & 7 & 0 \\
-\midrule
-All & 16 & 3 & 3 & 60 & 26 \\
-%% END GENERATED tables/agreement.tex
-\bottomrule
-\end{tabular}
-\end{table}
-
 \subsection{The load generator on testbed~B}
 \label{sec:openb}
 On testbed~B every main combination also ran with the open-loop generator,
@@ -5586,7 +5442,7 @@ pod-seconds, because the HPA saw less CPU use.
 
 \subsection{Factorial design on testbed~B}
 \label{sec:factorialb}
-Table~\ref{tab:factorialb} gives the effects of the factorial design on
+Table~\ref{tab:factorial}(b) gives the effects of the factorial design on
 testbed~B. Two results agree with testbed~A: the scale-down window was the
 largest lever on capacity, a 60\,s window saving \fxbDownPodSavingPct\% of
 pod-seconds (\fxDownPodSavingPct\% on testbed~A), and it added failed
@@ -5616,31 +5472,6 @@ low, since more pods were then removed after each burst. Of the
 main experiment, \fxbRepNSig{} was significant: pod-seconds differed by
 \fxbRepPodsDiffPct\%, a difference that the ten runs could resolve but that
 is of no practical consequence.
-
-\begin{table*}[t]
-\centering
-\caption{Effects in the $2^3$ factorial design on testbed~B (bursty
-workload, five runs per corner), defined as in
-Table~\ref{tab:factorial}.}
-\label{tab:factorialb}
-\footnotesize
-%% BEGIN GENERATED tables/factorial_b.tex
-\begin{tabular}{lrrrrrrrr}
-\toprule
-Term & \multicolumn{2}{c}{SLA viol.\ (pp)} & \multicolumn{2}{c}{Pod-s} & \multicolumn{2}{c}{Failed req.} & \multicolumn{2}{c}{p95 (ms)} \\
- & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ & Effect & $p_{\mathrm{Holm}}$ \\
-\midrule
-Target 50\% & $-$8.1 & $<$0.001 & +997 & $<$0.001 & +9.3 & $<$0.001 & $-$97 & $<$0.001 \\
-Up 2 pods/15\,s & +0.7 & 1.000 & $-$57 & 0.839 & +2.6 & 0.227 & $-$4 & 1.000 \\
-Down window 60\,s & +5.2 & $<$0.001 & $-$905 & $<$0.001 & +20.9 & $<$0.001 & +211 & $<$0.001 \\
-Target $\times$ Up & $-$1.6 & 0.598 & $-$45 & 0.948 & +1.4 & 0.590 & $-$3 & 1.000 \\
-Target $\times$ Down & +0.7 & 1.000 & $-$321 & $<$0.001 & +9.3 & $<$0.001 & +11 & 1.000 \\
-Up $\times$ Down & $-$0.3 & 1.000 & $-$16 & 1.000 & +2.6 & 0.227 & $-$4 & 1.000 \\
-Three-way & $-$1.4 & 0.636 & +25 & 1.000 & +1.4 & 0.590 & +7 & 1.000 \\
-\bottomrule
-\end{tabular}
-%% END GENERATED tables/factorial_b.tex
-\end{table*}
 
 \subsection{Baselines: forecast-based autoscaler, eight pods, graceful termination}
 \label{sec:baselinesb}
@@ -5814,7 +5645,7 @@ power.
 
 \subsection{Cost}
 \label{sec:costb}
-Table~\ref{tab:costb} converts pod-seconds into nodes and US dollars. At this
+Table~S6 converts pod-seconds into nodes and US dollars. At this
 load, seven pods fit on one node, so every configuration that stayed at or
 below seven pods needed exactly one node, and the differences in
 pod-seconds between them do not change the bill. Only configurations that
@@ -5828,39 +5659,9 @@ against US\$\,\tbDefaultBurstyUsdCa{} for Default. Node-level cost thus magnifie
 differences between configurations whose peaks cross a node boundary and
 hides those between configurations that do not.
 
-\begin{table}[t]
-\centering
-\caption{Cost on testbed~B: average number of worker nodes needed for the
-web pods (seven pods per node) and on-demand cost per hour
-in US cents per hour (\priceNodeHour{} per node-hour), with nodes added and
-removed at once (Instant) or kept for 10\,minutes after their last pod left
-(CA). Locust runs; Fixed to Balanced from the main experiment.}
-\label{tab:costb}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-%% BEGIN GENERATED tables/cost_b.tex
-% Generated by analysis/tables_b.py. Do not edit by hand.
-\begin{tabular}{@{}lrrrrrr@{}}
-\toprule
- & \multicolumn{2}{c}{Steady} & \multicolumn{2}{c}{Bursty} & \multicolumn{2}{c}{Periodic} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
-Config. & Instant & CA & Instant & CA & Instant & CA \\
-\midrule
-Fixed & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 \\
-Default & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 \\
-Responsive & 8.5 & 8.5 & 10.6 & 13.2 & 10.5 & 14.2 \\
-Balanced & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 \\
-Resp.\ + drain & 8.5 & 8.5 & 10.9 & 14.3 & 10.1 & 14.7 \\
-Predictive & 8.5 & 8.5 & 13.3 & 14.4 & 12.3 & 15.3 \\
-Fixed-8 & 17.0 & 17.0 & 17.0 & 17.0 & 17.0 & 17.0 \\
-\bottomrule
-\end{tabular}
-%% END GENERATED tables/cost_b.tex
-\end{table}
-
 \subsection{Summary of findings across testbeds}
 \label{sec:findings}
-Table~\ref{tab:findings} states, for each main finding, where it was
+Table~S7 states, for each main finding, where it was
 observed. The findings about failed requests at scale-down, the effect of
 graceful termination, the scale-down window as the main lever on capacity,
 the advantage of autoscaling over an undersized static deployment under
@@ -5868,121 +5669,66 @@ bursts, and the role of the load generator held on both testbeds. The
 ranking of the HPA configurations by SLA violations did not: it depended on
 the testbed, on the workload and, most of all, on the load generator.
 
-\begin{table*}[t]
-\centering
-\caption{Main findings and where they were observed. A: testbed~A (laptop);
-B: testbed~B (AWS); Locust: closed loop; open: open-loop generator.
-``Yes'': significant after Holm's correction within its family; ``n.s.'':
-same direction, not significant; $^{\dagger}$: \tbRespOpenBurstyFailn{}
-failed requests per bursty run, not tested; ``--'': not run.}
-\label{tab:findings}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
-\toprule
-Finding & A, Locust & B, Locust & B, open loop & Other conditions (B) \\
-\midrule
-Fast scale-down without graceful termination (Responsive) loses requests
-  & yes & yes & observed$^{\dagger}$ & also \texttt{/mem}, slow start, 60\,min \\
-A pre-stop delay removes these failures without more violations or pods
-  & yes & yes & -- & also slow start \\
-The scale-down window is the main lever on pod-seconds (factorial)
-  & yes & yes & -- & -- \\
-The scale-down window changes SLA violations (factorial)
-  & n.s., fewer & yes, \emph{more} & -- & -- \\
-A lower target reduces SLA violations (factorial)
-  & n.s. & yes & -- & -- \\
-Interactions between target, scale-up rule and window
-  & none & target $\times$ window (pod-s, failures) & -- & -- \\
-HPA (Default, Responsive) has fewer violations than 4 fixed pods under bursts
-  & yes & yes & no violations either way & also \texttt{/mem}; not \texttt{/io} \\
-Default has the most violations under steady load
-  & no (Fixed most) & yes & no violations & -- \\
-Eight fixed pods are not worse than any HPA configuration
-  & yes & yes, better & -- & -- \\
-A forecast-based controller has fewer violations than the HPA under bursts
-  & -- & yes, at more pod-s & -- & slow start: n.s. \\
-A CPU-based HPA does not scale an I/O-bound service
-  & -- & yes & -- & -- \\
-Violations come mainly from synchronised closed-loop arrivals
-  & partly & yes & -- & -- \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 \section{An evaluation procedure for autoscaler configurations}
 \label{sec:framework}
 The experiments of this study, and the ways in which its first version
 misled us, suggest a procedure for evaluating autoscaler configurations that
 others can reuse with the framework of Figure~\ref{fig:framework}.
-Table~\ref{tab:procedure} lists its nine elements, the observation in this
-study that motivates each, and where the repository implements it. None of
+It has nine elements; for each, the list below gives what to do, the
+observation in this study that motivates it, and where the repository
+implements it. None of
 the elements is new on its own; the point is that leaving out any one of them
 changed or would have changed a conclusion of this study.
 
-\begin{table*}[t]
-\centering
-\caption{Evaluation procedure for autoscaler configurations: elements, the
-evidence in this study that motivates each, and their implementation in the
-public repository.}
-\label{tab:procedure}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
-\toprule
-Element & What to do & Evidence in this study & Implementation \\
-\midrule
-1 Workload & Use several load shapes, including bursts and a real trace;
-  report the offered load and how requests arrive within a second &
-  Rankings differed between workloads; synchronised arrivals raised latency
-  at low CPU use (Sections~\ref{sec:sync}, \ref{sec:openb}) &
-  \texttt{workloads/\allowbreak shapes.py}, \texttt{make\_trace.py} \\
-2 Generator & Run a closed- and an open-loop generator, or justify one;
-  put the generator on its own machine and check its headroom &
-  The burst ranking reversed on testbed~A; on testbed~B all violations
-  disappeared with the open-loop generator &
-  \texttt{workloads/\allowbreak locustfile.py}, \texttt{openloop.py} \\
-3 Baselines & Compare with an undersized and a cost-matched static
-  deployment, the default HPA and a proactive controller &
-  Fixed-8 was never worse than an HPA configuration; the forecast-based
-  controller traded capacity for violations & \texttt{k8s/\allowbreak },
-  \texttt{k8s/\allowbreak predictive/\allowbreak } \\
-4 Factors & Vary the \texttt{behavior} section, not only the target;
-  use a factorial design to estimate interactions &
-  The scale-down window, not the target, set the capacity held; target and
-  window interacted on testbed~B (Sections~\ref{sec:factorial},
-  \ref{sec:factorialb}) & \texttt{k8s/\allowbreak hpa/\allowbreak fx-*.yaml},
-  \texttt{analysis/\allowbreak factorial.py} \\
-5 Lifecycle logs & Record pod and endpoint changes, readiness and liveness
-  events and the HPA's reported metric; split the scaling delay into
-  decision and start-up & Failed requests were traced to pod termination;
-  the HPA lost its metric when pods became unready &
-  \texttt{experiment/\allowbreak run\_experiments.py} \\
-6 Metrics & Report SLA violations at several thresholds,
-  failure-inclusive percentiles, goodput, pod-seconds and node cost &
-  Rankings changed with the threshold; failed requests are invisible in
-  latency percentiles; node cost hides pod differences below a node &
-  \texttt{analysis/\allowbreak analyze.py} \\
-7 Statistics & Choose repetitions from the smallest detectable effect;
-  report intervals and effect sizes; use Welch and permutation tests;
-  correct within families and across all comparisons &
-  With five runs only $d\geq\mdeFive$ was detectable, with ten
-  $d\geq\mdeTen$; global corrections changed the count of significant
-  results &
-  \texttt{analysis/\allowbreak stats\_util.py}, \texttt{testbed\_b.py} \\
-8 Validity checks & Randomise the order; check sampling gaps,
-  control-plane restarts, clock offsets, generator headroom and the
-  consistency of sessions & The two sessions of testbed~A differed
-  (Section~\ref{sec:batch}) & \texttt{experiment/\allowbreak }, \texttt{analysis/\allowbreak } \\
-9 Reproduction & Generate every number from the raw data; define the
-  infrastructure as code; rerun the main experiment on a second testbed from
-  a clean clone & An inconsistent number in the first version; testbed~B
-  confirmed some findings and overturned others (Table~\ref{tab:findings}) &
-  \texttt{analysis/\allowbreak paper\_numbers.py}, \texttt{paper/\allowbreak build.py},
-  \texttt{infra/\allowbreak aws/\allowbreak } \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\begin{enumerate}
+\item \emph{Workload.} Use several load shapes, including bursts and a real
+trace, and report the offered load and how requests arrive within a second.
+Rankings differed between workloads, and synchronised arrivals raised latency
+at low CPU use (Sections~\ref{sec:sync} and~\ref{sec:openb});
+\texttt{workloads/\allowbreak shapes.py}, \texttt{make\_trace.py}.
+\item \emph{Generator.} Run a closed- and an open-loop generator, or justify
+the choice of one; put the generator on its own machine and check its
+headroom. The burst ranking reversed on testbed~A, and on testbed~B all
+violations disappeared with the open-loop generator;
+\texttt{workloads/\allowbreak locustfile.py}, \texttt{openloop.py}.
+\item \emph{Baselines.} Compare with an undersized and a cost-matched static
+deployment, the default HPA and a proactive controller. Fixed-8 was never
+worse than an HPA configuration, and the forecast-based controller traded
+capacity for violations; \texttt{k8s/}, \texttt{k8s/\allowbreak predictive/}.
+\item \emph{Factors.} Vary the \texttt{behavior} section, not only the
+target, and use a factorial design to estimate interactions. The scale-down
+window, not the target, set the capacity held, and target and window
+interacted on testbed~B (Sections~\ref{sec:factorial}
+and~\ref{sec:factorialb}); \texttt{k8s/\allowbreak hpa/\allowbreak fx-*.yaml},
+\texttt{analysis/\allowbreak factorial.py}.
+\item \emph{Lifecycle logs.} Record pod and endpoint changes, readiness and
+liveness events and the HPA's reported metric, and split the scaling delay
+into decision and start-up. Failed requests were traced to pod termination,
+and the HPA lost its metric when pods became unready;
+\texttt{experiment/\allowbreak run\_experiments.py}.
+\item \emph{Metrics.} Report SLA violations at several thresholds,
+failure-inclusive percentiles, goodput, pod-seconds and node cost. Rankings
+changed with the threshold, failed requests are invisible in latency
+percentiles, and node cost hides pod differences below a node;
+\texttt{analysis/\allowbreak analyze.py}.
+\item \emph{Statistics.} Choose the number of repetitions from the smallest
+detectable effect; report intervals and effect sizes; use Welch and
+permutation tests; correct within families and across all comparisons. With
+five runs only $d\geq\mdeFive$ was detectable, with ten $d\geq\mdeTen$, and
+global corrections changed the count of significant results;
+\texttt{analysis/\allowbreak stats\_util.py}, \texttt{testbed\_b.py}.
+\item \emph{Validity checks.} Randomise the order of runs and check sampling
+gaps, control-plane restarts, clock offsets, generator headroom and the
+consistency of sessions. The two sessions of testbed~A differed
+(Section~\ref{sec:batch}); \texttt{experiment/}, \texttt{analysis/}.
+\item \emph{Reproduction.} Generate every number from the raw data, define
+the infrastructure as code, and rerun the main experiment on a second testbed
+from a clean clone. The first version of this article contained an
+inconsistent number, and testbed~B confirmed some findings and overturned
+others (Section~\ref{sec:findings});
+\texttt{analysis/\allowbreak paper\_numbers.py},
+\texttt{paper/\allowbreak build.py}, \texttt{infra/\allowbreak aws/}.
+\end{enumerate}
 
 \section{Discussion}
 \label{sec:discussion}
@@ -6134,7 +5880,7 @@ aligned with one of them.
 
 \paragraph{Construct validity}
 The SLA threshold of 250\,ms was fixed from the pilot before the main runs;
-Table~\ref{tab:sla} shows which conclusions of testbed~A hold for thresholds
+Table~S2 shows which conclusions of testbed~A hold for thresholds
 from 150 to 500\,ms, and the burst ranking of the HPA configurations does
 not. Latency percentiles of successful requests leave out failed ones; the
 failure-inclusive percentiles, the violation rate and goodput include them.

@@ -97,8 +97,9 @@ docs/revision2.md    revision 2: testbed B, calibration, incidents, cost
 docs/pilot.md        what each pilot run showed and what was changed
 docs/revision1.md    revision runs: plan, environment, incidents
 paper/               article source (main.tex, self-contained after
-                     build.py), DOI-verified bibliography, generated tables
-                     and figures
+                     build.py; at most six figures and six tables),
+                     supplementary.tex (Figure S1, Tables S1-S7),
+                     DOI-verified bibliography, generated tables and figures
 ```
 
 ## Requirements
@@ -126,7 +127,7 @@ python analysis/lifecycle.py                   # failed requests vs pod/endpoint
 python analysis/stats.py                       # tests, confidence intervals, tables
 python analysis/paper_numbers.py               # every number quoted in the article
 python analysis/plots.py                       # figures
-python paper/build.py                          # copy numbers and tables into main.tex
+python paper/build.py                          # copy numbers and tables into main.tex and supplementary.tex
 python analysis/test_stats_util.py             # check the statistics helpers
 ```
 
