@@ -200,6 +200,10 @@ aws["batches"] = {
     "r4_equiv": {"seed": 20261218, "blocks": [
         {"configs": ["fixed8", "responsive-drain"], "workloads": WORK3, "reps": list(range(6, 11))},
         {"configs": ["fixed8"], "workloads": EQ3, "reps": list(range(1, 11))}]},
+    # The main experiment on the cluster with Kubernetes v1.35.11 (cluster b5).
+    # Runs 101-110, so that their names differ from those of aws_main.
+    "r4_k8s135": {"seed": 20261219, "blocks": [
+        {"configs": MAIN, "workloads": WORK3, "reps": list(range(101, 111))}]},
 }
 for k, v in aws["batches"].items():
     v["batch"] = k
