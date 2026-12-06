@@ -140,14 +140,15 @@ aws["batches"] = {
         {"configs": MAIN, "workloads": ["bursty-60"], "reps": [1, 2]}]},
     # Revision 4. A two-run pilot (not used in the article) checks that both
     # generators keep up at the higher load. The bridge repeats the main
-    # experiment at the original load (runs 11-12) to check that the rebuilt
-    # cluster behaves like the first one.
+    # experiment at the original load (runs 11-13, one per cluster when three
+    # clusters share the batches with --shard) to check that the rebuilt
+    # clusters behave like the first one.
     "r4_pilot": {"seed": 20261207, "blocks": [
         {"configs": ["fixed"], "workloads": ["bursty-eq"], "reps": [91]},
         {"configs": ["fixed-open-poisson"], "workloads": ["bursty-eq"], "reps": [91]},
         {"configs": ["fixed-k6"], "workloads": ["bursty-eq"], "reps": [91]}]},
     "r4_bridge": {"seed": 20261208, "blocks": [
-        {"configs": MAIN, "workloads": WORK3, "reps": [11, 12]}]},
+        {"configs": MAIN, "workloads": WORK3, "reps": [11, 12, 13]}]},
     "r4_eq": {"seed": 20261209, "blocks": [
         {"configs": MAIN, "workloads": EQ3, "reps": list(range(1, 11))}]},
     "r4_eq_open": {"seed": 20261210, "blocks": [

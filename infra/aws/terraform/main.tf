@@ -138,8 +138,13 @@ resource "aws_vpc_security_group_egress_rule" "all" {
   description       = "package and image downloads"
 }
 
+locals {
+  # Revision 4: further clusters run in their own Terraform workspace.
+  suffix = terraform.workspace == "default" ? "" : "-${terraform.workspace}"
+}
+
 resource "aws_key_pair" "operator" {
-  key_name   = "hpa-eval"
+  key_name   = "hpa-eval${local.suffix}"
   public_key = file(pathexpand(var.public_key_path))
 }
 
@@ -167,7 +172,7 @@ resource "aws_instance" "node" {
     tags        = { Project = "hpa-eval" }
   }
 
-  tags = { Name = "hpa-eval-${each.key}", Role = each.key }
+  tags = { Name = "hpa-eval${local.suffix}-${each.key}", Role = each.key }
 }
 
 output "public_ips" {

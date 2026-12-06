@@ -18,6 +18,7 @@ Usage:
 import argparse
 import csv
 import json
+import os
 import re
 import random
 import sys
@@ -329,6 +330,7 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
         "base_manifest": base, "batch": batch,
         "generator": cfg.get("generator", "locust"), "endpoint": endpoint,
         "generator_env": gen_env, "scaler_env": cfg.get("scaler_env", {}),
+        "cluster": os.environ.get("HPA_CLUSTER", "default"),
         "testbed": plan.get("testbed", "laptop"), "web_container": web_container,
         "watchers": watch_stats,
         "host_start": started, "host_end": finished, "docker_minus_host_s": offset,
@@ -378,6 +380,9 @@ def main() -> None:
     parser.add_argument("--revision", action="store_true",
                         help="run the runs added in revision 1 (plan.json \"revision\")")
     parser.add_argument("--batch", help="run an added batch by its plan.json key, e.g. revision2")
+    parser.add_argument("--shard", help="i/n (revision 4): run only the repetitions r with "
+                                        "r %% n == i, so that n clusters share a batch, each "
+                                        "with every configuration and workload")
     args = parser.parse_args()
 
     plan = load_plan()
@@ -397,6 +402,9 @@ def main() -> None:
     if args.only:
         wanted = {tuple(o.split(":")) for o in args.only}
         runs = [r for r in runs if (r[0], r[1]) in wanted]
+    if args.shard:
+        i, n = (int(x) for x in args.shard.split("/"))
+        runs = [r for r in runs if r[2] % n == i]
 
     per_run = plan["duration_s"] + plan["settle_s"] + 90
     log(f"{len(runs)} runs planned, roughly {len(runs) * per_run / 3600:.1f} h in total")

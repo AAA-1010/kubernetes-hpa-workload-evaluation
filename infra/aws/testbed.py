@@ -36,6 +36,10 @@ KNOWN = REPO / "infra" / "aws" / ".known_hosts"
 REMOTE_REPO = "/home/ubuntu/hpa"
 GIT_URL = "https://github.com/AAA-1010/kubernetes-hpa-workload-evaluation.git"
 PROFILE = os.environ.get("HPA_AWS_PROFILE", "cloudscale-tf")
+# Revision 4: several clusters at once, one Terraform workspace each
+# (TF_WORKSPACE, read by Terraform itself; "default" is the first cluster).
+CLUSTER = os.environ.get("TF_WORKSPACE", "default")
+INSTANCE_TYPE = os.environ.get("HPA_INSTANCE_TYPE", "")
 WORKERS = ["worker-1", "worker-2", "worker-3"]
 
 
@@ -94,7 +98,8 @@ def cmd_apply(_args) -> None:
     sh(["terraform", "init", "-input=false"], cwd=TF)
     sh(["terraform", "apply", "-input=false", "-auto-approve",
         f"-var=admin_cidr={my_ip}/32", f"-var=aws_profile={PROFILE}",
-        f"-var=public_key_path={KEY}.pub"], cwd=TF)
+        f"-var=public_key_path={KEY}.pub",
+        *([f"-var=instance_type={INSTANCE_TYPE}"] if INSTANCE_TYPE else [])], cwd=TF)
     log(f"instances: {ips()}")
 
 
@@ -198,7 +203,9 @@ def record_environment(hosts: dict, plan: dict) -> None:
         "clock": {name: q(ip, "chronyc tracking | grep -E 'Reference ID|System time'")
                   for name, ip in hosts.items()},
     }
-    out = REPO / "results" / "testbed_b" / "environment.json"
+    env["cluster"] = CLUSTER
+    name = "environment.json" if CLUSTER == "default" else f"environment_{CLUSTER}.json"
+    out = REPO / "results" / "testbed_b" / name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(env, indent=2), encoding="utf-8")
     ssh(load, f"mkdir -p {REMOTE_REPO}/results/testbed_b && cat > {REMOTE_REPO}/results/testbed_b/environment.json",
@@ -242,8 +249,9 @@ def cmd_queue(args) -> None:
         f"for b in {' '.join(args.batches)}; do",
         "  git log -1 --format=%H > results/testbed_b/commit_$b.txt",
         "  echo \"$(date -u +%FT%TZ) start $b\"",
-        "  HPA_PLAN=experiment/plan_aws.json HPA_RAW=results/testbed_b/raw "
-        "python3 -u experiment/run_experiments.py --batch $b >> results/testbed_b/run_log_$b.txt 2>&1",
+        f"  HPA_CLUSTER={CLUSTER} HPA_PLAN=experiment/plan_aws.json HPA_RAW=results/testbed_b/raw "
+        f"python3 -u experiment/run_experiments.py --batch $b {('--shard ' + args.shard) if args.shard else ''} "
+        ">> results/testbed_b/run_log_$b.txt 2>&1",
         "  echo \"$(date -u +%FT%TZ) end $b exit $?\"",
         "done",
         "echo \"$(date -u +%FT%TZ) queue finished\"",
@@ -321,6 +329,7 @@ def main() -> None:
     q.add_argument("--ref", required=True)
     q.add_argument("--after-queue", action="store_true",
                    help="start only after the queue already running has finished")
+    q.add_argument("--shard", help="i/n: this cluster runs the repetitions r with r %% n == i")
     q.add_argument("batches", nargs="+")
     args = ap.parse_args()
     globals()[f"cmd_{args.cmd}"](args)
