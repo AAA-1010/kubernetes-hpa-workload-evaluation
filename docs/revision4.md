@@ -168,3 +168,23 @@ revision-4 run (commits 5e3f1ab and 3c81d1a).
   instance (it used at most 60 millicores), ready only when
   `rest/generatedb/finished` answers 200.
 
+## TeaStore: rules for SLA and user counts (written before the calibration result)
+
+The same rules as for the CPU-bound app (docs/pilot.md, pilot v5) and the
+matched load:
+
+- **CPU time per page action** c: the WebUI pod's mean CPU divided by its
+  successful page actions per second, over the calibration steps below the
+  pod's 500 m limit (mean of the two calibration runs).
+- **User counts:** testbed A's counts (base 20, steady 70, peak 120) times
+  17.3 / c, rounded, so that the WebUI demand in pods' worth of requested
+  CPU is the same as on testbed A (steady about 4.6 pods, burst peak about
+  8.8), exactly as for the `-eq` workloads.
+- **SLA threshold:** about twice the p95 of one warm pod at low load (the
+  lowest calibration steps), rounded to 50 ms, as 250 ms was about twice the
+  CPU-bound app's unloaded p95 of 110-120 ms.
+- **Check:** at the peak count the back-end services' CPU, extrapolated
+  linearly from the calibration, must stay well below their limits;
+  otherwise their sizes are raised before the main TeaStore batch and the
+  calibration is repeated.
+
