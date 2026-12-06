@@ -431,6 +431,7 @@
       "ready_url": "/tools.descartes.teastore.webui/",
       "warmup_workload": "warmup-ts",
       "warmup_cool_s": 60,
+      "sla_ms": 200,
       "_comment": "fixed scaling the TeaStore WebUI (revision 4)."
     },
     "default-ts": {
@@ -444,6 +445,7 @@
       "ready_url": "/tools.descartes.teastore.webui/",
       "warmup_workload": "warmup-ts",
       "warmup_cool_s": 60,
+      "sla_ms": 200,
       "_comment": "default scaling the TeaStore WebUI (revision 4)."
     },
     "responsive-ts": {
@@ -457,6 +459,7 @@
       "ready_url": "/tools.descartes.teastore.webui/",
       "warmup_workload": "warmup-ts",
       "warmup_cool_s": 60,
+      "sla_ms": 200,
       "_comment": "responsive scaling the TeaStore WebUI (revision 4)."
     },
     "balanced-ts": {
@@ -470,6 +473,7 @@
       "ready_url": "/tools.descartes.teastore.webui/",
       "warmup_workload": "warmup-ts",
       "warmup_cool_s": 60,
+      "sla_ms": 200,
       "_comment": "balanced scaling the TeaStore WebUI (revision 4)."
     },
     "fixed1-ts": {
@@ -711,6 +715,53 @@
         200,
         250
       ]
+    },
+    "steady-ts": {
+      "onsets_s": [
+        0
+      ],
+      "like": "steady",
+      "users": {
+        "base": 57,
+        "peak": 340,
+        "steady": 198
+      }
+    },
+    "bursty-ts": {
+      "onsets_s": [
+        120,
+        390
+      ],
+      "bursts_s": [
+        [
+          120,
+          210
+        ],
+        [
+          390,
+          480
+        ]
+      ],
+      "like": "bursty",
+      "users": {
+        "base": 57,
+        "peak": 340,
+        "steady": 198
+      }
+    },
+    "periodic-ts": {
+      "onsets_s": [
+        0,
+        200,
+        400
+      ],
+      "period_s": 200,
+      "like": "periodic",
+      "users": {
+        "base": 57,
+        "peak": 340,
+        "steady": 198
+      }
     },
     "warmup-ts": {
       "like": "steady",
@@ -1319,6 +1370,75 @@
         }
       ],
       "batch": "r4_ts_cal2"
+    },
+    "r4_ts_pilot": {
+      "seed": 20261221,
+      "blocks": [
+        {
+          "configs": [
+            "default-ts"
+          ],
+          "workloads": [
+            "bursty-ts"
+          ],
+          "reps": [
+            91
+          ]
+        }
+      ],
+      "batch": "r4_ts_pilot"
+    },
+    "r4_ts": {
+      "seed": 20261222,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-ts",
+            "default-ts",
+            "responsive-ts",
+            "balanced-ts"
+          ],
+          "workloads": [
+            "steady-ts",
+            "bursty-ts",
+            "periodic-ts"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "r4_ts"
+    },
+    "r4_ts2": {
+      "seed": 20261223,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-ts",
+            "default-ts",
+            "responsive-ts",
+            "balanced-ts"
+          ],
+          "workloads": [
+            "steady-ts",
+            "bursty-ts",
+            "periodic-ts"
+          ],
+          "reps": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "batch": "r4_ts2"
     },
     "r4_equiv": {
       "seed": 20261218,
@@ -1989,6 +2109,75 @@
       }
     ],
     "batch": "r4_ts_cal2"
+  },
+  "r4_ts_pilot": {
+    "seed": 20261221,
+    "blocks": [
+      {
+        "configs": [
+          "default-ts"
+        ],
+        "workloads": [
+          "bursty-ts"
+        ],
+        "reps": [
+          91
+        ]
+      }
+    ],
+    "batch": "r4_ts_pilot"
+  },
+  "r4_ts": {
+    "seed": 20261222,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-ts",
+          "default-ts",
+          "responsive-ts",
+          "balanced-ts"
+        ],
+        "workloads": [
+          "steady-ts",
+          "bursty-ts",
+          "periodic-ts"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "r4_ts"
+  },
+  "r4_ts2": {
+    "seed": 20261223,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-ts",
+          "default-ts",
+          "responsive-ts",
+          "balanced-ts"
+        ],
+        "workloads": [
+          "steady-ts",
+          "bursty-ts",
+          "periodic-ts"
+        ],
+        "reps": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ],
+    "batch": "r4_ts2"
   },
   "r4_equiv": {
     "seed": 20261218,

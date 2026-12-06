@@ -233,3 +233,39 @@ targets keep their meaning.
   started at 02:07 PKT. The per-pod CPU sample is in
   `/home/ubuntu/ts_cal2_top.txt` on the b4 load VM.
 
+## TeaStore calibration 2 and the resulting settings (7 December 2026, 02:07-02:35 PKT)
+
+- `r4_ts_cal2` (50-250 users), both runs valid. One WebUI pod saturates at
+  about 100 page actions per second (97-102 at 100-250 users) with its CPU
+  at the 500 m limit: **5.0 ms per page action** (4.9-5.1 in all twelve
+  saturated steps). At 50 and 75 users, right after the warm-up, the cost was
+  higher (6.5-8.3 ms) and the image service still busier, so the steps at
+  the limit are used, as the rules require. Tables:
+  `results/testbed_b/processed/calibration2_ts_r{1,2}.csv`; per-pod CPU
+  every 10 s: `results/testbed_b/clusters/b4/ts_cal2_top.txt`.
+- Back-end services at about 100 actions per second (per-pod sample):
+  persistence 240-265 m (one pod), auth 130-180 m (two pods), image 165-190 m
+  (two), recommender 35-115 m, registry and database below 20 m. Counted
+  conservatively (whole CPU per action, idle included): 6.5 ms per action.
+- **Load:** testbed A's relative load would be 17.3 / 5.0 = 3.46 times A's
+  user counts, a peak of 415 actions per second. Projected CPU at that peak:
+  WebUI 2.1 cores + back-ends 2.7 + about 0.3 for the system = 5.1 cores,
+  more than 70% of 6 vCPUs (4.2). By the rule fixed before calibration 2 the
+  counts are scaled to the largest load that fits, (4.2 - 0.3) / (5.0 + 6.5)
+  ms = 340 per second at the peak: factor 340/120, **base 57, steady 198,
+  peak 340** (82% of testbed A's relative load: steady about 3.8 and burst
+  peak about 7.2 pods' worth of requested CPU, against 4.6 and 8.8).
+- **Back-end sizes:** at 340 per second the persistence instance would need
+  about 0.85 core, close to its 1-core limit, so its limit is raised to 2
+  cores (request unchanged); the other services stay below half their limits.
+- **SLA:** p95 of one warm pod at 3-6 users was 92-142 ms (mean about 111),
+  twice that is about 220 ms, rounded to 50 ms: **200 ms**.
+- **Deviation from the rule:** the rule said to repeat the calibration after
+  raising a back-end size. A one-pod calibration cannot load the back-ends or
+  the load generator at the peak (it stops at about 100 per second), so a
+  full-load pilot replaces it: `r4_ts_pilot` (Default HPA, bursty, run 91,
+  not used in the article) checks the back-ends' CPU against their limits
+  and Locust's CPU warnings at 340 users. The main batches `r4_ts` (runs 1-5)
+  and `r4_ts2` (runs 6-10) follow it in the queue and are stopped if the
+  pilot shows a problem.
+

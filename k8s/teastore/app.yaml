@@ -128,7 +128,9 @@ spec:
             - {name: DB_PORT, value: "3306"}
           resources:
             requests: {cpu: 250m, memory: 512Mi}
-            limits: {cpu: "1", memory: 1Gi}
+            # 2 cores: at the TeaStore peak load (340 page actions per second)
+            # one instance would need about 0.85 core (calibration 2).
+            limits: {cpu: "2", memory: 1Gi}
           # Ready once the generated database is complete (read-only check).
           readinessProbe:
             httpGet: {path: /tools.descartes.teastore.persistence/rest/generatedb/finished, port: 8080}

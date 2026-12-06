@@ -103,8 +103,11 @@ cfgs["predictive-slow-h90"] = dict(pred, env={"STARTUP_DELAY_S": "30"},
 TS = {"base": "k8s/teastore/app.yaml", "app_image": None, "endpoint": "teastore",
       "wait_all": True, "rollout_timeout_s": 600, "ready_url": "/tools.descartes.teastore.webui/",
       "warmup_workload": "warmup-ts", "warmup_cool_s": 60}
+# SLA for TeaStore: about twice one warm WebUI pod's p95 at low load (92-142 ms
+# at 3-6 page actions per second, calibration 1), rounded to 50 ms.
+TS_SLA_MS = 200
 for base in MAIN:
-    cfgs[f"{base}-ts"] = dict(plan["configs"][base], **TS,
+    cfgs[f"{base}-ts"] = dict(plan["configs"][base], **TS, sla_ms=TS_SLA_MS,
                               _comment=f"{base} scaling the TeaStore WebUI (revision 4).")
     cfgs[f"{base}-ts"].pop("revision", None)
 cfgs["fixed1-ts"] = dict(TS, hpa=None, initial_replicas=1,
@@ -137,6 +140,16 @@ wl["calibration-ts"] = {"like": "calibration", "replicas": 1, "step_s": 60,
 # 230 m of its 500 m at 50 page actions per second), so higher steps.
 wl["calibration2-ts"] = {"like": "calibration", "replicas": 1, "step_s": 60,
                          "steps_users": [50, 75, 100, 125, 150, 175, 200, 250]}
+# TeaStore user counts (docs/revision4.md, rules written before calibration):
+# one WebUI pod costs 5.0 ms of CPU per page action at its limit (calibration
+# 2), so testbed A's relative load would need 17.3 / 5.0 = 3.46 times A's
+# counts (peak 415 per second); the projected CPU at that peak exceeds 70% of
+# the workers' 6 vCPUs, so the counts are scaled to the largest load that fits,
+# a peak of 340 (factor 340 / 120), keeping A's ratios.
+TS_FACTOR = 340 / 120
+TS_USERS = {k: int(round(v * TS_FACTOR)) for k, v in plan["users"].items()}
+for w in WORK3:
+    wl[f"{w}-ts"] = dict(plan["workloads"][w], like=w, users=TS_USERS)
 # Warm-up before every TeaStore run (run_experiments.py, reset_environment):
 # 120 s at 10 page actions per second, not recorded.
 wl["warmup-ts"] = {"like": "steady", "duration_s": 120,
@@ -205,6 +218,17 @@ aws["batches"] = {
         {"configs": ["fixed1-ts"], "workloads": ["calibration-ts"], "reps": [1, 2]}]},
     "r4_ts_cal2": {"seed": 20261220, "blocks": [
         {"configs": ["fixed1-ts"], "workloads": ["calibration2-ts"], "reps": [1, 2]}]},
+    # TeaStore: one full-load pilot (not used in the article) to check the
+    # back-end services and the load generator at the peak, then the main
+    # experiment in two halves of five runs each.
+    "r4_ts_pilot": {"seed": 20261221, "blocks": [
+        {"configs": ["default-ts"], "workloads": ["bursty-ts"], "reps": [91]}]},
+    "r4_ts": {"seed": 20261222, "blocks": [
+        {"configs": [f"{c}-ts" for c in MAIN], "workloads": [f"{w}-ts" for w in WORK3],
+         "reps": list(range(1, 6))}]},
+    "r4_ts2": {"seed": 20261223, "blocks": [
+        {"configs": [f"{c}-ts" for c in MAIN], "workloads": [f"{w}-ts" for w in WORK3],
+         "reps": list(range(6, 11))}]},
     # Equivalence tests (analysis/equivalence.py): ten runs each of eight fixed
     # pods and of the pre-stop delay (five existed), and eight fixed pods at
     # testbed A's relative load.
