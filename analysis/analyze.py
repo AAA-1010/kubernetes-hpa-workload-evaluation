@@ -89,12 +89,15 @@ def first_increase_delay(cl: pd.DataFrame, column: str, onset: float, until: flo
 
 def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> dict:
     dur = duration_s(meta["workload"], plan)
-    sla = plan["sla_ms"]
+    # Revision 4: a configuration may set its own SLA (TeaStore, calibrated
+    # separately, docs/revision4.md); otherwise the plan's.
+    sla = plan["configs"].get(meta["config"], {}).get("sla_ms", plan["sla_ms"])
     ok = req[req["success"] == 1]
     total = len(req)
     m = {k: meta[k] for k in ("run_id", "config", "workload", "rep", "order")}
     m["batch"] = meta.get("batch", "main")
     m["generator"] = meta.get("generator", "locust")
+    m["cluster"] = meta.get("cluster", "default")  # revision 4: testbed-B cluster
     m["requests"] = total
     m["failures"] = total - len(ok)
     m["failure_pct"] = 100.0 * m["failures"] / total if total else float("nan")
@@ -151,7 +154,9 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
     nan = float("nan")
     m["arrival_sync_low_pct"] = m["lat_p50_low_ms"] = nan
     m["arrival_sync_burst1_pct"] = m["arrival_sync_burst2_pct"] = nan
-    if meta["workload"] == "bursty":
+    # Revision 4: also for workloads with the bursty schedule at another load
+    # (bursty-eq, TeaStore); not for bursty-60, whose bursts differ.
+    if spec_w.get("bursts_s") == plan["workloads"]["bursty"]["bursts_s"]:
         low = (req["t"] >= 40) & (req["t"] < 110)
         m["arrival_sync_low_pct"] = sync(40, 110)
         m["lat_p50_low_ms"] = req.loc[low & (req["success"] == 1), "latency_ms"].median()
@@ -330,7 +335,8 @@ def main() -> None:
     pd.concat(series).to_csv(OUT / "timeseries.csv", index=False)
 
     metrics = [c for c in runs.columns
-               if c not in ("run_id", "config", "workload", "rep", "order", "batch", "generator")]
+               if c not in ("run_id", "config", "workload", "rep", "order", "batch", "generator",
+                             "cluster")]
     agg = runs.groupby(["config", "workload"])[metrics].agg(["mean", "std", "count"])
     agg.columns = [f"{a}_{b}" for a, b in agg.columns]
     summary = agg.reset_index()
