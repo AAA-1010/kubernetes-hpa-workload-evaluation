@@ -147,6 +147,9 @@ aws["batches"] = {
         {"configs": ["fixed"], "workloads": ["bursty-eq"], "reps": [91]},
         {"configs": ["fixed-open-poisson"], "workloads": ["bursty-eq"], "reps": [91]},
         {"configs": ["fixed-k6"], "workloads": ["bursty-eq"], "reps": [91]}]},
+    # Second pilot after the k6 fix (more pre-allocated VUs, shared schedule).
+    "r4_pilot2": {"seed": 20261216, "blocks": [
+        {"configs": ["fixed-k6"], "workloads": ["bursty-eq"], "reps": [92]}]},
     "r4_bridge": {"seed": 20261208, "blocks": [
         {"configs": MAIN, "workloads": WORK3, "reps": [11, 12, 13]}]},
     "r4_eq": {"seed": 20261209, "blocks": [

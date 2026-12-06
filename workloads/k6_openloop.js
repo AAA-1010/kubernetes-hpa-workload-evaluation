@@ -21,11 +21,17 @@
 
 import http from 'k6/http';
 import exec from 'k6/execution';
+import { SharedArray } from 'k6/data';
 
-const rates = JSON.parse(open(__ENV.SCHEDULE));
+// One copy of the schedule shared by all VUs (saves memory with thousands of VUs).
+const rates = new SharedArray('rates', () => JSON.parse(open(__ENV.SCHEDULE)));
 const targets = __ENV.TARGET_HOST.split(',').map((u) => u.trim()).filter((u) => u);
 const endpoint = __ENV.ENDPOINT || '/work';
 const maxVUs = parseInt(__ENV.MAX_VUS || '3000', 10);
+// VUs created before the run: k6 adds further VUs too slowly for a step
+// from 45 to 270 requests per second (the pilot dropped 2.4% of the
+// iterations with 400 pre-allocated), so most are created in advance.
+const preVUs = parseInt(__ENV.PREALLOC_VUS || '2200', 10);
 
 // One 1 s stage per second towards the next second's rate; k6 interpolates
 // linearly within a stage, so a step change (a burst) is spread over 1 s.
@@ -41,7 +47,7 @@ export const options = {
       executor: 'ramping-arrival-rate',
       startRate: rates[0],
       timeUnit: '1s',
-      preAllocatedVUs: Math.min(maxVUs, 400),
+      preAllocatedVUs: Math.min(maxVUs, preVUs),
       maxVUs: maxVUs,
       stages: stages,
       gracefulStop: '10s',
