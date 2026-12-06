@@ -288,16 +288,39 @@ def cmd_status(_args) -> None:
 
 
 def cmd_fetch(_args) -> None:
+    """Copy results/testbed_b from the load VM.
+
+    Revision 4: every cluster's copy goes to results/testbed_b/clusters/<name>/
+    (logs, commit files and the environment record have the same names on
+    every cluster), and its finished runs are then merged into
+    results/testbed_b/raw/, where the analysis reads them. Run names differ
+    between clusters (--shard by repetition), so no run is overwritten; a run
+    already present is left as it is."""
+    import shutil
     load = ips()["load"]
-    dest = REPO / "results" / "testbed_b"
+    dest = REPO / "results" / "testbed_b" / "clusters" / CLUSTER
     dest.mkdir(parents=True, exist_ok=True)
-    data = ssh(load, f"cd {REMOTE_REPO}/results && tar czf - testbed_b", capture=True, timeout=3600).stdout
-    tmp = REPO / "infra" / "aws" / ".fetch.tgz"
+    data = ssh(load, f"cd {REMOTE_REPO}/results/testbed_b && tar czf - --exclude=./environment.json "
+                     f"--exclude='./run_log_aws_*' --exclude='./commit_aws_*' --exclude=./processed .",
+               capture=True, timeout=3600).stdout
+    tmp = REPO / "infra" / "aws" / f".fetch_{CLUSTER}.tgz"
     tmp.write_bytes(data)
-    sh(["tar", "xzf", str(tmp).replace("\\", "/"), "-C", str(REPO / "results").replace("\\", "/")])
+    sh(["tar", "xzf", str(tmp).replace("\\", "/"), "-C", str(dest).replace("\\", "/")])
     tmp.unlink()
-    n = len([p for p in (dest / "raw").glob("*/done.json")]) if (dest / "raw").exists() else 0
-    log(f"fetched results/testbed_b ({n} finished runs)")
+    raw = REPO / "results" / "testbed_b" / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    added = kept = 0
+    for run_dir in sorted((dest / "raw").glob("*")) if (dest / "raw").exists() else []:
+        if not (run_dir / "done.json").exists():
+            continue
+        target = raw / run_dir.name
+        if target.exists():
+            kept += 1
+            continue
+        shutil.copytree(run_dir, target)
+        added += 1
+    log(f"fetched cluster {CLUSTER} into {dest.relative_to(REPO)}; {added} finished runs added "
+        f"to results/testbed_b/raw, {kept} already there")
 
 
 def aws_instances() -> list[str]:
