@@ -220,3 +220,16 @@ load is then reported in pods' worth of requested CPU, as for testbed B's
 original runs, and the WebUI's CPU request stays 250 m so that the HPA
 targets keep their meaning.
 
+## Lost hour on cluster b4 (7 December 2026, 01:06-02:07 PKT)
+
+- The queue for `r4_ts_cal2` at 1489a95 stopped at its `git checkout`: that
+  commit added calibration 1's run files, which the load VM already held as
+  untracked files, and git refuses to overwrite untracked files. The
+  watchdog restarted the queue every 10 minutes and it failed the same way
+  each time; no run started and no data was lost.
+- Fix (7e7ae6d): the queue retries the checkout with `-f`, which replaces
+  those files by the committed copies of the same runs (and resets the VM's
+  copy of `environment.json`, which nothing on the VM reads). `r4_ts_cal2`
+  started at 02:07 PKT. The per-pod CPU sample is in
+  `/home/ubuntu/ts_cal2_top.txt` on the b4 load VM.
+
