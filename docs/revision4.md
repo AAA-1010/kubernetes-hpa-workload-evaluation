@@ -15,6 +15,8 @@ run, how, and everything that went differently from the plan.
 | Major 3, generator | Finding limited to Locust and our own generator with evenly spaced arrivals, which was not validated | `r4_eq_open`: our generator with even and with Poisson arrivals at the matched load; `r4_k6`: k6 2.4.0 (ramping-arrival-rate) with the same schedule at both loads; `r4_poisson`: Poisson arrivals at the original load |
 | Major 2, exploratory batches | Three runs or fewer | `r4_explore`: runs 4-10 of the I/O-bound, memory-bound, slow-start and trace experiments; `r4_long`: runs 3-5 of the 60-minute runs |
 | Major 4, forecast controller | 30 s horizon shorter than the system's delays | `r4_predictive`: horizon 60 s (normal app) and 90 s (slow-starting app), from the rule metrics lag (about 30 s) + pod start-up + one 15 s period, fixed before any run |
+| Major 5, external validity | One CPU-bound application, one Kubernetes version | TeaStore 1.4.2 (a multi-tier Java microservice application) on its own cluster, the HPA scaling its WebUI (`r4_ts_cal`, then the TeaStore main batch); the main experiment on a cluster with Kubernetes v1.35.11 (the oldest release still supported, one year older than v1.37.0) |
+| Own addition: "not worse" statements | A non-significant difference is not evidence of no difference | `analysis/equivalence.py`: equivalence and non-inferiority tests (Welch TOST) with margins fixed before analysis; `r4_equiv`: runs 6-10 of eight fixed pods and of the pre-stop delay, and eight fixed pods at the matched load |
 
 All design choices above (the scale factor, the horizons, the run counts and
 the seeds) were written into `experiment/make_plan_aws.py` before the first
@@ -59,3 +61,93 @@ revision-4 run (commits 5e3f1ab and 3c81d1a).
   Locust, our generator with Poisson arrivals, k6). The pilot checks that
   each generator keeps up at 270 requests per second; its runs are not used
   in the article.
+
+## Pilots (7 December 2026, not used in the article)
+
+- `r4_pilot` (runs 91, bursty at the matched load, 270 users at the peak):
+  Locust kept the base rate exactly (45 per second) but reached only about
+  230 requests per second in the bursts, because a closed-loop user waits for
+  its answer and four fixed pods were overloaded; no Locust CPU warning, no
+  failed request. Our generator with Poisson arrivals sent 66,943 requests,
+  none delayed by the request pool; 4,676 failed (overload of four pods).
+  k6 dropped 1,579 of its scheduled iterations (2.4%) with 400 pre-allocated
+  VUs.
+- Fix (commit bb265e4): 2,200 pre-allocated VUs and the schedule shared
+  between VUs (SharedArray). `r4_pilot2` (fixed-k6, run 92): 67,499 of 67,500
+  scheduled requests sent, none dropped. k6's memory use was not measured in
+  the pilot (the sampling command failed); it is checked during `r4_k6`.
+
+## Several clusters in parallel (7 December 2026)
+
+- Commit f2c6142: further clusters run in their own Terraform workspace (b2,
+  b3, ...; same private addresses, own VPC), and `--shard i/n` gives cluster i
+  the repetitions r with r mod n = i. Every configuration and workload is
+  therefore run on every cluster, and the cluster is stored with each run
+  (`run_meta.json`, field `cluster`), so it can be checked as a covariate.
+  Bridge runs 11-13 give each cluster one run of the original main
+  experiment.
+- Clusters default (shard 0/3), b2 (1/3) and b3 (2/3) run the revision-4
+  batches; each queue lists them twice, so the second pass fills in any run
+  that failed. `infra/aws/watchdog.sh` (cron, every 10 minutes) restarts a
+  queue that stopped before writing "queue finished"; `infra/aws/status_all.py`
+  reports every cluster. A scheduled check runs it every 6 hours and appends
+  to `results/testbed_b/checks_r4.log`.
+- 00:22-00:23 PKT: the three queues were replaced by queues that also contain
+  `r4_equiv` (after `r4_eq`), at commit d031e21. The old queue scripts were
+  stopped; the runner of `r4_bridge` already running was left alone, and the
+  new queues wait for it. The commit file of each batch now gains one
+  timestamped line per start instead of being overwritten, so the commit of
+  every run stays traceable (the first line of `commit_r4_bridge.txt` is the
+  earlier commit 8e6d48f).
+
+## TeaStore (cluster b4)
+
+- Application: TeaStore 1.4.2 (Descartes Research), images
+  `descartesresearch/teastore-*:1.4.2`, manifest `k8s/teastore/app.yaml`
+  based on the project's `teastore-ribbon.yaml` (pod IPs registered with the
+  registry). The WebUI is the Deployment `web` (label app=web, NodePort
+  30080) with the CPU-bound app's request and limit (250m, 500m) and is the
+  only part the HPA scales, with the same HPA manifests and starting sizes;
+  the back-end services have fixed sizes (database 1, registry 1,
+  persistence 2, auth 2, image 2, recommender 1) and limits of one core.
+- Load: TeaStore's own Locust example (home, login, 1-4 times category,
+  product and add-to-cart, buy with probability one half, profile, logout),
+  sent as one page action per user per second, so users remain requests per
+  second; a visit has 13.0 actions on average. A user keeps one worker
+  node's address because TeaStore keeps its session in a cookie.
+- Machines: m7i-flex.large (2 vCPUs, 8 GiB) instead of c7i-flex.large
+  (4 GiB), because eight Java services plus up to ten WebUI pods need about
+  9 GiB of memory requests.
+- Collector and watchers now count only pods labelled app=web (for the
+  CPU-bound app that is every pod, so nothing changes there); the back-end
+  services' CPU and memory are recorded separately (`cpu_m_other`,
+  `mem_mib_other`).
+- Calibration (`r4_ts_cal`): one WebUI pod, 3 to 50 users in 60 s steps, to
+  measure its capacity and CPU time per page action. The TeaStore user counts
+  are then set with the same rule as the matched load (steady, base and peak
+  in pods' worth of requested CPU as on testbed A) and written into the plan
+  before the TeaStore main batch starts.
+
+## Second Kubernetes version (cluster b5)
+
+- Kubernetes v1.35.11 (`HPA_K8S_VERSION`), otherwise identical to the other
+  clusters (c7i-flex.large, Flannel v0.28.11, Metrics Server v0.7.2). The HPA
+  algorithm and its defaults are the same in both releases; this cluster
+  checks the results on a second release rather than a different algorithm.
+
+## Equivalence tests
+
+- `analysis/equivalence.py` (commit 377c072, margins committed before the
+  script was first run): violations +-2 percentage points, p95 +-25 ms (10%
+  of the SLA), failed requests +-0.1 percentage points, pod-seconds +-10% and
+  goodput +-2% of the reference configuration. "Not worse" statements use the
+  one-sided non-inferiority test, "no change" statements both sides; Holm
+  within each statement. Statements about revision-4 runs (rebuilt clusters,
+  k6, eight fixed pods at the matched load) were added in fd9f41d, before
+  any of those runs was analysed.
+- First result on the existing runs: eight fixed pods not worse than the HPA
+  in 18 of 18 tests on testbed B but only 2 of 18 on testbed A (two runs per
+  group there, too few to show anything); pre-stop delay without change in
+  2 of 6 tests on testbed B; the open-loop result in 25 of 27. `r4_equiv`
+  adds runs where the existing ones are too few.
+
