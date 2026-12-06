@@ -261,7 +261,10 @@ def cmd_queue(args) -> None:
         f"cd {REMOTE_REPO}",
         *wait_queue,
         "while pgrep -f '[r]un_experiments.py' >/dev/null; do sleep 60; done",
-        f"git fetch -q origin && git checkout -q {args.ref} || exit 1",
+        # A plain checkout refuses when the new commit adds result files that
+        # this VM already holds untracked (runs fetched and committed from
+        # here); those are the same files, so the checkout is then forced.
+        f"git fetch -q origin && (git checkout -q {args.ref} || git checkout -q -f {args.ref}) || exit 1",
         f"for b in {' '.join(args.batches)}; do",
         # One line per start of the batch (a restarted queue appends), so the
         # commit of every run stays traceable.
