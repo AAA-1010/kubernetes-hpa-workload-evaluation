@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from stats_util import bh, min_detectable_d, t_ppf_upper, hedges_g, holm, mean_ci95, permutation_p, t_ppf975, t_sf2, welch
+from stats_util import bh, min_detectable_d, t_ppf_upper, hedges_g, holm, mean_ci95, permutation_p, t_ppf975, t_sf2, tost, welch
 
 
 def close(a, b, tol=1e-3):
@@ -53,7 +53,29 @@ def main() -> None:
     # Hedges' g of two groups one pooled SD apart (n = 5 each) is 1 * (1 - 3/31).
     g = hedges_g([0, 1, 2, 3, 4], [1.5811, 2.5811, 3.5811, 4.5811, 5.5811])
     close(g, 1 - 3 / 31, 1e-3)
+    # TOST (revision 4). Equal variances and sizes: Welch df = 8. Groups with
+    # means 10.0 and 10.2 and SD 0.5 (n = 5): se = sqrt(2 * 0.25 / 5) = 0.3162.
+    a = [9.5, 9.75, 10.0, 10.25, 10.5]
+    b = [v + 0.2 for v in a]
+    t = tost(a, b, -1.0, 1.0)
+    se = (2 * a_var(a) / 5) ** 0.5
+    close(t["diff"], 0.2, 1e-9)
+    close(t["df"], 8.0, 1e-9)
+    # p_lower = P(T_8 >= (0.2 + 1) / se), p_upper = P(T_8 >= (1 - 0.2) / se)
+    close(t["p_lower"], t_sf2((1.2) / se, 8) / 2, 1e-9)
+    close(t["p_upper"], t_sf2((0.8) / se, 8) / 2, 1e-9)
+    close(t["p_tost"], max(t["p_lower"], t["p_upper"]), 1e-12)
+    # Duality: equivalent at 5% exactly when the 90% CI lies inside the margin.
+    close(t["ci90_hi"] - t["diff"], 1.860 * se, 2e-3)  # t_{0.95, 8} = 1.860
+    for m in (0.5, 0.7, 0.8, 0.9, 1.0, 2.0):
+        r = tost(a, b, -m, m)
+        assert r["equivalent"] == (r["ci90_lo"] > -m and r["ci90_hi"] < m), m
+    assert tost(a, b, -2.0, 2.0)["equivalent"] and not tost(a, b, -0.3, 0.3)["equivalent"]
     print("all checks passed")
+
+
+def a_var(v):
+    return float(np.var(v, ddof=1))
 
 
 if __name__ == "__main__":

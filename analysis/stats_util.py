@@ -178,3 +178,36 @@ def min_detectable_d(n1: int, n2: int, alpha: float = 0.05, power: float = 0.8) 
     with n1 + n2 - 2 degrees of freedom (e.g. about 2.0 for 5 vs 5 runs)."""
     df = n1 + n2 - 2
     return (t_ppf_upper(alpha / 2.0, df) + t_ppf_upper(1.0 - power, df)) * math.sqrt(1 / n1 + 1 / n2)
+
+
+def tost(x, y, low: float, high: float, alpha: float = 0.05) -> dict:
+    """Revision 4: Welch two one-sided tests (TOST) for equivalence of means.
+
+    Tests whether the difference y - x lies inside the equivalence margin
+    (low, high), low < 0 < high: H0 is diff <= low or diff >= high. p_tost is
+    the larger of the two one-sided p-values; equivalence is shown at level
+    alpha exactly when the (1 - 2 alpha) confidence interval (90% for alpha
+    0.05) lies inside the margin. p_upper alone is the one-sided
+    non-inferiority test that y is not worse than x by `high` or more
+    (for metrics where larger is worse)."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    nx, ny = len(x), len(y)
+    diff = y.mean() - x.mean()
+    se2 = x.var(ddof=1) / nx + y.var(ddof=1) / ny
+    if se2 == 0:
+        inside = low < diff < high
+        p = 0.0 if inside else 1.0
+        return {"diff": diff, "ci90_lo": diff, "ci90_hi": diff, "df": float("nan"),
+                "p_lower": p, "p_upper": p, "p_tost": p, "equivalent": inside}
+    se = math.sqrt(se2)
+    df = se2 ** 2 / ((x.var(ddof=1) / nx) ** 2 / (nx - 1) + (y.var(ddof=1) / ny) ** 2 / (ny - 1))
+
+    def upper_tail(t: float) -> float:  # P(T >= t)
+        return t_sf2(t, df) / 2.0 if t >= 0 else 1.0 - t_sf2(t, df) / 2.0
+
+    p_lower = upper_tail((diff - low) / se)        # H0: diff <= low
+    p_upper = 1.0 - upper_tail((diff - high) / se)  # H0: diff >= high
+    half = t_ppf_upper(alpha, df) * se
+    p = max(p_lower, p_upper)
+    return {"diff": diff, "ci90_lo": diff - half, "ci90_hi": diff + half, "df": df,
+            "p_lower": p_lower, "p_upper": p_upper, "p_tost": p, "equivalent": p < alpha}
