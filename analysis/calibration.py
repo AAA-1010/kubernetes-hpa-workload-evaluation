@@ -10,6 +10,7 @@ Output: results/processed/calibration.csv (+ printed table)
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -20,9 +21,12 @@ RUN = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "results" / "raw" / "fi
 
 
 def main() -> None:
-    plan = json.loads((REPO / "experiment" / "plan.json").read_text(encoding="utf-8"))
-    spec = plan["workloads"]["calibration"]
+    # Revision 4: the plan (HPA_PLAN, e.g. experiment/plan_aws.json) and the
+    # run's own calibration workload (e.g. calibration-ts for TeaStore).
+    plan = json.loads((REPO / os.environ.get("HPA_PLAN", "experiment/plan.json"))
+                      .read_text(encoding="utf-8"))
     meta = json.loads((RUN / "meta.json").read_text(encoding="utf-8"))
+    spec = plan["workloads"][meta.get("workload", "calibration")]
     t0 = float((RUN / "requests.csv.start").read_text().strip())
     req = pd.read_csv(RUN / "requests.csv")
     req["t"] = req["start_ts"] - t0
@@ -45,6 +49,9 @@ def main() -> None:
             "p50_ms": ok["latency_ms"].quantile(0.5),
             "p95_ms": ok["latency_ms"].quantile(0.95),
             "pod_cpu_m": pd.to_numeric(c["cpu_m_total"], errors="coerce").mean(),
+            # Revision 4: CPU of the other services (TeaStore back-ends), if recorded.
+            "other_cpu_m": (pd.to_numeric(c["cpu_m_other"], errors="coerce").mean()
+                            if "cpu_m_other" in c else float("nan")),
         })
     out = pd.DataFrame(rows)
     out["cpu_ms_per_req"] = out["pod_cpu_m"] / out["throughput_rps"]

@@ -101,7 +101,8 @@ cfgs["predictive-slow-h90"] = dict(pred, env={"STARTUP_DELAY_S": "30"},
 # same starting sizes); the back-end services have fixed sizes. The runner
 # waits until every service is available and the home page is served.
 TS = {"base": "k8s/teastore/app.yaml", "app_image": None, "endpoint": "teastore",
-      "wait_all": True, "rollout_timeout_s": 600, "ready_url": "/tools.descartes.teastore.webui/"}
+      "wait_all": True, "rollout_timeout_s": 600, "ready_url": "/tools.descartes.teastore.webui/",
+      "warmup_workload": "warmup-ts", "warmup_cool_s": 60}
 for base in MAIN:
     cfgs[f"{base}-ts"] = dict(plan["configs"][base], **TS,
                               _comment=f"{base} scaling the TeaStore WebUI (revision 4).")
@@ -132,6 +133,10 @@ for w in WORK3:
 # measure its capacity and CPU time per page action.
 wl["calibration-ts"] = {"like": "calibration", "replicas": 1, "step_s": 60,
                         "steps_users": [3, 6, 9, 12, 15, 20, 25, 30, 40, 50]}
+# Warm-up before every TeaStore run (run_experiments.py, reset_environment):
+# 120 s at 10 page actions per second, not recorded.
+wl["warmup-ts"] = {"like": "steady", "duration_s": 120,
+                   "users": {"base": 10, "peak": 10, "steady": 10}}
 aws["workloads"] = wl
 
 aws["batches"] = {

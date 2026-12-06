@@ -16,7 +16,8 @@
 #    so that the WebUI, the part the HPA scales, is the bottleneck (checked in
 #    the calibration pilot, docs/revision4.md);
 #  - images pinned to release 1.4.2; readiness probes added (HTTP where the
-#    service has a readiness endpoint, else the Tomcat port); before a run
+#    service has a readiness endpoint, for persistence the end of the
+#    database generation, else the Tomcat port); before a run
 #    the runner also waits until the home page is served.
 # The JVM heap is half of each container's memory limit (the images' own
 # TOMCAT_HEAP_MEM_PERCENTAGE default).
@@ -106,7 +107,9 @@ metadata:
   namespace: hpa-exp
   labels: {app: teastore, run: teastore-persistence}
 spec:
-  replicas: 2
+  # One instance: on an empty database every instance starts generating the
+  # data, and a second one fails (seen in the first test on cluster b4).
+  replicas: 1
   selector:
     matchLabels: {app: teastore, run: teastore-persistence}
   template:
@@ -126,9 +129,11 @@ spec:
           resources:
             requests: {cpu: 250m, memory: 512Mi}
             limits: {cpu: "1", memory: 1Gi}
-          readinessProbe:  # no readiness endpoint in this service
-            tcpSocket: {port: 8080}
+          # Ready once the generated database is complete (read-only check).
+          readinessProbe:
+            httpGet: {path: /tools.descartes.teastore.persistence/rest/generatedb/finished, port: 8080}
             periodSeconds: 2
+            timeoutSeconds: 3
 ---
 apiVersion: v1
 kind: Service

@@ -429,6 +429,8 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
+      "warmup_workload": "warmup-ts",
+      "warmup_cool_s": 60,
       "_comment": "fixed scaling the TeaStore WebUI (revision 4)."
     },
     "default-ts": {
@@ -440,6 +442,8 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
+      "warmup_workload": "warmup-ts",
+      "warmup_cool_s": 60,
       "_comment": "default scaling the TeaStore WebUI (revision 4)."
     },
     "responsive-ts": {
@@ -451,6 +455,8 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
+      "warmup_workload": "warmup-ts",
+      "warmup_cool_s": 60,
       "_comment": "responsive scaling the TeaStore WebUI (revision 4)."
     },
     "balanced-ts": {
@@ -462,6 +468,8 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
+      "warmup_workload": "warmup-ts",
+      "warmup_cool_s": 60,
       "_comment": "balanced scaling the TeaStore WebUI (revision 4)."
     },
     "fixed1-ts": {
@@ -471,6 +479,8 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
+      "warmup_workload": "warmup-ts",
+      "warmup_cool_s": 60,
       "hpa": null,
       "initial_replicas": 1,
       "_comment": "TeaStore calibration: one WebUI pod (revision 4)."
@@ -686,6 +696,15 @@
         40,
         50
       ]
+    },
+    "warmup-ts": {
+      "like": "steady",
+      "duration_s": 120,
+      "users": {
+        "base": 10,
+        "peak": 10,
+        "steady": 10
+      }
     }
   },
   "testbed": "aws",

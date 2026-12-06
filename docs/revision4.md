@@ -109,7 +109,7 @@ revision-4 run (commits 5e3f1ab and 3c81d1a).
   30080) with the CPU-bound app's request and limit (250m, 500m) and is the
   only part the HPA scales, with the same HPA manifests and starting sizes;
   the back-end services have fixed sizes (database 1, registry 1,
-  persistence 2, auth 2, image 2, recommender 1) and limits of one core.
+  persistence 1, auth 2, image 2, recommender 1) and limits of one core.
 - Load: TeaStore's own Locust example (home, login, 1-4 times category,
   product and add-to-cart, buy with probability one half, profile, logout),
   sent as one page action per user per second, so users remain requests per
@@ -151,4 +151,20 @@ revision-4 run (commits 5e3f1ab and 3c81d1a).
   group there, too few to show anything); pre-stop delay without change in
   2 of 6 tests on testbed B; the open-loop result in 25 of 27. `r4_equiv`
   adds runs where the existing ones are too few.
+
+## TeaStore: first test on cluster b4 (7 December 2026, 00:25-00:45 PKT)
+
+- Bootstrap of b4 at d960519 with the seven TeaStore images pulled onto every
+  worker (digests in `environment_b4.json`). All services available 30 s
+  after `kubectl apply`, home page served after 47 s.
+- Right after start the first page views took 1.8-12 s and the image service
+  used up to one core (image generation; done after about a minute). Once
+  warm, pages took 20-440 ms. Hence the warm-up before every TeaStore run
+  (`warmup-ts`: 120 s at 10 page actions per second, not recorded, then 60 s
+  without load before the HPA is attached).
+- With two persistence instances both started generating the empty database
+  and one failed; its Tomcat port stayed open, so the TCP readiness check
+  passed although the instance never registered. Fixed: one persistence
+  instance (it used at most 60 millicores), ready only when
+  `rest/generatedb/finished` answers 200.
 

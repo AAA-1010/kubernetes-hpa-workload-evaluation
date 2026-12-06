@@ -130,6 +130,35 @@ def reset_environment(plan: dict, replicas: int, hpa_manifest: str | None,
 
         wait_until(page_ok, rollout_s, "the application's home page", interval=5)
 
+    if cfg.get("warmup_workload"):
+        # Revision 4 (TeaStore): the starting pods of the Java services get a
+        # short, light load with the same visit mix (the plan's warm-up
+        # workload), so that every run starts with compiled code and the image
+        # service's start-up work done, as in a shop that has been running. Pods
+        # the autoscaler adds during the run start cold, as they would in
+        # production. Then the load stops, before the HPA is attached, and the
+        # pods cool down for warmup_cool_s.
+        wl = cfg["warmup_workload"]
+        plan_in_container = "/work/" + PLAN_PATH.relative_to(REPO).as_posix()
+        cmd = [
+            "docker", "run", "--rm", "--name", f"warmup-{int(time.time())}",
+            "--network", plan.get("docker_network", "kind"), "--cpus", str(plan["locust_cpus"]),
+            "--mount", f"type=bind,source={REPO},target=/work",
+            "-w", "/work/workloads",
+            "-e", f"WORKLOAD={wl}", "-e", f"PLAN_PATH={plan_in_container}",
+            "-e", f"ENDPOINT={cfg.get('endpoint', '/work')}",
+            "-e", "REQUEST_LOG=/tmp/warmup.csv",
+            "-e", f"TARGET_HOSTS={plan['target_host']}",
+            plan["locust_image"],
+            "-f", "/work/workloads/locustfile.py", "--headless",
+            "--host", plan["target_host"].split(",")[0], "--only-summary", "--loglevel", "WARNING",
+        ]
+        proc = run(cmd, check=False, timeout=duration_s(wl, plan) + 300)
+        if proc.returncode not in (0, 1):
+            raise RuntimeError(f"warm-up load failed (exit {proc.returncode}): "
+                               f"{(proc.stderr or proc.stdout or '')[-500:]}")
+        time.sleep(cfg.get("warmup_cool_s", 60))
+
     if hpa_manifest:
         run(["kubectl", "apply", "-f", str(REPO / hpa_manifest)])
 
