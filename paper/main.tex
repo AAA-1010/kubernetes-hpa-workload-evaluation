@@ -3972,17 +3972,15 @@
 An Experimental Sensitivity Analysis of Kubernetes Horizontal Pod Autoscaler Configurations under Diverse Web Workloads
 }
 
-\author{Ali~Aamir~Ashraf, Basim~Kafeel, Basharat~Hussain$^{*}$
-% , Muhammad~Islam$^{*}$%
+\author{Ali~Aamir~Ashraf, Basim~Kafeel, Basharat~Hussain, Muhammad Arshad Islam, Farhan Aadil$^{*}$ 
 \thanks{A. A. Ashraf and B. Kafeel are pursuing their BS degree in Computer
 Science, National University of Computer and Emerging Sciences (NUCES),
 Islamabad 44000, Pakistan (emails: i221199@nu.edu.pk, i220775@nu.edu.pk).}%
-\thanks{B. Hussain is working with Department of Computer Science, National
+\thanks{B. Hussain and M. A. Islam are working with Department of Computer Science, National
 University of Computer and Emerging Sciences (NUCES), Islamabad 44000, Pakistan
-(email: basharat.hussain@isb.nu.edu.pk).}%
-% \thanks{M. Islam is working with College of Science \& Engineering, James Cook
-% University, Cairns, QLD, Australia.}%
-% \thanks{$^{*}$Correspondence: muhammad.islam1@jcu.edu.au}%
+(emails: basharat.hussain@isb.nu.edu.pk, arshad.islam@nu.edu.pk).}%
+\thanks{F. Aadil is working with Computer Engineering Department, Sivas University of Science and Technology, Sivas, Turkey.}%
+\thanks{$^{*}$Correspondence: farhan.aaadil@sivas.edu.tr}%
 
 }
 
@@ -4071,8 +4069,8 @@ methodological, not a new autoscaler:
         in an open, fully scripted setup.
 \end{itemize}
 Section~\ref{sec:related} reviews related work and
-Section~\ref{sec:background} the HPA. Section~\ref{sec:method} describes the
-experiments, Sections~\ref{sec:results} and~\ref{sec:resultsb} the results
+Section~\ref{sec:methodology} descusses the problem, background, and 
+experimental framework, Sections~\ref{sec:results} and~\ref{sec:resultsb} the results
 of the two testbeds, and Section~\ref{sec:framework} the evaluation
 procedure. Section~\ref{sec:discussion} discusses the results and threats to
 validity, and Section~\ref{sec:conclusion} concludes.
@@ -4156,8 +4154,10 @@ forecast-based controller, treats the arrival process as a factor by using
 two load generators, records pod lifecycle events, and repeats the study on
 a second testbed built from the published artefacts.
 
-\section{Background: the Kubernetes Horizontal Pod Autoscaler}
-\label{sec:background}
+\section{Methodology}
+\label{sec:methodology}
+\subsection{The Kubernetes Horizontal Pod Autoscaler}
+
 A \emph{Deployment} keeps a number of identical pods running, and a
 \emph{Service} spreads connections over the ready pods. Every 15\,s the HPA
 reads the pods' metric from the Metrics API and computes
@@ -4178,8 +4178,7 @@ four pods per 15\,s, and scale-down with a 300\,s window by up to 100\% per
 15\,s~\cite{k8shpadocs}. Because new pods need time to start and report
 metrics, the loop reacts more slowly than its period.
 
-\section{Experimental Methodology}
-\label{sec:method}
+\subsection{Experimental Framework}
 On testbed~A the main experiment crosses four scaling configurations with
 three workloads, \nReps{} runs each (\nMainRuns{} runs);
 supplementary experiments (\nExtraRuns{} runs and a $2^3$ factorial design
