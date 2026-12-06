@@ -42,7 +42,7 @@ CLUSTER = os.environ.get("TF_WORKSPACE", "default")
 INSTANCE_TYPE = os.environ.get("HPA_INSTANCE_TYPE", "")
 # Revision 4: a cluster on another Kubernetes release (default: the plan's).
 K8S_VERSION = os.environ.get("HPA_K8S_VERSION", "")
-CRICTL = "sudo crictl --runtime-endpoint unix:///run/containerd/containerd.sock"
+CTR = "sudo ctr -n k8s.io images"  # containerd's own client (crictl is not installed)
 WORKERS = ["worker-1", "worker-2", "worker-3"]
 
 
@@ -182,7 +182,8 @@ def cmd_bootstrap(args) -> None:
         images = sorted(set(re.findall(r"image:\s*(\S+)", (REPO / args.prepull).read_text())))
         for w in WORKERS:
             for img in images:
-                ssh(hosts[w], f"{CRICTL} pull -q {img}", timeout=900)
+                ref = img if "." in img.split("/")[0] else f"docker.io/{img}"
+                ssh(hosts[w], f"{CTR} pull {ref} > /dev/null", timeout=900)
         log(f"pulled {len(images)} images onto the workers")
     record_environment(hosts, plan)
     log("bootstrap complete")
@@ -212,7 +213,8 @@ def record_environment(hosts: dict, plan: dict) -> None:
         "locust_image": plan["locust_image"],
         "app_images": q(load, "docker images --digests --format '{{.Repository}}:{{.Tag}} {{.ID}}' hpa-web"),
         # Revision 4: public images on a worker (e.g. TeaStore), with digests.
-        "worker_public_images": q(hosts[WORKERS[0]], f"{CRICTL} images --digests | grep -v hpa-web"),
+        "worker_public_images": q(hosts[WORKERS[0]], f"{CTR} ls | grep '^docker.io/' "
+                                                     "| awk '{print $1, $3}'"),
         "git_commit": q(load, f"cd {REMOTE_REPO} && git log -1 --format=%H"),
         "clock": {name: q(ip, "chronyc tracking | grep -E 'Reference ID|System time'")
                   for name, ip in hosts.items()},
