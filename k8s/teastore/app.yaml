@@ -1,0 +1,313 @@
+# Revision 4: TeaStore (Descartes Research, release 1.4.2) as a second,
+# multi-tier application. Based on the project's own Kubernetes example
+# examples/kubernetes/teastore-ribbon.yaml (every service registers its pod
+# IP with the registry, which balances calls between instances).
+#
+# Differences from that example, all needed by the experiment runner:
+#  - everything lives in the experiment namespace hpa-exp, which the runner
+#    re-creates before every run;
+#  - the WebUI (the entry point that renders every page and calls the other
+#    services) is the Deployment "web" with label app=web and the NodePort
+#    Service "web" on 30080, so the HPA manifests, the runner and the
+#    collector address it exactly as they address the CPU-bound app;
+#  - the WebUI has the same CPU request and limit as the CPU-bound app
+#    (250m / 500m), so the HPA targets mean the same share of a core;
+#  - the back-end services have a fixed number of pods and generous limits,
+#    so that the WebUI, the part the HPA scales, is the bottleneck (checked in
+#    the calibration pilot, docs/revision4.md);
+#  - images pinned to release 1.4.2; readiness probes added (HTTP where the
+#    service has a readiness endpoint, else the Tomcat port); before a run
+#    the runner also waits until the home page is served.
+# The JVM heap is half of each container's memory limit (the images' own
+# TOMCAT_HEAP_MEM_PERCENTAGE default).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hpa-exp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teastore-db
+  namespace: hpa-exp
+  labels: {app: teastore, run: teastore-db}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: teastore, run: teastore-db}
+  template:
+    metadata:
+      labels: {app: teastore, run: teastore-db}
+    spec:
+      containers:
+        - name: teastore-db
+          image: descartesresearch/teastore-db:1.4.2
+          ports:
+            - containerPort: 3306
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:
+            tcpSocket: {port: 3306}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teastore-db
+  namespace: hpa-exp
+spec:
+  selector: {run: teastore-db}
+  ports:
+    - port: 3306
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teastore-registry
+  namespace: hpa-exp
+  labels: {app: teastore, run: teastore-registry}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: teastore, run: teastore-registry}
+  template:
+    metadata:
+      labels: {app: teastore, run: teastore-registry}
+    spec:
+      containers:
+        - name: teastore-registry
+          image: descartesresearch/teastore-registry:1.4.2
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: USE_POD_IP, value: "true"}
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:  # no readiness endpoint in this service
+            tcpSocket: {port: 8080}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teastore-registry
+  namespace: hpa-exp
+spec:
+  selector: {run: teastore-registry}
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teastore-persistence
+  namespace: hpa-exp
+  labels: {app: teastore, run: teastore-persistence}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: teastore, run: teastore-persistence}
+  template:
+    metadata:
+      labels: {app: teastore, run: teastore-persistence}
+    spec:
+      containers:
+        - name: teastore-persistence
+          image: descartesresearch/teastore-persistence:1.4.2
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: USE_POD_IP, value: "true"}
+            - {name: REGISTRY_HOST, value: teastore-registry}
+            - {name: DB_HOST, value: teastore-db}
+            - {name: DB_PORT, value: "3306"}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:  # no readiness endpoint in this service
+            tcpSocket: {port: 8080}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teastore-persistence
+  namespace: hpa-exp
+spec:
+  selector: {run: teastore-persistence}
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teastore-auth
+  namespace: hpa-exp
+  labels: {app: teastore, run: teastore-auth}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: teastore, run: teastore-auth}
+  template:
+    metadata:
+      labels: {app: teastore, run: teastore-auth}
+    spec:
+      containers:
+        - name: teastore-auth
+          image: descartesresearch/teastore-auth:1.4.2
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: USE_POD_IP, value: "true"}
+            - {name: REGISTRY_HOST, value: teastore-registry}
+          resources:
+            requests: {cpu: 150m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /tools.descartes.teastore.auth/rest/ready/isready, port: 8080}
+            periodSeconds: 2
+            timeoutSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teastore-auth
+  namespace: hpa-exp
+spec:
+  selector: {run: teastore-auth}
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teastore-image
+  namespace: hpa-exp
+  labels: {app: teastore, run: teastore-image}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: teastore, run: teastore-image}
+  template:
+    metadata:
+      labels: {app: teastore, run: teastore-image}
+    spec:
+      containers:
+        - name: teastore-image
+          image: descartesresearch/teastore-image:1.4.2
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: USE_POD_IP, value: "true"}
+            - {name: REGISTRY_HOST, value: teastore-registry}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:  # no readiness endpoint in this service
+            tcpSocket: {port: 8080}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teastore-image
+  namespace: hpa-exp
+spec:
+  selector: {run: teastore-image}
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teastore-recommender
+  namespace: hpa-exp
+  labels: {app: teastore, run: teastore-recommender}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: teastore, run: teastore-recommender}
+  template:
+    metadata:
+      labels: {app: teastore, run: teastore-recommender}
+    spec:
+      containers:
+        - name: teastore-recommender
+          image: descartesresearch/teastore-recommender:1.4.2
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: USE_POD_IP, value: "true"}
+            - {name: REGISTRY_HOST, value: teastore-registry}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:  # no readiness endpoint in this service
+            tcpSocket: {port: 8080}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teastore-recommender
+  namespace: hpa-exp
+spec:
+  selector: {run: teastore-recommender}
+  ports:
+    - port: 8080
+---
+# The WebUI: the only part the HPA scales.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: hpa-exp
+  labels: {app: web}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: web
+          image: descartesresearch/teastore-webui:1.4.2
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: USE_POD_IP, value: "true"}
+            - {name: REGISTRY_HOST, value: teastore-registry}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: 500m, memory: 1Gi}
+          # Same probe timing as the CPU-bound app (k8s/base/app.yaml) on the
+          # WebUI's own readiness endpoint.
+          readinessProbe:
+            httpGet: {path: /tools.descartes.teastore.webui/rest/ready/isready, port: 8080}
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /tools.descartes.teastore.webui/rest/ready/isready, port: 8080}
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: hpa-exp
+spec:
+  type: NodePort
+  selector: {app: web}
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080

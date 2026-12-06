@@ -58,10 +58,12 @@ def _slice_summary(obj: dict) -> dict:
 class Watcher(threading.Thread):
     """Runs one `kubectl get <resource> --watch` and logs each event."""
 
-    def __init__(self, namespace: str, resource: str, out_path: Path, summarise):
+    def __init__(self, namespace: str, resource: str, out_path: Path, summarise,
+                 selector: str = ""):
         super().__init__(daemon=True)
         self.cmd = ["kubectl", "get", resource, "-n", namespace, "--watch",
-                    "--output-watch-events", "-o", "json"]
+                    "--output-watch-events", "-o", "json",
+                    *(["-l", selector] if selector else [])]
         self.out_path = out_path
         self.summarise = summarise
         self.proc = None
@@ -108,9 +110,12 @@ class Watcher(threading.Thread):
 
 
 def start_watchers(namespace: str, out_dir: Path) -> list[Watcher]:
+    # Revision 4: only the scaled app (label app=web) and its Service "web";
+    # for the CPU-bound app these are all pods and slices of the namespace.
     watchers = [
-        Watcher(namespace, "pods", out_dir / "pods_watch.jsonl", _pod_summary),
-        Watcher(namespace, "endpointslices", out_dir / "endpoints_watch.jsonl", _slice_summary),
+        Watcher(namespace, "pods", out_dir / "pods_watch.jsonl", _pod_summary, "app=web"),
+        Watcher(namespace, "endpointslices", out_dir / "endpoints_watch.jsonl", _slice_summary,
+                "kubernetes.io/service-name=web"),
     ]
     for w in watchers:
         w.start()

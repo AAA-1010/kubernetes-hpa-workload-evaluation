@@ -60,8 +60,9 @@ def users_at(workload: str, t: float, plan: dict) -> int:
 
 def duration_s(workload: str, plan: dict) -> int:
     """Length of a run in seconds."""
-    if workload == "calibration":
-        spec = plan["workloads"]["calibration"]
+    spec = plan["workloads"].get(workload, {})
+    if workload == "calibration" or spec.get("like") == "calibration":
+        spec = plan["workloads"][workload]
         return len(spec["steps_users"]) * spec["step_s"]
     return int(plan["workloads"].get(workload, {}).get("duration_s", plan["duration_s"]))
 

@@ -40,6 +40,9 @@ PROFILE = os.environ.get("HPA_AWS_PROFILE", "cloudscale-tf")
 # (TF_WORKSPACE, read by Terraform itself; "default" is the first cluster).
 CLUSTER = os.environ.get("TF_WORKSPACE", "default")
 INSTANCE_TYPE = os.environ.get("HPA_INSTANCE_TYPE", "")
+# Revision 4: a cluster on another Kubernetes release (default: the plan's).
+K8S_VERSION = os.environ.get("HPA_K8S_VERSION", "")
+CRICTL = "sudo crictl --runtime-endpoint unix:///run/containerd/containerd.sock"
 WORKERS = ["worker-1", "worker-2", "worker-3"]
 
 
@@ -118,7 +121,7 @@ def cmd_bootstrap(args) -> None:
     plan = plan_aws()
     hosts = ips()
     wait_ssh(hosts)
-    k8s = plan["k8s_version"]
+    k8s = K8S_VERSION or plan["k8s_version"]
 
     def prepare(item):
         name, ip = item
@@ -172,6 +175,15 @@ def cmd_bootstrap(args) -> None:
             ssh(hosts[w], f"curl -sf http://10.42.1.20:8000/hpa-web-{tag}.tar | sudo ctr -n k8s.io images import -",
                 timeout=600)
     ssh(load, "pkill -f 'http[.]server 8000' || true")  # [.] keeps pkill from matching this shell
+    if args.prepull:
+        # Revision 4: pull a manifest's public images (e.g. TeaStore) onto every
+        # worker once, so that no run waits for a download.
+        import re
+        images = sorted(set(re.findall(r"image:\s*(\S+)", (REPO / args.prepull).read_text())))
+        for w in WORKERS:
+            for img in images:
+                ssh(hosts[w], f"{CRICTL} pull -q {img}", timeout=900)
+        log(f"pulled {len(images)} images onto the workers")
     record_environment(hosts, plan)
     log("bootstrap complete")
 
@@ -199,6 +211,8 @@ def record_environment(hosts: dict, plan: dict) -> None:
         "docker_load_vm": q(load, "docker version --format '{{.Server.Version}}'"),
         "locust_image": plan["locust_image"],
         "app_images": q(load, "docker images --digests --format '{{.Repository}}:{{.Tag}} {{.ID}}' hpa-web"),
+        # Revision 4: public images on a worker (e.g. TeaStore), with digests.
+        "worker_public_images": q(hosts[WORKERS[0]], f"{CRICTL} images --digests | grep -v hpa-web"),
         "git_commit": q(load, f"cd {REMOTE_REPO} && git log -1 --format=%H"),
         "clock": {name: q(ip, "chronyc tracking | grep -E 'Reference ID|System time'")
                   for name, ip in hosts.items()},
@@ -323,6 +337,8 @@ def main() -> None:
         sub.add_parser(name)
     b = sub.add_parser("bootstrap")
     b.add_argument("--ref", default="main")
+    b.add_argument("--prepull", help="manifest whose public images every worker pulls, "
+                                     "e.g. k8s/teastore/app.yaml (revision 4)")
     r = sub.add_parser("run")
     r.add_argument("batch")
     q = sub.add_parser("queue")

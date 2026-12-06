@@ -29,7 +29,8 @@ WORKLOAD = os.environ.get("WORKLOAD", "steady")
 with open(os.environ.get("PLAN_PATH", "experiment/plan.json"), encoding="utf-8") as fh:
     PLAN = json.load(fh)
 DURATION = duration_s(WORKLOAD, PLAN)
-ENDPOINT = os.environ.get("ENDPOINT", "/work")  # /io or /mem on testbed B (revision 2)
+ENDPOINT = os.environ.get("ENDPOINT", "/work")  # /io or /mem on testbed B (revision 2);
+# "teastore": the TeaStore visit below (revision 4)
 TARGETS = [h.strip().rstrip("/") for h in os.environ.get("TARGET_HOSTS", "").split(",") if h.strip()]
 
 _log_lock = threading.Lock()
@@ -72,11 +73,62 @@ def _close_log(environment, **_kwargs):
         _log_file, _log_writer = None, None
 
 
+TEASTORE = ENDPOINT == "teastore"  # revision 4: the TeaStore application
+TS = "/tools.descartes.teastore.webui"
+
+
+def teastore_session(rng: random.Random):
+    """One visit of TeaStore's own Locust example (examples/locust/locustfile.py
+    in the TeaStore repository): home page, log in as a random user, browse
+    1-4 times (category page, product page, add the product to the cart), buy
+    with a probability of one half, profile page, log out. Yields (method,
+    path, query parameters, page name); a user sends one page action per
+    second, so the number of users is still the request rate."""
+    yield "GET", "/", None, "home"
+    yield "GET", "/login", None, "login"
+    yield "POST", "/loginAction", {"username": rng.randint(1, 99), "password": "password"}, "loginAction"
+    for _ in range(1, rng.randint(2, 5)):
+        yield "GET", "/category", {"page": rng.randint(1, 5), "category": rng.randint(2, 6)}, "category"
+        product = rng.randint(7, 506)
+        yield "GET", "/product", {"id": product}, "product"
+        yield "POST", "/cartAction", {"addToCart": "", "productid": product}, "addToCart"
+    if rng.choice([True, False]):
+        yield "POST", "/cartAction", {
+            "firstname": "User", "lastname": "User", "adress1": "Road", "adress2": "City",
+            "cardtype": "volvo", "cardnumber": "314159265359", "expirydate": "12/2050",
+            "confirm": "Confirm"}, "buy"
+    yield "GET", "/profile", None, "profile"
+    yield "POST", "/loginAction", {"logout": ""}, "logout"
+
+
 class WebUser(HttpUser):
     wait_time = constant_throughput(1)
 
+    def on_start(self):
+        if TEASTORE:
+            # TeaStore keeps the session in a cookie, so any WebUI pod can serve
+            # any request; a user stays on one worker node's address because
+            # cookies are kept per host.
+            self.rng = random.Random()
+            self.base = random.choice(TARGETS) if TARGETS else ""
+            self.visit = teastore_session(self.rng)
+
+    def teastore_step(self):
+        try:
+            method, path, params, name = next(self.visit)
+        except StopIteration:  # visit complete: a new visit with fresh cookies
+            self.client.cookies.clear()
+            self.visit = teastore_session(self.rng)
+            method, path, params, name = next(self.visit)
+        # Locust's own statistics (locust_stats.csv) are kept per page.
+        self.client.request(method, self.base + TS + path, params=params, name=name,
+                            headers={"Connection": "close"}, timeout=10)
+
     @task
     def work(self):
+        if TEASTORE:
+            self.teastore_step()
+            return
         # "Connection: close" makes every request open a new TCP connection,
         # so kube-proxy spreads requests across all ready pods, including pods
         # added by the autoscaler during the run. With keep-alive, users would

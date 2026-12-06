@@ -16,7 +16,16 @@ from common import kubectl_json, log, parse_cpu_millicores, parse_mem_mib, run
 FIELDS = [
     "ts", "spec_replicas", "ready_replicas", "hpa_desired", "hpa_cpu_pct",
     "pods_allocated", "pods_ready", "metrics_pods", "cpu_m_total", "mem_mib_total",
+    "cpu_m_other", "mem_mib_other",
 ]
+# Revision 4: pods of the scaled app carry the label app=web. For the CPU-bound
+# app that is every pod of the namespace; for TeaStore it is the WebUI, and the
+# fixed back-end services are recorded separately (cpu_m_other, mem_mib_other).
+APP_LABEL = ("app", "web")
+
+
+def _is_app(obj: dict) -> bool:
+    return (obj.get("metadata", {}).get("labels") or {}).get(APP_LABEL[0]) == APP_LABEL[1]
 
 
 def sample(namespace: str) -> dict:
@@ -38,6 +47,8 @@ def sample(namespace: str) -> dict:
                 if res.get("name") == "cpu":
                     row["hpa_cpu_pct"] = res.get("current", {}).get("averageUtilization", "")
         elif kind == "Pod":
+            if not _is_app(obj):
+                continue
             if obj["metadata"].get("deletionTimestamp"):
                 continue  # terminating pods no longer serve traffic
             if obj["status"].get("phase") in ("Pending", "Running"):
@@ -53,14 +64,23 @@ def sample(namespace: str) -> dict:
                check=False, timeout=20)
     if proc.returncode == 0:
         items = json.loads(proc.stdout).get("items", [])
-        cpu = mem = 0.0
+        cpu = mem = cpu_o = mem_o = 0.0
+        n_app = 0
         for item in items:
+            app = _is_app(item)
+            n_app += app
             for c in item.get("containers", []):
-                cpu += parse_cpu_millicores(c["usage"]["cpu"])
-                mem += parse_mem_mib(c["usage"]["memory"])
-        row["metrics_pods"] = len(items)
+                c_cpu = parse_cpu_millicores(c["usage"]["cpu"])
+                c_mem = parse_mem_mib(c["usage"]["memory"])
+                if app:
+                    cpu, mem = cpu + c_cpu, mem + c_mem
+                else:
+                    cpu_o, mem_o = cpu_o + c_cpu, mem_o + c_mem
+        row["metrics_pods"] = n_app
         row["cpu_m_total"] = f"{cpu:.1f}"
         row["mem_mib_total"] = f"{mem:.1f}"
+        row["cpu_m_other"] = f"{cpu_o:.1f}"
+        row["mem_mib_other"] = f"{mem_o:.1f}"
     return row
 
 

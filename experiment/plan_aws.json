@@ -419,6 +419,61 @@
         "HORIZON_S": "90"
       },
       "_comment": "predictive-slow with a 90 s horizon (revision 4)."
+    },
+    "fixed-ts": {
+      "hpa": null,
+      "initial_replicas": 4,
+      "base": "k8s/teastore/app.yaml",
+      "app_image": null,
+      "endpoint": "teastore",
+      "wait_all": true,
+      "rollout_timeout_s": 600,
+      "ready_url": "/tools.descartes.teastore.webui/",
+      "_comment": "fixed scaling the TeaStore WebUI (revision 4)."
+    },
+    "default-ts": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "base": "k8s/teastore/app.yaml",
+      "app_image": null,
+      "endpoint": "teastore",
+      "wait_all": true,
+      "rollout_timeout_s": 600,
+      "ready_url": "/tools.descartes.teastore.webui/",
+      "_comment": "default scaling the TeaStore WebUI (revision 4)."
+    },
+    "responsive-ts": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "base": "k8s/teastore/app.yaml",
+      "app_image": null,
+      "endpoint": "teastore",
+      "wait_all": true,
+      "rollout_timeout_s": 600,
+      "ready_url": "/tools.descartes.teastore.webui/",
+      "_comment": "responsive scaling the TeaStore WebUI (revision 4)."
+    },
+    "balanced-ts": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "base": "k8s/teastore/app.yaml",
+      "app_image": null,
+      "endpoint": "teastore",
+      "wait_all": true,
+      "rollout_timeout_s": 600,
+      "ready_url": "/tools.descartes.teastore.webui/",
+      "_comment": "balanced scaling the TeaStore WebUI (revision 4)."
+    },
+    "fixed1-ts": {
+      "base": "k8s/teastore/app.yaml",
+      "app_image": null,
+      "endpoint": "teastore",
+      "wait_all": true,
+      "rollout_timeout_s": 600,
+      "ready_url": "/tools.descartes.teastore.webui/",
+      "hpa": null,
+      "initial_replicas": 1,
+      "_comment": "TeaStore calibration: one WebUI pod (revision 4)."
     }
   },
   "workloads": {
@@ -614,6 +669,23 @@
         "peak": 270,
         "steady": 157
       }
+    },
+    "calibration-ts": {
+      "like": "calibration",
+      "replicas": 1,
+      "step_s": 60,
+      "steps_users": [
+        3,
+        6,
+        9,
+        12,
+        15,
+        20,
+        25,
+        30,
+        40,
+        50
+      ]
     }
   },
   "testbed": "aws",
@@ -1177,6 +1249,24 @@
         }
       ],
       "batch": "r4_long"
+    },
+    "r4_ts_cal": {
+      "seed": 20261217,
+      "blocks": [
+        {
+          "configs": [
+            "fixed1-ts"
+          ],
+          "workloads": [
+            "calibration-ts"
+          ],
+          "reps": [
+            1,
+            2
+          ]
+        }
+      ],
+      "batch": "r4_ts_cal"
     }
   },
   "aws_main": {
@@ -1734,5 +1824,23 @@
       }
     ],
     "batch": "r4_long"
+  },
+  "r4_ts_cal": {
+    "seed": 20261217,
+    "blocks": [
+      {
+        "configs": [
+          "fixed1-ts"
+        ],
+        "workloads": [
+          "calibration-ts"
+        ],
+        "reps": [
+          1,
+          2
+        ]
+      }
+    ],
+    "batch": "r4_ts_cal"
   }
 }

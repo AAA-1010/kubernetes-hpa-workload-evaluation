@@ -23,6 +23,7 @@ import re
 import random
 import sys
 import time
+import urllib.request
 import zlib
 from pathlib import Path
 
@@ -71,9 +72,18 @@ def reset_environment(plan: dict, replicas: int, hpa_manifest: str | None,
              "--timeout=240s"])
     run(["kubectl", "apply", "-f", str(REPO / base_manifest)])
     # Testbed B (revision 2): image hpa-web:1.1 (same /work code, adds /io and
-    # /mem) and per-configuration environment variables of the app.
-    if plan.get("app_image") and plan["app_image"] != "hpa-web:1.0":
-        run(["kubectl", "set", "image", "deployment/web", "-n", ns, f"web={plan['app_image']}"])
+    # /mem) and per-configuration environment variables of the app. A
+    # configuration may set its own app_image; null keeps the manifest's image
+    # (revision 4: TeaStore).
+    image = cfg["app_image"] if "app_image" in cfg else plan.get("app_image")
+    if image and image != "hpa-web:1.0":
+        run(["kubectl", "set", "image", "deployment/web", "-n", ns, f"web={image}"])
+    rollout_s = cfg.get("rollout_timeout_s", 240)
+    if cfg.get("wait_all"):
+        # Revision 4 (TeaStore): every back-end service is available before
+        # the WebUI is scaled to the configuration's starting size.
+        run(["kubectl", "wait", "--for=condition=available", "deployment", "--all", "-n", ns,
+             f"--timeout={rollout_s}s"], timeout=rollout_s + 60)
     if cfg.get("env"):
         run(["kubectl", "set", "env", "deployment/web", "-n", ns,
              *[f"{k}={v}" for k, v in cfg["env"].items()]])
@@ -92,14 +102,33 @@ def reset_environment(plan: dict, replicas: int, hpa_manifest: str | None,
         run(["kubectl", "rollout", "status", "deployment/predictive-scaler", "-n", "hpa-ctl",
              "--timeout=240s"])
     run(["kubectl", "scale", "deployment", "web", "-n", ns, f"--replicas={replicas}"])
-    run(["kubectl", "rollout", "status", "deployment/web", "-n", ns, "--timeout=240s"])
+    run(["kubectl", "rollout", "status", "deployment/web", "-n", ns, f"--timeout={rollout_s}s"],
+        timeout=rollout_s + 60)
 
     def metrics_ready():
+        # Only the scaled app's pods (label app=web; for the CPU-bound app
+        # these are all pods of the namespace).
         proc = run(["kubectl", "get", "--raw",
-                    f"/apis/metrics.k8s.io/v1beta1/namespaces/{ns}/pods"], check=False)
+                    f"/apis/metrics.k8s.io/v1beta1/namespaces/{ns}/pods?labelSelector=app%3Dweb"],
+                   check=False)
         return proc.returncode == 0 and len(json.loads(proc.stdout).get("items", [])) >= replicas
 
     wait_until(metrics_ready, 240, "pod metrics")
+
+    if cfg.get("ready_url"):
+        # Revision 4 (TeaStore): the home page is served through every worker
+        # node, i.e. the WebUI reaches its back-end services.
+        def page_ok():
+            for host in plan["target_host"].split(","):
+                try:
+                    with urllib.request.urlopen(host.strip() + cfg["ready_url"], timeout=10) as r:
+                        if r.status != 200:
+                            return False
+                except Exception:  # noqa: BLE001 - not ready yet
+                    return False
+            return True
+
+        wait_until(page_ok, rollout_s, "the application's home page", interval=5)
 
     if hpa_manifest:
         run(["kubectl", "apply", "-f", str(REPO / hpa_manifest)])
