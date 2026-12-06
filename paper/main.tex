@@ -2377,6 +2377,21 @@
 \newcommand{\nTargetFiftyBursty}{3}
 \newcommand{\nTargetSixtyFiveBursty}{3}
 \newcommand{\nUpTwoBursty}{3}
+\newcommand{\normFixedUtilMaxA}{103}
+\newcommand{\normFixedUtilMaxB}{51}
+\newcommand{\normHpaUtilMaxB}{68}
+\newcommand{\normMsA}{17.3}
+\newcommand{\normMsB}{7.7}
+\newcommand{\normNFlip}{27}
+\newcommand{\normNFlipFixed}{18}
+\newcommand{\normNOnlyBSame}{36}
+\newcommand{\normNSameDir}{55}
+\newcommand{\normNSigEither}{82}
+\newcommand{\normPeakDemandA}{8.8}
+\newcommand{\normPeakDemandB}{3.8}
+\newcommand{\normRatioPct}{44}
+\newcommand{\normSteadyDemandA}{4.6}
+\newcommand{\normSteadyDemandB}{2.1}
 \newcommand{\openLagMax}{567}
 \newcommand{\openLagNinetyNine}{1.7}
 \newcommand{\outsideMax}{5.2}
@@ -3990,24 +4005,27 @@ University of Computer and Emerging Sciences (NUCES), Islamabad 44000, Pakistan
 The Kubernetes Horizontal Pod Autoscaler (HPA) is the standard way to scale
 containerised web services, yet its CPU target and scaling behaviour are
 usually left at their defaults. We measure how these settings affect latency,
-SLA compliance, failed requests and cost on two testbeds: a single-node
-cluster on a laptop (\nAllRuns{} runs) and a dedicated four-node cluster in
-AWS with a separate load-generator machine (\tbNRuns{} runs). Four fixed
-pods, the default HPA and a responsive and a balanced HPA were compared under
-steady, bursty and periodic load, complemented by a $2^3$ factorial design,
-graceful termination, static and forecast-based baselines, an open-loop load
-generator, other request types, a real web trace and 60-minute runs. On both
+SLA violations, failed requests and cost for one CPU-bound web service on two
+small testbeds: a single-node cluster on a laptop (\nAllRuns{} runs) and a
+dedicated four-node cluster in AWS with a separate load-generator machine
+(\tbNRuns{} runs). Four fixed pods, the default HPA and a responsive and a
+balanced HPA were compared under steady, bursty and periodic load,
+complemented by a $2^3$ factorial design, graceful termination, a
+cost-matched static baseline, a simple forecast-based controller and an
+open-loop load generator; other request types, a real web trace and 60-minute
+runs were explored with three runs or fewer. On both
 testbeds the HPA had fewer SLA violations than four fixed pods under bursts
 but provisioned more capacity, and eight fixed pods did not do worse. The
 scale-down window set how much capacity was held between bursts, and a short
 window caused failed requests at pod termination, which a 10\,s pre-stop
 delay removed. Which configuration violated the SLA least depended on the
-testbed and above all on the load generator: closed-loop users synchronised,
-and on the cloud testbed nearly all violations disappeared with an open-loop
-generator. The significant differences on the laptop held within each
+testbed, where a request cost half as much CPU, so that the same workloads
+were a lighter load, and above all on the load generator: closed-loop users
+synchronised, and on the cloud testbed nearly all violations disappeared with
+our open-loop generator. The significant differences on the laptop held within each
 session, with the session or the arrival synchronisation as a covariate and
 without the run with a generator warning. We state the procedure as a
-reusable evaluation framework for comparing configurations. Code
+reusable evaluation framework. Code
 and raw data are public:
 \url{https://github.com/AAA-1010/kubernetes-hpa-workload-evaluation}.
 \end{abstract}
@@ -4054,7 +4072,9 @@ methodological, not a new autoscaler:
   \item a measurement on two testbeds, with confidence intervals and
         corrected tests, of how the CPU target and the \texttt{behavior}
         settings trade latency, SLA violations and failed requests against
-        capacity and cost, stating which findings hold on both testbeds;
+        capacity and cost, stating which findings hold on both testbeds
+        and expressing each testbed's load in pods' worth of CPU, so that
+        effects of the relative load are not attributed to the environment;
   \item a one-factor-at-a-time study and a $2^3$ factorial design that
         attribute the differences to the target, the scale-up rule and the
         scale-down window and estimate their interactions;
@@ -4065,11 +4085,14 @@ methodological, not a new autoscaler:
         runs, and a sensitivity analysis of every main comparison to the
         sessions and the arrival process, which show that the load generator
         can change the comparison;
-  \item an evaluation procedure for autoscaler configurations, implemented
-        in an open, fully scripted setup.
+  \item an evaluation procedure for the configurations of one autoscaler
+        that, unlike benchmarks that rank autoscalers, treats the arrival
+        process as a factor, attributes failures to pod lifecycle events and
+        tests every comparison for sensitivity, implemented in an open, fully
+        scripted setup.
 \end{itemize}
 Section~\ref{sec:related} reviews related work and
-Section~\ref{sec:methodology} descusses the problem, background, and 
+Section~\ref{sec:methodology} discusses the problem, background, and 
 experimental framework, Sections~\ref{sec:results} and~\ref{sec:resultsb} the results
 of the two testbeds, and Section~\ref{sec:framework} the evaluation
 procedure. Section~\ref{sec:discussion} discusses the results and threats to
@@ -4122,9 +4145,15 @@ the maximum pod count from a load profile~\cite{augustyn2024tuning}, and
 Serracanta et al.\ analyse the stability of the control
 loop~\cite{serracanta2025on}. Proactive and learned replacements use
 LSTMs~\cite{dangquang2021deep}, neural forecasting~\cite{imdoukh2020machine},
-machine learning at the edge~\cite{toka2021machine}, reinforcement
-learning~\cite{abdelkhaleq2023intelligent} or joint latency and efficiency
-optimisation~\cite{kim2025larehpa}.
+machine learning at the edge~\cite{toka2021machine} or reinforcement
+learning~\cite{abdelkhaleq2023intelligent}. Recent work optimises the HPA
+for microservices: gym-hpa trains reinforcement-learning agents to scale
+interdependent microservices~\cite{santos2023gymhpa}, Smart HPA and
+ProSmart HPA let microservices exchange resources under a limit and add a
+learned forecast~\cite{ahmad2025towards}, and LARE-HPA co-optimises latency
+and resource efficiency~\cite{kim2025larehpa}. These studies propose a better
+autoscaler or better parameter values and report an improvement over the
+default HPA.
 
 \paragraph{Evaluation methodology}
 Ilyushkin et al.\ compare seven autoscalers with a common set of elasticity
@@ -4152,7 +4181,11 @@ principles to the settings of the HPA: it varies them in a full factorial
 design, compares the HPA with a cost-matched static deployment and a
 forecast-based controller, treats the arrival process as a factor by using
 two load generators, records pod lifecycle events, and repeats the study on
-a second testbed built from the published artefacts.
+a second testbed built from the published artefacts. Unlike the optimisation
+studies above, it proposes no autoscaler: it measures how sensitive the
+comparison they rely on, a configuration against the default HPA, is to the
+HPA's own settings, the relative load of the testbed and the arrival
+process.
 
 \section{Methodology}
 \label{sec:methodology}
@@ -4310,7 +4343,12 @@ percentiles of successful requests, the \emph{SLA violation rate} (the share
 of requests that failed or took longer than 250\,ms), a \emph{failure-inclusive} p95
 (p95$^{*}$) that counts each failure as the 10\,s time-out,
 \emph{pod-seconds} as a measure of provisioned capacity, and the
-\emph{scale-up delay} from a load increase to the first scale-up. The
+\emph{scale-up delay} from a load increase to the first scale-up.
+Percentiles without an asterisk leave failed requests out, so they describe
+the served requests only and can improve when slow requests fail instead;
+p95$^{*}$ cannot. \emph{Failed requests} are requests that returned an error
+or timed out, counted per run; the SLA violation rate includes them, and
+\emph{violations} always means this rate. The
 250\,ms threshold is specific to this application: it is about twice the p95
 of one unloaded pod in the pilot, so it marks a request clearly slowed by
 queueing rather than a user-facing target, and Table~S2 repeats the
@@ -4318,8 +4356,9 @@ comparison at thresholds from 150 to 500\,ms. The
 \emph{arrival synchronisation} is the share of each second's requests that
 started within its busiest 100\,ms: 10\% for evenly spaced arrivals, 100\%
 when all users send at once. For testbed~B, pod-seconds are also converted
-into nodes (seven web pods per node) and US dollars at the on-demand price
-(\priceNodeHour{} per hour), once with nodes added and removed
+into nodes (seven web pods per node) and US dollars at the Linux on-demand
+price of \texttt{c7i-flex.large} in \texttt{ap-south-1} (\priceNodeHour{} per
+hour), once with nodes added and removed
 instantly and once kept for the Cluster Autoscaler's default of 10\,minutes.
 The dollar figures are model-based estimates, not measured end-to-end costs:
 the model assumes perfect packing by CPU request, one instance type at
@@ -4409,13 +4448,21 @@ $\pm1$ coding and tested with Holm's correction over the seven terms.
 a pod being removed keeps serving while the Service stops routing to it. An
 \emph{open-loop generator} written for this study sends every scheduled
 request on time, evenly spaced within each second, whether or not earlier
-requests have been answered. On testbed~B the open-loop generator ran with all
-main combinations (\tbNOpenRuns{} runs); the factorial design, the baselines,
-the request types, the trace and the long runs took the remaining runs
-(Table~\ref{tab:extrab}). Batches with three runs or fewer can show only large
-differences and are reported as estimates. The calibration pilot and seven
-further tables (Figure~S1, Tables~S1--S7) are in the supplementary material
-in the repository.
+requests have been answered. It is a single Python process that hands each
+request to a pool of threads; its arrivals are deterministic rather than
+random (e.g.\ Poisson), and it has not been validated against established
+open-loop tools. Its own timing record shows that it kept to its schedule
+(99\% of requests within \openLagNinetyNine\,ms on testbed~A, at most
+\openLagMax\,ms late, and within \tbOpenLagNinetyNine\,ms on testbed~B). It
+ran in \nOpenRuns{} bursty runs on testbed~A (two per main configuration)
+and with all main combinations on testbed~B (\tbNOpenRuns{} runs, five each);
+the factorial design, the baselines, the request types, the trace and the
+long runs took the remaining runs (Table~\ref{tab:extrab}). Batches with
+three runs or fewer (the I/O- and memory-bound requests, the slow start, the
+trace and the 60-minute runs) can show only large differences and are
+labelled \emph{exploratory} wherever they are reported. The calibration
+pilot and further tables (Figure~S1, Tables~S1--S9) are in the supplementary
+material in the repository.
 
 \begin{figure*}[t]
 \centering
@@ -4518,7 +4565,8 @@ Three-way & $-$1.4 & 0.636 & +25 & 1.000 & +1.4 & 0.590 & +7 & 1.000 \\
 \mSlaBalPeriodic--\mSlaRespPeriodic\%. A lower target scaled earlier in the
 first cycle, but Responsive then scaled down in every trough and up in every
 peak (\mActRespPeriodic{} actions per run) without saving capacity
-($p\pPodsRespvsDefaultPeriodic$) and lost \mFailRespPeriodic\% of requests.
+($p\pPodsRespvsDefaultPeriodic$), and \mFailRespPeriodic\% of its requests
+failed.
 
 \emph{Robustness.} Every HPA configuration had fewer violations than Fixed
 at every SLA threshold from 150 to 500\,ms, but the burst ranking among the
@@ -4685,8 +4733,18 @@ service.
 \section{Results on testbed B}
 \label{sec:resultsb}
 All \tbNRuns{} runs were valid. A request cost \cpuMsBMin--\cpuMsBMax\,ms of
-CPU, about half as much as on testbed~A; the workloads were not rescaled, so
-testbed~B repeats the published experiment at a lighter relative load.
+CPU, about half as much as on testbed~A, and the workloads, defined in users,
+were not rescaled. In the unit of the configurations, pods' worth of
+requested CPU (Table~S9), the steady load needed \normSteadyDemandA{} pods on
+testbed~A but \normSteadyDemandB{} on testbed~B, and the burst peak
+\normPeakDemandA{} against \normPeakDemandB: testbed~B ran at about
+\normRatioPct\% of testbed~A's relative load. Four fixed pods used up to
+\normFixedUtilMaxA\% of their CPU request on testbed~A but at most
+\normFixedUtilMaxB\% on testbed~B, and the HPA configurations on testbed~B
+used at most \normHpaUtilMaxB\%, at or below their targets. Differences
+between the testbeds therefore reflect both the environment and the relative
+load, which this design cannot separate; we attribute a difference to the
+environment only where the relative load does not explain it.
 
 \subsection{Main experiment and agreement with testbed~A}
 \label{sec:mainb}
@@ -4698,16 +4756,26 @@ that can be matched across testbeds (Table~S5), \agrSame{} were significant in
 the same direction on both, \agrOpp{} in opposite directions (all
 pod-seconds), \agrOnlyA{} only on testbed~A and \agrOnlyB{} only on
 testbed~B, \agrOnlyBFlip{} of them with a changed sign, mostly where the
-lighter load changed which configuration was short of capacity.
+lighter load changed which configuration was short of capacity. Of the
+\normNFlip{} comparisons whose direction differed between the testbeds
+(\agrOpp{} significant on both, \agrOnlyBFlip{} only on testbed~B),
+\normNFlipFixed{} involve four fixed pods, whose capacity relative to the
+demand changed most; the remaining \normNOnlyBSame{} comparisons significant
+only on testbed~B had the same direction on testbed~A, where five runs per
+combination could not confirm them.
 
-Two findings held on both testbeds: Responsive lost requests under bursty
-and periodic load (\tbRespBurstyFailn{} and \tbRespPeriodicFailn{} per run),
+Two findings held on both testbeds: Responsive had failed requests under
+bursty and periodic load (\tbRespBurstyFailn{} and \tbRespPeriodicFailn{} per run),
 and under bursts Default and Responsive had significantly fewer violations
 than Fixed while holding more pod-seconds. The steady workload changed: on
 testbed~B Default had the most violations, \tbDefaultSteadySla\% against
 \tbFixedSteadySla\% for Fixed ($p\pTbMainSteadySlaDefaultvsFixed$), because
 it settled at \tbDefaultSteadyMaxPods{} pods whose CPU use
-(\tbDefaultSteadyUtil\% of the request) stayed below its 80\% target.
+(\tbDefaultSteadyUtil\% of the request) stayed below its 80\% target. This
+follows from the relative load: on testbed~A the steady load needed
+\normSteadyDemandA{} pods' worth of CPU and Default scaled beyond four pods,
+whereas on testbed~B three pods met the CPU target but not the synchronised
+arrivals (Section~\ref{sec:openb}).
 
 \subsection{The load generator}
 \label{sec:openb}
@@ -4735,8 +4803,9 @@ process; only replacing the generator does.
 \caption{Supplementary experiments on testbed~B: mean over $n$ runs.
 p95$^{*}$: failure-inclusive 95th percentile latency; Failed req.: failed
 requests per run. The open-loop runs of the steady and periodic workloads,
-not shown, had at most \tbOpenMaxSla\% violations in any run. Bold: lowest
-mean of each column within a group whose rows share one workload.}
+not shown, had at most \tbOpenMaxSla\% violations in any run. Rows with
+$n\le3$ are exploratory. Bold: lowest mean of each column within a group
+whose rows share one workload.}
 \label{tab:extrab}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -4835,13 +4904,14 @@ their results are exploratory. With the I/O-bound \texttt{/io}, the HPA
 never left two pods: CPU use stayed at about \tbDefaultIoBurstyUtil\% of the
 request although the pods were overloaded, so a service that waits needs a
 metric such as requests in flight. The memory-bound \texttt{/mem}, which
-also costs CPU, behaved like \texttt{/work}, and Responsive again lost
-requests. The slow-starting application raised the violations of all
-HPA configurations, and Predictive's advantage was no longer significant
+also costs CPU, behaved like \texttt{/work}, and Responsive again had
+failed requests. The slow-starting application (three runs, exploratory)
+raised the violations of all HPA configurations, and Predictive's advantage was no longer significant
 ($p\pTbSlowAltBurstySlaPredSlowvsDefaultSlow$), since its 30\,s forecast was
-shorter than a pod's start-up. Under the NASA trace all configurations had
-few violations (at most \tbBalTraceSla\%), and in the 60-minute runs the
-violation rate of the second half hour differed from the first by at most
+shorter than a pod's start-up. Under the NASA trace (three runs,
+exploratory) all configurations had few violations (at most
+\tbBalTraceSla\%), and in the 60-minute runs (two per configuration,
+exploratory) the violation rate of the second half hour differed from the first by at most
 \tbLongMaxHalfDiff{} points. Seven pods fit on a node, so configurations that
 stayed at or below seven pods cost the same single node, while Responsive's
 bursty peaks needed a second one: with the Cluster Autoscaler's default
@@ -4859,11 +4929,24 @@ it compares configurations of one autoscaler for one application on the
 user's own cluster, and its results describe that application, not
 autoscaling in general. Its usefulness has been shown only in this
 study; adoption or independent reproduction by others is still to come.
+These benchmarks and Chameleon's level playing
+field~\cite{bauer2019chameleon} compare autoscalers with common metrics under
+several workload scenarios but do not treat the load generator itself as a
+factor. Relative to them the procedure adds four elements: (i)~the arrival
+process is an experimental factor, varied by two generators and measured by
+the arrival synchronisation, which can enter the analysis as a covariate;
+(ii)~failed requests are attributed to pod lifecycle events instead of being
+reported only as a rate; (iii)~every configuration is compared with a static
+deployment of equal cost, which separates an advantage of more capacity from
+one of better-timed capacity; and (iv)~each significant comparison is tested
+for sensitivity to the sessions, the generator and the testbed, with each
+testbed's load expressed in pods' worth of CPU. Items 2, 5, 3 and 8 below
+implement them.
 \begin{enumerate}
 \item \emph{Workload:} several shapes including bursts and a real trace;
 report how requests arrive within a second (Section~\ref{sec:sync}).
 \item \emph{Generator:} use an open-loop generator, or compare closed and
-open loop, on its own machine (Sections~\ref{sec:openloop},
+open loop, on its own machine, and report its arrival distribution (Sections~\ref{sec:openloop},
 \ref{sec:openb}).
 \item \emph{Baselines:} an undersized and a cost-matched static deployment,
 the default HPA and a proactive controller (Section~\ref{sec:fixed8}).
@@ -4877,7 +4960,8 @@ failure-inclusive percentiles, pod-seconds and node cost.
 \item \emph{Statistics:} repetitions chosen from the detectable effect,
 intervals, effect sizes and corrections across all comparisons.
 \item \emph{Validity checks:} random order, sampling gaps, control-plane
-restarts, generator headroom and agreement between sessions.
+restarts, generator headroom, agreement between sessions and the relative
+load of each testbed in pods' worth of CPU.
 \item \emph{Reproduction:} every number generated from raw data,
 infrastructure as code, and a rerun on a second testbed.
 \end{enumerate}
@@ -4886,7 +4970,8 @@ infrastructure as code, and a rerun on a second testbed.
 \label{sec:discussion}
 
 \paragraph{Answer to the research question}
-Within the setups studied, the answer has four parts. First, under bursts
+Within the setups studied (one CPU-bound service, two small clusters, one
+Kubernetes version), the answer has four parts. First, under bursts
 the HPA reduced SLA violations against four fixed pods sized for the average
 load on both testbeds with the closed-loop generator, at
 \podRatioMinBursty{} to \podRatioMaxSteady{} times
@@ -4897,7 +4982,8 @@ violations depended on the testbed, and a lower target bought fewer
 violations with more capacity on testbed~B. Third, the failed requests at
 scale-down come from pod termination, and a pre-stop delay removed them.
 Fourth, the ranking of the configurations by violations changed with the
-testbed, the workload and, above all, the load generator.
+testbed, whose relative load differed as well as its environment, the
+workload and, above all, the load generator.
 
 \paragraph{Strength of the evidence}
 We distinguish three levels. \emph{Supported} findings come from the main
@@ -4924,16 +5010,30 @@ it caused were nearly all the violations measured. Conversely, the
 open-loop generator exposed a failure mode the closed loop hides: overloaded
 pods left the Service and the HPA lost the metric it needed. Evaluations of
 autoscalers should report the arrival process of their generator and record
-readiness events and the HPA's metric.
+readiness events and the HPA's metric. The scope of this finding is narrow:
+the synchronisation was observed with Locust users paced at one request per
+second on new connections, and the comparison was with our own open-loop
+generator with evenly spaced arrivals. Other closed-loop tools, random think
+times and random (e.g.\ Poisson) open-loop arrivals were not tested and may
+give smoother or burstier arrivals. The study shows that the arrival process
+can change the ranking of HPA configurations, not that every closed-loop
+generator synchronises or that any open-loop generator would give the same
+results.
 
 \paragraph{Reactive and forecast-based scaling}
 No HPA configuration absorbed a burst quickly: reaching ten pods took most
 of a 90\,s burst, paced by the 15\,s loop, which agrees with the argument
 that reactive autoscalers lag sudden
-changes~\cite{bauer2019chameleon,calheiros2015workload}. The forecast-based
-controller did not react earlier; it held more pods, and its advantage
-vanished when pods started slowly. A forecast helps only if it looks further
-ahead than a pod's start-up and the load has a trend to forecast.
+changes~\cite{bauer2019chameleon,calheiros2015workload}. Our
+forecast-based controller, Holt's method 30\,s ahead without tuning to the
+workloads, did not react earlier; it held more pods, and in exploratory runs
+its advantage vanished when pods started slowly. This describes this
+controller only. Tuned or learned predictive
+autoscalers~\cite{bauer2019chameleon,dangquang2021deep,ahmad2025towards}
+forecast from richer signals and further ahead, and our results neither show
+nor rule out an advantage for them; they suggest only that a forecast that
+does not look further ahead than a pod's start-up cannot make scaling
+earlier.
 
 \paragraph{Recommendations}
 The following are starting points for CPU-bound, stateless services of a
@@ -4959,21 +5059,27 @@ laptop; testbed~B removes this confound, and Locust reported CPU overload in
 \nGeneratorCpuWarnings{} run on testbed~A, whose removal changed no
 conclusion, and \tbGeneratorCpuWarnings{} on testbed~B. Closed-loop latencies include a component from synchronised
 arrivals, and the CPU cost per request differed between sessions,
-generators and testbeds for reasons we could not identify.
+generators and testbeds for reasons we could not identify. The open-loop
+generator was written for this study, issues deterministic arrivals from one
+process and was checked only by its own timing record.
 \emph{Construct:} the 250\,ms threshold came from the pilot, and the burst
 ranking does not hold at every threshold; testbed~B tested a lighter
-relative load, not only another environment; the node cost is a model with
+relative load (about \normRatioPct\% of testbed~A's, Table~S9), not only
+another environment, because the workloads were not rescaled, so differences
+between the testbeds cannot be attributed to the environment alone; the node
+cost is a model with
 perfect packing, on-demand prices and instant node start-up, not a measured
 bill. \emph{Statistical:} five runs detect only large
 effects; batches with three runs or fewer are exploratory; corrections across
 all comparisons leave \tbNSigHolmAll{} of testbed~B's \tbNComparisons{}
 comparisons significant. \emph{External:} two small clusters, one Kubernetes
-version, one family of synthetic, stateless services, one trace, replica
+version (v1.37.0), one family of synthetic, stateless services, one trace, replica
 bounds of 2 to 10 and runs of 10 to 60\,minutes; the findings do not cover
 stateful or multi-tier services, large clusters, other metrics or
 autoscalers (custom metrics, KEDA, the Vertical Pod Autoscaler), or
-production traffic. The forecast-based controller is one simple
-representative.
+production traffic. The forecast-based controller is one simple, untuned
+representative, so no conclusion about predictive autoscaling in general
+follows.
 Testbed~B was built by the same authors, so an independent reproduction
 remains open.
 
@@ -4988,16 +5094,20 @@ about the same capacity did no worse; the scale-down window set the capacity
 held between bursts, and a short window caused failed requests at pod
 termination, which a pre-stop delay removed. The load generator shaped the
 results on both testbeds, and on testbed~B nearly all violations
-disappeared with an open-loop generator. Other findings, such as which
-configuration did worst under steady load, depended on the testbed. On
-testbed~B a forecast-based controller helped under bursts by holding more
-pods, not by reacting earlier, and in exploratory runs a CPU-based HPA did
-not scale an I/O-bound service. The
+disappeared with our open-loop generator. Other findings, such as which
+configuration did worst under steady load, depended on the testbed, where
+the same workloads were a lighter load because a request cost half as much
+CPU. On testbed~B a simple, untuned forecast-based controller helped under
+bursts by holding more pods, not by reacting earlier; this says nothing about
+tuned or learned predictive autoscalers. In exploratory runs (three per
+configuration) a CPU-based HPA did not scale an I/O-bound service. The
 significant differences held under a sensitivity analysis of the sessions
-and the arrival process, but they describe one CPU-bound service on two
-small clusters. Future work should test
-larger clusters, real node autoscaling, production traffic and other
-proactive controllers, and should be reproduced independently.
+and the arrival process, but they are bounded by the setup: one CPU-bound
+service, clusters of one and four nodes, replica bounds of 2 to 10 and one
+Kubernetes version. Future work should rescale the workloads to equal
+relative load across testbeds, use other load generators, test larger
+clusters, real node autoscaling, production traffic and tuned proactive
+controllers, and should be reproduced independently.
 
 \renewcommand{\bibfont}{\footnotesize}
 \bibliographystyle{unsrtnat}

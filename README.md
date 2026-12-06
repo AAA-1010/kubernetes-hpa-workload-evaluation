@@ -5,8 +5,8 @@ configurations under steady, bursty, and periodic web workloads.
 
 Research article: *An Experimental Sensitivity Analysis of Kubernetes
 Horizontal Pod Autoscaler Configurations under Diverse Web Workloads*. Ali
-Aamir Ashraf (22I-1199), Basim Kafeel (22I-0775) and
-Basharat Hussain. Ali Aamir Ashraf and Basim Kafeel are BS Computer
+Aamir Ashraf (22I-1199), Basim Kafeel (22I-0775), Basharat Hussain,
+Muhammad Arshad Islam and Farhan Aadil. Ali Aamir Ashraf and Basim Kafeel are BS Computer
 Science students at FAST-NUCES Islamabad (Section CS-B, Group G01).
 
 Everything needed to reproduce the results is in this repository: the test
@@ -98,8 +98,8 @@ docs/pilot.md        what each pilot run showed and what was changed
 docs/revision1.md    revision runs: plan, environment, incidents
 paper/               article source (main.tex, self-contained after
                      build.py; at most six figures and six tables),
-                     supplementary.tex (Figure S1, Tables S1-S8),
-                     responses to the reviews (response_R2.tex, response_R3.tex),
+                     supplementary.tex (Figure S1, Tables S1-S9),
+                     responses to the reviews (response_R2.tex to response_R4.tex),
                      DOI-verified bibliography, generated tables and figures
 ```
 
@@ -142,6 +142,7 @@ unset HPA_PLAN HPA_RAW HPA_OUT
 python analysis/testbed_b.py                   # comparisons, A vs B, tables (slow: exact permutation tests)
 python analysis/tables_b.py                    # agreement and node-cost tables
 python analysis/robustness.py                  # sensitivity to sessions, warned run, arrival process (Table S8)
+python analysis/normalise.py                   # relative load on the two testbeds (Table S9)
 python analysis/paper_numbers.py && python paper/build.py
 ```
 
