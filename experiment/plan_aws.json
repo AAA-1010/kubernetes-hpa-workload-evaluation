@@ -697,6 +697,21 @@
         50
       ]
     },
+    "calibration2-ts": {
+      "like": "calibration",
+      "replicas": 1,
+      "step_s": 60,
+      "steps_users": [
+        50,
+        75,
+        100,
+        125,
+        150,
+        175,
+        200,
+        250
+      ]
+    },
     "warmup-ts": {
       "like": "steady",
       "duration_s": 120,
@@ -1286,6 +1301,24 @@
         }
       ],
       "batch": "r4_ts_cal"
+    },
+    "r4_ts_cal2": {
+      "seed": 20261220,
+      "blocks": [
+        {
+          "configs": [
+            "fixed1-ts"
+          ],
+          "workloads": [
+            "calibration2-ts"
+          ],
+          "reps": [
+            1,
+            2
+          ]
+        }
+      ],
+      "batch": "r4_ts_cal2"
     },
     "r4_equiv": {
       "seed": 20261218,
@@ -1938,6 +1971,24 @@
       }
     ],
     "batch": "r4_ts_cal"
+  },
+  "r4_ts_cal2": {
+    "seed": 20261220,
+    "blocks": [
+      {
+        "configs": [
+          "fixed1-ts"
+        ],
+        "workloads": [
+          "calibration2-ts"
+        ],
+        "reps": [
+          1,
+          2
+        ]
+      }
+    ],
+    "batch": "r4_ts_cal2"
   },
   "r4_equiv": {
     "seed": 20261218,

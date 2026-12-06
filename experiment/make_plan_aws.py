@@ -133,6 +133,10 @@ for w in WORK3:
 # measure its capacity and CPU time per page action.
 wl["calibration-ts"] = {"like": "calibration", "replicas": 1, "step_s": 60,
                         "steps_users": [3, 6, 9, 12, 15, 20, 25, 30, 40, 50]}
+# Second calibration: the first (3-50 users) did not saturate the pod (about
+# 230 m of its 500 m at 50 page actions per second), so higher steps.
+wl["calibration2-ts"] = {"like": "calibration", "replicas": 1, "step_s": 60,
+                         "steps_users": [50, 75, 100, 125, 150, 175, 200, 250]}
 # Warm-up before every TeaStore run (run_experiments.py, reset_environment):
 # 120 s at 10 page actions per second, not recorded.
 wl["warmup-ts"] = {"like": "steady", "duration_s": 120,
@@ -199,6 +203,8 @@ aws["batches"] = {
     # user counts, docs/revision4.md).
     "r4_ts_cal": {"seed": 20261217, "blocks": [
         {"configs": ["fixed1-ts"], "workloads": ["calibration-ts"], "reps": [1, 2]}]},
+    "r4_ts_cal2": {"seed": 20261220, "blocks": [
+        {"configs": ["fixed1-ts"], "workloads": ["calibration2-ts"], "reps": [1, 2]}]},
     # Equivalence tests (analysis/equivalence.py): ten runs each of eight fixed
     # pods and of the pre-stop delay (five existed), and eight fixed pods at
     # testbed A's relative load.
