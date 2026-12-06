@@ -263,7 +263,9 @@ def cmd_queue(args) -> None:
         "while pgrep -f '[r]un_experiments.py' >/dev/null; do sleep 60; done",
         f"git fetch -q origin && git checkout -q {args.ref} || exit 1",
         f"for b in {' '.join(args.batches)}; do",
-        "  git log -1 --format=%H > results/testbed_b/commit_$b.txt",
+        # One line per start of the batch (a restarted queue appends), so the
+        # commit of every run stays traceable.
+        "  echo \"$(date -u +%FT%TZ) $(git log -1 --format=%H)\" >> results/testbed_b/commit_$b.txt",
         "  echo \"$(date -u +%FT%TZ) start $b\"",
         f"  HPA_CLUSTER={CLUSTER} HPA_PLAN=experiment/plan_aws.json HPA_RAW=results/testbed_b/raw "
         f"python3 -u experiment/run_experiments.py --batch $b {('--shard ' + args.shard) if args.shard else ''} "
