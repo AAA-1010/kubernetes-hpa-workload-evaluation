@@ -131,9 +131,10 @@ revision-4 run (commits 5e3f1ab and 3c81d1a).
 ## Second Kubernetes version (cluster b5)
 
 - Kubernetes v1.35.11 (`HPA_K8S_VERSION`), otherwise identical to the other
-  clusters (c7i-flex.large, Flannel v0.28.11, Metrics Server v0.7.2). The HPA
-  algorithm and its defaults are the same in both releases; this cluster
-  checks the results on a second release rather than a different algorithm.
+  clusters (c7i-flex.large, Flannel v0.28.11, Metrics Server v0.7.2). It
+  checks whether the main results hold on a second release; differences in
+  the HPA controller between the two releases still need to be checked in
+  the release notes before the article says anything about them.
 
 ## Equivalence tests
 
