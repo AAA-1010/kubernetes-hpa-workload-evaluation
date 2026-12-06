@@ -20,6 +20,7 @@ import json
 import random
 import sys
 import time
+import zlib
 from pathlib import Path
 
 from collector import Collector
@@ -82,6 +83,9 @@ def reset_environment(plan: dict, replicas: int, hpa_manifest: str | None,
     if cfg.get("scaler_script"):
         run(["kubectl", "create", "configmap", "predictive-scaler", "-n", "hpa-ctl",
              f"--from-file=scaler.py={REPO / cfg['scaler_script']}"])
+        if cfg.get("scaler_env"):  # revision 4: e.g. a longer forecast horizon
+            run(["kubectl", "set", "env", "deployment/predictive-scaler", "-n", "hpa-ctl",
+                 *[f"{k}={v}" for k, v in cfg["scaler_env"].items()]])
         run(["kubectl", "rollout", "status", "deployment/predictive-scaler", "-n", "hpa-ctl",
              "--timeout=240s"])
     run(["kubectl", "scale", "deployment", "web", "-n", ns, f"--replicas={replicas}"])
@@ -201,6 +205,12 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
     net = plan.get("docker_network", "kind")
     plan_in_container = "/work/" + PLAN_PATH.relative_to(REPO).as_posix()
     endpoint = cfg.get("endpoint", "/work")
+    # Revision 4: extra generator settings (e.g. Poisson arrivals) and a seed
+    # derived from the run's name, so that a repeated run sends the same times.
+    gen_env = dict(cfg.get("generator_env", {}))
+    if gen_env:
+        gen_env.setdefault("ARRIVAL_SEED", str(zlib.crc32(f"{config}__{workload}__r{rep}".encode())))
+    gen_flags = [x for k, v in gen_env.items() for x in ("-e", f"{k}={v}")]
     if cfg.get("generator") == "openloop":
         # Same image, network and CPU limit as Locust; only the loop differs.
         cmd = [
@@ -213,6 +223,7 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
             "-e", f"ENDPOINT={endpoint}",
             "-e", f"REQUEST_LOG=/work/{rel}/requests.csv",
             "-e", f"TARGET_HOST={plan['target_host']}",
+            *gen_flags,
             plan["locust_image"], "/work/workloads/openloop.py",
         ]
     else:
@@ -264,6 +275,7 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
         "order": order, "initial_replicas": replicas, "hpa_manifest": cfg["hpa"],
         "base_manifest": base, "batch": batch,
         "generator": cfg.get("generator", "locust"), "endpoint": endpoint,
+        "generator_env": gen_env, "scaler_env": cfg.get("scaler_env", {}),
         "testbed": plan.get("testbed", "laptop"), "web_container": web_container,
         "watchers": watch_stats,
         "host_start": started, "host_end": finished, "docker_minus_host_s": offset,

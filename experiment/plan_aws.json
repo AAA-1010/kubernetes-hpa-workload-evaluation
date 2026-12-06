@@ -276,6 +276,113 @@
         "STARTUP_DELAY_S": "30"
       },
       "_comment": "predictive with the slow-starting app."
+    },
+    "fixed-open-even": {
+      "hpa": null,
+      "initial_replicas": 4,
+      "generator": "openloop",
+      "_comment": "fixed with the open-loop generator, even arrivals, request pool 3000 (revision 4).",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "fixed-open-poisson": {
+      "hpa": null,
+      "initial_replicas": 4,
+      "generator": "openloop",
+      "_comment": "fixed with the open-loop generator, poisson arrivals, request pool 3000 (revision 4).",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "poisson"
+      }
+    },
+    "default-open-even": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "default with the open-loop generator, even arrivals, request pool 3000 (revision 4).",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "default-open-poisson": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "default with the open-loop generator, poisson arrivals, request pool 3000 (revision 4).",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "poisson"
+      }
+    },
+    "responsive-open-even": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "responsive with the open-loop generator, even arrivals, request pool 3000 (revision 4).",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "responsive-open-poisson": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "responsive with the open-loop generator, poisson arrivals, request pool 3000 (revision 4).",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "poisson"
+      }
+    },
+    "balanced-open-even": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "balanced with the open-loop generator, even arrivals, request pool 3000 (revision 4).",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "balanced-open-poisson": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "generator": "openloop",
+      "_comment": "balanced with the open-loop generator, poisson arrivals, request pool 3000 (revision 4).",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "poisson"
+      }
+    },
+    "predictive-h60": {
+      "hpa": null,
+      "initial_replicas": 2,
+      "extra_manifests": [
+        "k8s/predictive/predictive.yaml"
+      ],
+      "scaler_script": "k8s/predictive/scaler.py",
+      "scaler_env": {
+        "HORIZON_S": "60"
+      },
+      "_comment": "predictive with a 60 s horizon (revision 4)."
+    },
+    "predictive-slow-h90": {
+      "hpa": null,
+      "initial_replicas": 2,
+      "extra_manifests": [
+        "k8s/predictive/predictive.yaml"
+      ],
+      "scaler_script": "k8s/predictive/scaler.py",
+      "env": {
+        "STARTUP_DELAY_S": "30"
+      },
+      "scaler_env": {
+        "HORIZON_S": "90"
+      },
+      "_comment": "predictive-slow with a 90 s horizon (revision 4)."
     }
   },
   "workloads": {
@@ -424,6 +531,53 @@
       "like": "trace",
       "file": "trace_600s.csv",
       "onsets_s": []
+    },
+    "steady-eq": {
+      "onsets_s": [
+        0
+      ],
+      "like": "steady",
+      "users": {
+        "base": 45,
+        "peak": 270,
+        "steady": 157
+      }
+    },
+    "bursty-eq": {
+      "onsets_s": [
+        120,
+        390
+      ],
+      "bursts_s": [
+        [
+          120,
+          210
+        ],
+        [
+          390,
+          480
+        ]
+      ],
+      "like": "bursty",
+      "users": {
+        "base": 45,
+        "peak": 270,
+        "steady": 157
+      }
+    },
+    "periodic-eq": {
+      "onsets_s": [
+        0,
+        200,
+        400
+      ],
+      "period_s": 200,
+      "like": "periodic",
+      "users": {
+        "base": 45,
+        "peak": 270,
+        "steady": 157
+      }
     }
   },
   "testbed": "aws",
@@ -648,6 +802,286 @@
         }
       ],
       "batch": "aws_long"
+    },
+    "r4_pilot": {
+      "seed": 20261207,
+      "blocks": [
+        {
+          "configs": [
+            "fixed"
+          ],
+          "workloads": [
+            "bursty-eq"
+          ],
+          "reps": [
+            91
+          ]
+        },
+        {
+          "configs": [
+            "fixed-open-poisson"
+          ],
+          "workloads": [
+            "bursty-eq"
+          ],
+          "reps": [
+            91
+          ]
+        }
+      ],
+      "batch": "r4_pilot"
+    },
+    "r4_bridge": {
+      "seed": 20261208,
+      "blocks": [
+        {
+          "configs": [
+            "fixed",
+            "default",
+            "responsive",
+            "balanced"
+          ],
+          "workloads": [
+            "steady",
+            "bursty",
+            "periodic"
+          ],
+          "reps": [
+            11,
+            12
+          ]
+        }
+      ],
+      "batch": "r4_bridge"
+    },
+    "r4_eq": {
+      "seed": 20261209,
+      "blocks": [
+        {
+          "configs": [
+            "fixed",
+            "default",
+            "responsive",
+            "balanced"
+          ],
+          "workloads": [
+            "steady-eq",
+            "bursty-eq",
+            "periodic-eq"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "batch": "r4_eq"
+    },
+    "r4_eq_open": {
+      "seed": 20261210,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-open-even",
+            "default-open-even",
+            "responsive-open-even",
+            "balanced-open-even",
+            "fixed-open-poisson",
+            "default-open-poisson",
+            "responsive-open-poisson",
+            "balanced-open-poisson"
+          ],
+          "workloads": [
+            "steady-eq",
+            "bursty-eq",
+            "periodic-eq"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "r4_eq_open"
+    },
+    "r4_poisson": {
+      "seed": 20261211,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-open-poisson",
+            "default-open-poisson",
+            "responsive-open-poisson",
+            "balanced-open-poisson"
+          ],
+          "workloads": [
+            "steady",
+            "bursty",
+            "periodic"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "r4_poisson"
+    },
+    "r4_explore": {
+      "seed": 20261212,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-io",
+            "default-io",
+            "responsive-io",
+            "balanced-io",
+            "fixed-mem",
+            "default-mem",
+            "responsive-mem",
+            "balanced-mem"
+          ],
+          "workloads": [
+            "bursty"
+          ],
+          "reps": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "configs": [
+            "default-slow",
+            "responsive-slow",
+            "balanced-slow",
+            "responsive-drain-slow",
+            "predictive-slow"
+          ],
+          "workloads": [
+            "bursty"
+          ],
+          "reps": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "configs": [
+            "fixed",
+            "default",
+            "responsive",
+            "balanced",
+            "predictive"
+          ],
+          "workloads": [
+            "trace"
+          ],
+          "reps": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "batch": "r4_explore"
+    },
+    "r4_predictive": {
+      "seed": 20261213,
+      "blocks": [
+        {
+          "configs": [
+            "predictive-h60"
+          ],
+          "workloads": [
+            "steady",
+            "bursty",
+            "periodic"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "configs": [
+            "predictive-slow-h90"
+          ],
+          "workloads": [
+            "bursty"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "batch": "r4_predictive"
+    },
+    "r4_long": {
+      "seed": 20261214,
+      "blocks": [
+        {
+          "configs": [
+            "fixed",
+            "default",
+            "responsive",
+            "balanced"
+          ],
+          "workloads": [
+            "bursty-60"
+          ],
+          "reps": [
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "r4_long"
     }
   },
   "aws_main": {
@@ -867,5 +1301,285 @@
       }
     ],
     "batch": "aws_long"
+  },
+  "r4_pilot": {
+    "seed": 20261207,
+    "blocks": [
+      {
+        "configs": [
+          "fixed"
+        ],
+        "workloads": [
+          "bursty-eq"
+        ],
+        "reps": [
+          91
+        ]
+      },
+      {
+        "configs": [
+          "fixed-open-poisson"
+        ],
+        "workloads": [
+          "bursty-eq"
+        ],
+        "reps": [
+          91
+        ]
+      }
+    ],
+    "batch": "r4_pilot"
+  },
+  "r4_bridge": {
+    "seed": 20261208,
+    "blocks": [
+      {
+        "configs": [
+          "fixed",
+          "default",
+          "responsive",
+          "balanced"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          11,
+          12
+        ]
+      }
+    ],
+    "batch": "r4_bridge"
+  },
+  "r4_eq": {
+    "seed": 20261209,
+    "blocks": [
+      {
+        "configs": [
+          "fixed",
+          "default",
+          "responsive",
+          "balanced"
+        ],
+        "workloads": [
+          "steady-eq",
+          "bursty-eq",
+          "periodic-eq"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ],
+    "batch": "r4_eq"
+  },
+  "r4_eq_open": {
+    "seed": 20261210,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-open-even",
+          "default-open-even",
+          "responsive-open-even",
+          "balanced-open-even",
+          "fixed-open-poisson",
+          "default-open-poisson",
+          "responsive-open-poisson",
+          "balanced-open-poisson"
+        ],
+        "workloads": [
+          "steady-eq",
+          "bursty-eq",
+          "periodic-eq"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "r4_eq_open"
+  },
+  "r4_poisson": {
+    "seed": 20261211,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-open-poisson",
+          "default-open-poisson",
+          "responsive-open-poisson",
+          "balanced-open-poisson"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "r4_poisson"
+  },
+  "r4_explore": {
+    "seed": 20261212,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-io",
+          "default-io",
+          "responsive-io",
+          "balanced-io",
+          "fixed-mem",
+          "default-mem",
+          "responsive-mem",
+          "balanced-mem"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "configs": [
+          "default-slow",
+          "responsive-slow",
+          "balanced-slow",
+          "responsive-drain-slow",
+          "predictive-slow"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "configs": [
+          "fixed",
+          "default",
+          "responsive",
+          "balanced",
+          "predictive"
+        ],
+        "workloads": [
+          "trace"
+        ],
+        "reps": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ],
+    "batch": "r4_explore"
+  },
+  "r4_predictive": {
+    "seed": 20261213,
+    "blocks": [
+      {
+        "configs": [
+          "predictive-h60"
+        ],
+        "workloads": [
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "configs": [
+          "predictive-slow-h90"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ],
+    "batch": "r4_predictive"
+  },
+  "r4_long": {
+    "seed": 20261214,
+    "blocks": [
+      {
+        "configs": [
+          "fixed",
+          "default",
+          "responsive",
+          "balanced"
+        ],
+        "workloads": [
+          "bursty-60"
+        ],
+        "reps": [
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "r4_long"
   }
 }

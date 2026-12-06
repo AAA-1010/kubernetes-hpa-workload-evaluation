@@ -18,6 +18,7 @@ plan = json.loads((REPO / "experiment" / "plan.json").read_text(encoding="utf-8"
 WORKERS = ["10.42.1.11", "10.42.1.12", "10.42.1.13"]
 MAIN = ["fixed", "default", "responsive", "balanced"]
 WORK3 = ["steady", "bursty", "periodic"]
+EQ3 = [f"{w}-eq" for w in WORK3]
 
 aws = {k: v for k, v in plan.items() if k not in ("revision", "revision2")}
 aws["_comment"] = ("Testbed B (revision 2): kubeadm cluster of one control plane and three "
@@ -69,6 +70,25 @@ cfgs["predictive"] = dict(pred, _comment="Forecast-based autoscaler (k8s/predict
                                          "of an HPA.")
 cfgs["predictive-slow"] = dict(pred, env={"STARTUP_DELAY_S": "30"},
                                _comment="predictive with the slow-starting app.")
+# Revision 4 (fourth review). Open-loop generator with a larger request pool
+# (needed above 150 requests per second) and evenly spaced or Poisson
+# arrivals; a forecast-based controller whose horizon covers the system's
+# delays: metrics lag (about 30 s in the pilot) + pod start-up + one 15 s
+# period, i.e. 60 s for the normal app and 90 s for the slow-starting one.
+# These rules were fixed before any revision-4 run.
+POOL = {"MAX_IN_FLIGHT": "3000"}
+for base in MAIN:
+    for arr in ("even", "poisson"):
+        cfgs[f"{base}-open-{arr}"] = dict(plan["configs"][f"{base}-open"],
+                                          generator_env=dict(POOL, ARRIVALS=arr),
+                                          _comment=f"{base} with the open-loop generator, {arr} "
+                                                   "arrivals, request pool 3000 (revision 4).")
+        cfgs[f"{base}-open-{arr}"].pop("revision", None)
+cfgs["predictive-h60"] = dict(pred, scaler_env={"HORIZON_S": "60"},
+                              _comment="predictive with a 60 s horizon (revision 4).")
+cfgs["predictive-slow-h90"] = dict(pred, env={"STARTUP_DELAY_S": "30"},
+                                   scaler_env={"HORIZON_S": "90"},
+                                   _comment="predictive-slow with a 90 s horizon (revision 4).")
 aws["configs"] = cfgs
 
 wl = dict(plan["workloads"])
@@ -79,6 +99,16 @@ wl["bursty-60"] = {"like": "bursty", "duration_s": 3600, "bursts_s": bursts,
 wl["periodic-60"] = {"like": "periodic", "duration_s": 3600, "period_s": 200,
                      "onsets_s": list(range(0, 3600, 200))}
 wl["trace"] = {"like": "trace", "file": "trace_600s.csv", "onsets_s": []}
+# Revision 4: the three main patterns at testbed A's relative load. A request
+# cost 17.3 ms of CPU on testbed A and 7.7 ms on testbed B (main experiments,
+# analysis/normalise.py), so every user count is multiplied by 17.3 / 7.7 =
+# 2.25 and rounded: the offered load in pods' worth of requested CPU is then
+# about the same as on testbed A (steady 4.7 against 4.6 pods, burst peak 8.5
+# against 8.8). Fixed before any revision-4 run.
+SCALE = 17.3 / 7.7
+EQ_USERS = {k: int(round(v * SCALE)) for k, v in plan["users"].items()}
+for w in WORK3:
+    wl[f"{w}-eq"] = dict(plan["workloads"][w], like=w, users=EQ_USERS)
 aws["workloads"] = wl
 
 aws["batches"] = {
@@ -101,6 +131,34 @@ aws["batches"] = {
         {"configs": MAIN + ["predictive"], "workloads": ["trace"], "reps": [1, 2, 3]}]},
     "aws_long": {"seed": 20261207, "blocks": [
         {"configs": MAIN, "workloads": ["bursty-60"], "reps": [1, 2]}]},
+    # Revision 4. A two-run pilot (not used in the article) checks that both
+    # generators keep up at the higher load. The bridge repeats the main
+    # experiment at the original load (runs 11-12) to check that the rebuilt
+    # cluster behaves like the first one.
+    "r4_pilot": {"seed": 20261207, "blocks": [
+        {"configs": ["fixed"], "workloads": ["bursty-eq"], "reps": [91]},
+        {"configs": ["fixed-open-poisson"], "workloads": ["bursty-eq"], "reps": [91]}]},
+    "r4_bridge": {"seed": 20261208, "blocks": [
+        {"configs": MAIN, "workloads": WORK3, "reps": [11, 12]}]},
+    "r4_eq": {"seed": 20261209, "blocks": [
+        {"configs": MAIN, "workloads": EQ3, "reps": list(range(1, 11))}]},
+    "r4_eq_open": {"seed": 20261210, "blocks": [
+        {"configs": [f"{c}-open-even" for c in MAIN] + [f"{c}-open-poisson" for c in MAIN],
+         "workloads": EQ3, "reps": list(range(1, 6))}]},
+    "r4_poisson": {"seed": 20261211, "blocks": [
+        {"configs": [f"{c}-open-poisson" for c in MAIN], "workloads": WORK3,
+         "reps": list(range(1, 6))}]},
+    "r4_explore": {"seed": 20261212, "blocks": [
+        {"configs": [f"{c}-io" for c in MAIN] + [f"{c}-mem" for c in MAIN],
+         "workloads": ["bursty"], "reps": list(range(4, 11))},
+        {"configs": ["default-slow", "responsive-slow", "balanced-slow", "responsive-drain-slow",
+                     "predictive-slow"], "workloads": ["bursty"], "reps": list(range(4, 11))},
+        {"configs": MAIN + ["predictive"], "workloads": ["trace"], "reps": list(range(4, 11))}]},
+    "r4_predictive": {"seed": 20261213, "blocks": [
+        {"configs": ["predictive-h60"], "workloads": WORK3, "reps": list(range(1, 11))},
+        {"configs": ["predictive-slow-h90"], "workloads": ["bursty"], "reps": list(range(1, 11))}]},
+    "r4_long": {"seed": 20261214, "blocks": [
+        {"configs": MAIN, "workloads": ["bursty-60"], "reps": [3, 4, 5]}]},
 }
 for k, v in aws["batches"].items():
     v["batch"] = k

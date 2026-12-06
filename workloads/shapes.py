@@ -26,9 +26,11 @@ def _trace(name: str) -> tuple:
 
 def users_at(workload: str, t: float, plan: dict) -> int:
     """Return the target number of users at second t of a run."""
-    users = plan["users"]
-    base, peak, steady = users["base"], users["peak"], users["steady"]
     spec = plan["workloads"][workload]
+    # Revision 4: a workload may set its own user counts (e.g. the same pattern
+    # at a higher load); otherwise the plan's counts apply.
+    users = spec.get("users", plan["users"])
+    base, peak, steady = users["base"], users["peak"], users["steady"]
     # Revision 2: a workload may reuse another's pattern with its own
     # parameters ("like"), e.g. a 60-minute periodic run.
     kind = spec.get("like", workload)
