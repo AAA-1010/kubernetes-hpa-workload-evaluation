@@ -357,6 +357,42 @@
         "ARRIVALS": "poisson"
       }
     },
+    "fixed-k6": {
+      "hpa": null,
+      "initial_replicas": 4,
+      "generator": "k6",
+      "generator_env": {
+        "MAX_VUS": "3000"
+      },
+      "_comment": "fixed with k6 (ramping-arrival-rate) as an established open-loop generator (revision 4)."
+    },
+    "default-k6": {
+      "hpa": "k8s/hpa/default.yaml",
+      "initial_replicas": 2,
+      "generator": "k6",
+      "generator_env": {
+        "MAX_VUS": "3000"
+      },
+      "_comment": "default with k6 (ramping-arrival-rate) as an established open-loop generator (revision 4)."
+    },
+    "responsive-k6": {
+      "hpa": "k8s/hpa/responsive.yaml",
+      "initial_replicas": 2,
+      "generator": "k6",
+      "generator_env": {
+        "MAX_VUS": "3000"
+      },
+      "_comment": "responsive with k6 (ramping-arrival-rate) as an established open-loop generator (revision 4)."
+    },
+    "balanced-k6": {
+      "hpa": "k8s/hpa/balanced.yaml",
+      "initial_replicas": 2,
+      "generator": "k6",
+      "generator_env": {
+        "MAX_VUS": "3000"
+      },
+      "_comment": "balanced with k6 (ramping-arrival-rate) as an established open-loop generator (revision 4)."
+    },
     "predictive-h60": {
       "hpa": null,
       "initial_replicas": 2,
@@ -584,6 +620,7 @@
   "docker_network": "host",
   "k8s_version": "1.37.0",
   "flannel_version": "v0.28.11",
+  "k6_image": "grafana/k6:2.4.0",
   "batches": {
     "aws_main": {
       "seed": 20261201,
@@ -827,6 +864,17 @@
           "reps": [
             91
           ]
+        },
+        {
+          "configs": [
+            "fixed-k6"
+          ],
+          "workloads": [
+            "bursty-eq"
+          ],
+          "reps": [
+            91
+          ]
         }
       ],
       "batch": "r4_pilot"
@@ -914,6 +962,35 @@
         }
       ],
       "batch": "r4_eq_open"
+    },
+    "r4_k6": {
+      "seed": 20261215,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-k6",
+            "default-k6",
+            "responsive-k6",
+            "balanced-k6"
+          ],
+          "workloads": [
+            "steady-eq",
+            "bursty-eq",
+            "periodic-eq",
+            "steady",
+            "bursty",
+            "periodic"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "r4_k6"
     },
     "r4_poisson": {
       "seed": 20261211,
@@ -1326,6 +1403,17 @@
         "reps": [
           91
         ]
+      },
+      {
+        "configs": [
+          "fixed-k6"
+        ],
+        "workloads": [
+          "bursty-eq"
+        ],
+        "reps": [
+          91
+        ]
       }
     ],
     "batch": "r4_pilot"
@@ -1413,6 +1501,35 @@
       }
     ],
     "batch": "r4_eq_open"
+  },
+  "r4_k6": {
+    "seed": 20261215,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-k6",
+          "default-k6",
+          "responsive-k6",
+          "balanced-k6"
+        ],
+        "workloads": [
+          "steady-eq",
+          "bursty-eq",
+          "periodic-eq",
+          "steady",
+          "bursty",
+          "periodic"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "r4_k6"
   },
   "r4_poisson": {
     "seed": 20261211,

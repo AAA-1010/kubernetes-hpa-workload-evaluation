@@ -16,7 +16,9 @@ Usage:
 """
 
 import argparse
+import csv
 import json
+import re
 import random
 import sys
 import time
@@ -28,7 +30,7 @@ from watcher import start_watchers, stop_watchers
 from common import PLAN_PATH, RAW_DIR, REPO, kubectl_json, load_plan, log, require_tools, run
 
 sys.path.insert(0, str(REPO / "workloads"))
-from shapes import duration_s  # noqa: E402
+from shapes import duration_s, users_at  # noqa: E402
 
 
 def build_matrix(plan: dict, reps: int) -> list[tuple[str, str, int]]:
@@ -180,6 +182,38 @@ def clock_offset_s(plan: dict) -> float:
     return float(proc.stdout.strip()) - (before + after) / 2
 
 
+K6_LINE = re.compile(r"REQ,(\d+),(\d+),(\d+),([A-Za-z0-9_]+)")
+K6_START = re.compile(r"START,(\d+)")
+
+
+def k6_to_requests(text: str, out_dir: Path) -> tuple[str, int]:
+    """Revision 4: turn k6's per-request lines into requests.csv (the columns of
+    the other generators) and requests.csv.start; return the remaining output
+    and the number of requests."""
+    rows, rest = [], []
+    for line in text.splitlines():
+        m = K6_LINE.search(line)
+        if m:
+            start_ms, lat_ms, status, err = m.groups()
+            ok = int(status) == 200 and err == "0"
+            error = "" if ok else (f"k6_{err}" if err != "0" else f"HTTP{status}")
+            rows.append((float(start_ms) / 1000.0, float(lat_ms), int(ok), int(status), error))
+            continue
+        m = K6_START.search(line)
+        if m:
+            (out_dir / "requests.csv.start").write_text(f"{int(m.group(1)) / 1000.0:.4f}\n",
+                                                        encoding="utf-8")
+            continue
+        rest.append(line)
+    rows.sort()
+    with open(out_dir / "requests.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["start_ts", "latency_ms", "success", "status", "error"])
+        for r in rows:
+            w.writerow([f"{r[0]:.4f}", f"{r[1]:.2f}", r[2], r[3], r[4]])
+    return "\n".join(rest), len(rows)
+
+
 def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
             replicas_override: int | None = None, batch: str = "main") -> bool:
     run_id = f"{config}__{workload}__r{rep}"
@@ -211,7 +245,23 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
     if gen_env:
         gen_env.setdefault("ARRIVAL_SEED", str(zlib.crc32(f"{config}__{workload}__r{rep}".encode())))
     gen_flags = [x for k, v in gen_env.items() for x in ("-e", f"{k}={v}")]
-    if cfg.get("generator") == "openloop":
+    if cfg.get("generator") == "k6":
+        # Revision 4: k6 sends the same per-second schedule (written here from
+        # shapes.py) with its ramping-arrival-rate executor.
+        rates = [users_at(workload, t, plan) for t in range(duration_s(workload, plan))]
+        (out_dir / "schedule.json").write_text(json.dumps(rates), encoding="utf-8")
+        cmd = [
+            "docker", "run", "--rm", "--name", f"k6-{config}-{workload}-r{rep}",
+            "--network", net, "--cpus", str(plan["locust_cpus"]),
+            "--mount", f"type=bind,source={REPO},target=/work",
+            "-e", f"SCHEDULE=/work/{rel}/schedule.json",
+            "-e", f"ENDPOINT={endpoint}",
+            "-e", f"TARGET_HOST={plan['target_host']}",
+            *gen_flags,
+            plan["k6_image"], "run", "--quiet", "--log-format", "raw",
+            "/work/workloads/k6_openloop.js",
+        ]
+    elif cfg.get("generator") == "openloop":
         # Same image, network and CPU limit as Locust; only the loop differs.
         cmd = [
             "docker", "run", "--rm", "--name", f"openloop-{config}-{workload}-r{rep}",
@@ -268,8 +318,11 @@ def run_one(plan: dict, config: str, workload: str, rep: int, order: int,
     except Exception as exc:  # noqa: BLE001 - metadata only; the run itself is valid
         web_container = {"error": str(exc)}
 
-    (out_dir / "locust_stdout.txt").write_text((proc.stdout or "") + (proc.stderr or ""),
-                                              encoding="utf-8")
+    gen_out = (proc.stdout or "") + (proc.stderr or "")
+    if cfg.get("generator") == "k6":
+        gen_out, n_req = k6_to_requests(gen_out, out_dir)
+        log(f"run {order}: k6 logged {n_req} requests")
+    (out_dir / "locust_stdout.txt").write_text(gen_out, encoding="utf-8")
     meta = {
         "run_id": run_id, "config": config, "workload": workload, "rep": rep,
         "order": order, "initial_replicas": replicas, "hpa_manifest": cfg["hpa"],

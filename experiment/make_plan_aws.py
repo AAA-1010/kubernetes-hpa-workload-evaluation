@@ -31,6 +31,7 @@ aws["locust_cpus"] = "2"  # the whole load-generator VM; Locust itself uses one 
 aws["app_image"] = "hpa-web:1.1"
 aws["k8s_version"] = "1.37.0"
 aws["flannel_version"] = "v0.28.11"
+aws["k6_image"] = "grafana/k6:2.4.0"  # revision 4: established open-loop generator
 
 cfgs = {c: dict(v) for c, v in plan["configs"].items()}
 for c in cfgs.values():
@@ -84,6 +85,12 @@ for base in MAIN:
                                           _comment=f"{base} with the open-loop generator, {arr} "
                                                    "arrivals, request pool 3000 (revision 4).")
         cfgs[f"{base}-open-{arr}"].pop("revision", None)
+for base in MAIN:
+    cfgs[f"{base}-k6"] = dict(plan["configs"][base], generator="k6",
+                              generator_env={"MAX_VUS": "3000"},
+                              _comment=f"{base} with k6 (ramping-arrival-rate) as an established "
+                                       "open-loop generator (revision 4).")
+    cfgs[f"{base}-k6"].pop("revision", None)
 cfgs["predictive-h60"] = dict(pred, scaler_env={"HORIZON_S": "60"},
                               _comment="predictive with a 60 s horizon (revision 4).")
 cfgs["predictive-slow-h90"] = dict(pred, env={"STARTUP_DELAY_S": "30"},
@@ -137,7 +144,8 @@ aws["batches"] = {
     # cluster behaves like the first one.
     "r4_pilot": {"seed": 20261207, "blocks": [
         {"configs": ["fixed"], "workloads": ["bursty-eq"], "reps": [91]},
-        {"configs": ["fixed-open-poisson"], "workloads": ["bursty-eq"], "reps": [91]}]},
+        {"configs": ["fixed-open-poisson"], "workloads": ["bursty-eq"], "reps": [91]},
+        {"configs": ["fixed-k6"], "workloads": ["bursty-eq"], "reps": [91]}]},
     "r4_bridge": {"seed": 20261208, "blocks": [
         {"configs": MAIN, "workloads": WORK3, "reps": [11, 12]}]},
     "r4_eq": {"seed": 20261209, "blocks": [
@@ -145,6 +153,9 @@ aws["batches"] = {
     "r4_eq_open": {"seed": 20261210, "blocks": [
         {"configs": [f"{c}-open-even" for c in MAIN] + [f"{c}-open-poisson" for c in MAIN],
          "workloads": EQ3, "reps": list(range(1, 6))}]},
+    "r4_k6": {"seed": 20261215, "blocks": [
+        {"configs": [f"{c}-k6" for c in MAIN], "workloads": EQ3 + WORK3,
+         "reps": list(range(1, 6))}]},
     "r4_poisson": {"seed": 20261211, "blocks": [
         {"configs": [f"{c}-open-poisson" for c in MAIN], "workloads": WORK3,
          "reps": list(range(1, 6))}]},
