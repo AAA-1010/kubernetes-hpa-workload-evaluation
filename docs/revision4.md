@@ -188,3 +188,35 @@ matched load:
   otherwise their sizes are raised before the main TeaStore batch and the
   calibration is repeated.
 
+## TeaStore calibration 1 (7 December 2026, 00:33-01:04 PKT)
+
+- `r4_ts_cal` at edefbd3, two runs, both valid (no sampling gap, no
+  control-plane restart, no failed page action). Tables in
+  `results/testbed_b/processed/calibration_ts_r{1,2}.csv`.
+- One WebUI pod was **not** saturated: at 50 page actions per second it used
+  about 230 m of its 500 m limit, with p95 of 39-70 ms. The pod uses about
+  85-110 m at 3 actions per second (background work of the JVM and the
+  services), so the cost per action falls with the rate (28-38 ms at 3 per
+  second, 4.6-4.7 ms at 50); the marginal cost is about 3 ms.
+- The back-end services together used 220-240 m at 3 per second and about
+  430 m at 50 per second (about 4.5 ms per action, more than the WebUI).
+- p95 at the lowest steps (3-6 users): 92-142 ms.
+- The rules above need the cost near the pod's limit, so a second
+  calibration (`r4_ts_cal2`, 50-250 users) runs with the back-end services'
+  CPU sampled per pod every 10 s (`kubectl top`, file
+  `results/testbed_b/ts_cal2_top.txt`, pilot only).
+
+## TeaStore: rule if testbed A's relative load does not fit (written before calibration 2)
+
+At about 4 ms per action, testbed A's relative load would mean about 500
+page actions per second at the burst peak, with the back-end services
+needing more CPU than the WebUI. If the projected CPU at the peak (WebUI at
+the HPA's maximum of 10 pods plus the back-end services, extrapolated from
+calibration 2) exceeds 70% of the three workers' 6 vCPUs, or the load VM
+cannot send the peak rate without Locust CPU warnings, then all three user
+counts are scaled down by the same factor to the largest load that fits, so
+the base, steady and peak keep testbed A's ratios (20:70:120). The relative
+load is then reported in pods' worth of requested CPU, as for testbed B's
+original runs, and the WebUI's CPU request stays 250 m so that the HPA
+targets keep their meaning.
+
