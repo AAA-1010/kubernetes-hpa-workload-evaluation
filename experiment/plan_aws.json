@@ -429,7 +429,7 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
-      "warmup_workload": "warmup-ts",
+      "warmup_workload": "warmup-ts-4",
       "warmup_cool_s": 60,
       "sla_ms": 200,
       "_comment": "fixed scaling the TeaStore WebUI (revision 4)."
@@ -443,7 +443,7 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
-      "warmup_workload": "warmup-ts",
+      "warmup_workload": "warmup-ts-2",
       "warmup_cool_s": 60,
       "sla_ms": 200,
       "_comment": "default scaling the TeaStore WebUI (revision 4)."
@@ -457,7 +457,7 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
-      "warmup_workload": "warmup-ts",
+      "warmup_workload": "warmup-ts-2",
       "warmup_cool_s": 60,
       "sla_ms": 200,
       "_comment": "responsive scaling the TeaStore WebUI (revision 4)."
@@ -471,7 +471,7 @@
       "wait_all": true,
       "rollout_timeout_s": 600,
       "ready_url": "/tools.descartes.teastore.webui/",
-      "warmup_workload": "warmup-ts",
+      "warmup_workload": "warmup-ts-2",
       "warmup_cool_s": 60,
       "sla_ms": 200,
       "_comment": "balanced scaling the TeaStore WebUI (revision 4)."
@@ -770,6 +770,24 @@
         "base": 10,
         "peak": 10,
         "steady": 10
+      }
+    },
+    "warmup-ts-2": {
+      "like": "steady",
+      "duration_s": 360,
+      "users": {
+        "base": 60,
+        "peak": 60,
+        "steady": 60
+      }
+    },
+    "warmup-ts-4": {
+      "like": "steady",
+      "duration_s": 360,
+      "users": {
+        "base": 120,
+        "peak": 120,
+        "steady": 120
       }
     }
   },
@@ -1387,6 +1405,24 @@
         }
       ],
       "batch": "r4_ts_pilot"
+    },
+    "r4_ts_pilot2": {
+      "seed": 20261224,
+      "blocks": [
+        {
+          "configs": [
+            "default-ts",
+            "fixed-ts"
+          ],
+          "workloads": [
+            "bursty-ts"
+          ],
+          "reps": [
+            92
+          ]
+        }
+      ],
+      "batch": "r4_ts_pilot2"
     },
     "r4_ts": {
       "seed": 20261222,
@@ -2126,6 +2162,24 @@
       }
     ],
     "batch": "r4_ts_pilot"
+  },
+  "r4_ts_pilot2": {
+    "seed": 20261224,
+    "blocks": [
+      {
+        "configs": [
+          "default-ts",
+          "fixed-ts"
+        ],
+        "workloads": [
+          "bursty-ts"
+        ],
+        "reps": [
+          92
+        ]
+      }
+    ],
+    "batch": "r4_ts_pilot2"
   },
   "r4_ts": {
     "seed": 20261222,

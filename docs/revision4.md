@@ -269,3 +269,33 @@ targets keep their meaning.
   and `r4_ts2` (runs 6-10) follow it in the queue and are stopped if the
   pilot shows a problem.
 
+## TeaStore full-load pilot and two fixes (7 December 2026, 02:38-03:10 PKT)
+
+- `r4_ts_pilot` (Default, bursty at 57/340 users, run 91): Locust kept up
+  (no CPU warning, 239 actions per second in the second burst, closed loop)
+  and the back-end services stayed far below their limits at the peak (each
+  service at most 0.52 core, persistence 0.52 of its 2 cores; per-pod sample
+  `results/testbed_b/clusters/b4/ts_pilot_top.txt`).
+- Two problems of my own setup, not of TeaStore:
+  1. **Warm-up too short.** At the base load (57 per second) the two warmed
+     pods used about 14 ms of CPU per action instead of 5.0 and were already
+     above the SLA (p50 300-430 ms); 120 s at 10 per second (about 600
+     actions per pod) did not warm the JVM. In calibration 2 the cost settled
+     at 5.0 ms only after several thousand actions.
+  2. **Visits in step.** All users started their visit at its first page
+     together, so they logged in, browsed and logged out in step for the
+     whole run, a periodic mix that real visitors do not have.
+- What stays as it is, because it is TeaStore's real behaviour: pods added by
+  the HPA start with a cold JVM; they became Ready about 25 s after creation
+  and then served slowly, and requests to them timed out (10 s) until they
+  warmed up (t = 50-90 s in the pilot).
+- Fixes (this commit): every user joins its first visit at a random step;
+  the warm-up is 360 s at 30 actions per second per starting pod (about
+  10,800 per pod: 60 users for the HPA configurations with 2 pods, 120 for
+  Fixed with 4), then 60 s without load before the HPA is attached.
+- The main batch `r4_ts` had started its first run with the old settings; the
+  queue was stopped by hand and that unfinished run moved to
+  `results/testbed_b/superseded/` on the VM (not analysed). Second pilot
+  `r4_ts_pilot2` (Default and Fixed, bursty, run 92), then `r4_ts` and
+  `r4_ts2`; the queue is stopped again if the pilot shows a problem.
+

@@ -103,11 +103,17 @@ cfgs["predictive-slow-h90"] = dict(pred, env={"STARTUP_DELAY_S": "30"},
 TS = {"base": "k8s/teastore/app.yaml", "app_image": None, "endpoint": "teastore",
       "wait_all": True, "rollout_timeout_s": 600, "ready_url": "/tools.descartes.teastore.webui/",
       "warmup_workload": "warmup-ts", "warmup_cool_s": 60}
+# Warm-up per starting WebUI pod (revision 4, after the full-load pilot): 30
+# page actions per second per pod for 360 s, about 10,800 actions per pod,
+# the amount after which one pod's cost per action had settled at 5.0 ms in
+# calibration 2. Fixed starts with 4 pods, the HPA configurations with 2.
 # SLA for TeaStore: about twice one warm WebUI pod's p95 at low load (92-142 ms
 # at 3-6 page actions per second, calibration 1), rounded to 50 ms.
 TS_SLA_MS = 200
 for base in MAIN:
-    cfgs[f"{base}-ts"] = dict(plan["configs"][base], **TS, sla_ms=TS_SLA_MS,
+    n0 = plan["configs"][base]["initial_replicas"]
+    cfgs[f"{base}-ts"] = dict(plan["configs"][base], **dict(TS, warmup_workload=f"warmup-ts-{n0}"),
+                              sla_ms=TS_SLA_MS,
                               _comment=f"{base} scaling the TeaStore WebUI (revision 4).")
     cfgs[f"{base}-ts"].pop("revision", None)
 cfgs["fixed1-ts"] = dict(TS, hpa=None, initial_replicas=1,
@@ -154,6 +160,9 @@ for w in WORK3:
 # 120 s at 10 page actions per second, not recorded.
 wl["warmup-ts"] = {"like": "steady", "duration_s": 120,
                    "users": {"base": 10, "peak": 10, "steady": 10}}
+for n0 in (2, 4):
+    wl[f"warmup-ts-{n0}"] = {"like": "steady", "duration_s": 360,
+                             "users": {"base": 30 * n0, "peak": 30 * n0, "steady": 30 * n0}}
 aws["workloads"] = wl
 
 aws["batches"] = {
@@ -223,6 +232,9 @@ aws["batches"] = {
     # experiment in two halves of five runs each.
     "r4_ts_pilot": {"seed": 20261221, "blocks": [
         {"configs": ["default-ts"], "workloads": ["bursty-ts"], "reps": [91]}]},
+    # Second pilot after the fixes (longer warm-up per pod, random start step).
+    "r4_ts_pilot2": {"seed": 20261224, "blocks": [
+        {"configs": ["default-ts", "fixed-ts"], "workloads": ["bursty-ts"], "reps": [92]}]},
     "r4_ts": {"seed": 20261222, "blocks": [
         {"configs": [f"{c}-ts" for c in MAIN], "workloads": [f"{w}-ts" for w in WORK3],
          "reps": list(range(1, 6))}]},

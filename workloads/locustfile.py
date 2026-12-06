@@ -111,7 +111,11 @@ class WebUser(HttpUser):
             # cookies are kept per host.
             self.rng = random.Random()
             self.base = random.choice(TARGETS) if TARGETS else ""
-            self.visit = teastore_session(self.rng)
+            # Each user joins its first visit at a random step, so that users
+            # started together (at the start of a run or of a burst) do not
+            # all log in, browse and log out in step.
+            first = list(teastore_session(self.rng))
+            self.visit = iter(first[self.rng.randrange(len(first)):])
 
     def teastore_step(self):
         try:
