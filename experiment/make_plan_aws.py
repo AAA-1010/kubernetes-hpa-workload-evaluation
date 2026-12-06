@@ -194,6 +194,12 @@ aws["batches"] = {
     # user counts, docs/revision4.md).
     "r4_ts_cal": {"seed": 20261217, "blocks": [
         {"configs": ["fixed1-ts"], "workloads": ["calibration-ts"], "reps": [1, 2]}]},
+    # Equivalence tests (analysis/equivalence.py): ten runs each of eight fixed
+    # pods and of the pre-stop delay (five existed), and eight fixed pods at
+    # testbed A's relative load.
+    "r4_equiv": {"seed": 20261218, "blocks": [
+        {"configs": ["fixed8", "responsive-drain"], "workloads": WORK3, "reps": list(range(6, 11))},
+        {"configs": ["fixed8"], "workloads": EQ3, "reps": list(range(1, 11))}]},
 }
 for k, v in aws["batches"].items():
     v["batch"] = k

@@ -55,14 +55,19 @@ UNIT = {"sla_violation_pct": "pp", "lat_p95_ms": "ms", "failure_pct": "pp",
 LABEL = {"sla_violation_pct": "Violations", "lat_p95_ms": "p95", "failure_pct": "Failed",
          "pod_seconds": "Pod-seconds", "goodput_rps": "Goodput"}
 WORK3 = ["steady", "bursty", "periodic"]
+EQ3 = [f"{w}-eq" for w in WORK3]
 HPAS = ["default", "responsive", "balanced"]
+MAIN = ["fixed"] + HPAS
 
 # Statements: (id, text, kind, testbeds, [(reference, compared, workload)], metrics).
 # kind "noninf": the compared configuration is not worse than the reference.
 # kind "equiv": the two configurations are equivalent.
+# A configuration "c@b1+b2" means configuration c in batches b1 or b2 only.
+# The statements on revision-4 runs (fixed8 at the matched load, bridge, k6)
+# were written before those runs were analysed.
 STATEMENTS = [
     ("fixed8", "Eight fixed pods are not worse than the HPA", "noninf", ["A", "B"],
-     [(h, "fixed8", w) for h in HPAS for w in WORK3], ["sla_violation_pct", "lat_p95_ms"]),
+     [(h, "fixed8", w) for h in HPAS for w in WORK3 + EQ3], ["sla_violation_pct", "lat_p95_ms"]),
     ("drain", "A pre-stop delay leaves capacity and violations unchanged", "equiv", ["A", "B"],
      [("responsive", "responsive-drain", w) for w in WORK3], ["pod_seconds", "sla_violation_pct"]),
     ("ofat", "The CPU target and the scale-up rule alone do not change the outcome", "equiv",
@@ -71,12 +76,26 @@ STATEMENTS = [
     ("open", "With the open-loop generator the HPA and four fixed pods do not differ", "equiv",
      ["B"], [("fixed-open", f"{h}-open", w) for h in HPAS for w in WORK3],
      ["sla_violation_pct", "lat_p95_ms", "goodput_rps"]),
+    ("bridge", "The rebuilt clusters reproduce the first cluster's main experiment", "equiv",
+     ["B"], [(f"{c}@aws_main", f"{c}@r4_bridge", w) for c in MAIN for w in WORK3],
+     ["sla_violation_pct", "lat_p95_ms", "pod_seconds"]),
+    ("k6", "k6 and our open-loop generator give the same results", "equiv", ["B"],
+     [(f"{c}-open-even", f"{c}-k6", w) for c in MAIN for w in EQ3],
+     ["sla_violation_pct", "lat_p95_ms", "pod_seconds"]),
 ]
 
 
 def margin(metric: str, ref_mean: float) -> float:
     kind, size = MARGIN[metric]
     return size if kind == "abs" else size * abs(ref_mean)
+
+
+def select(df: pd.DataFrame, spec: str, workload: str) -> pd.DataFrame:
+    config, _, batches = spec.partition("@")
+    sel = df[(df["config"] == config) & (df["workload"] == workload)]
+    if batches:
+        sel = sel[sel["batch"].isin(batches.split("+"))]
+    return sel
 
 
 def run_tests(runs: dict) -> pd.DataFrame:
@@ -88,8 +107,8 @@ def run_tests(runs: dict) -> pd.DataFrame:
                 continue
             for ref, cmp_, w in pairs:
                 for m in metrics:
-                    x = df[(df["config"] == ref) & (df["workload"] == w)][m].dropna()
-                    y = df[(df["config"] == cmp_) & (df["workload"] == w)][m].dropna()
+                    x = select(df, ref, w)[m].dropna()
+                    y = select(df, cmp_, w)[m].dropna()
                     if len(x) < 2 or len(y) < 2:
                         continue
                     d = margin(m, x.mean())
