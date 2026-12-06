@@ -299,3 +299,25 @@ targets keep their meaning.
   `r4_ts_pilot2` (Default and Fixed, bursty, run 92), then `r4_ts` and
   `r4_ts2`; the queue is stopped again if the pilot shows a problem.
 
+## TeaStore second pilot (7 December 2026, 03:00-03:37 PKT)
+
+- `r4_ts_pilot2` (bursty, run 92), both runs valid, no Locust CPU warning.
+- Fixed (4 pods): 84,000 page actions, none failed; base phase p50 108 ms,
+  p95 197 ms; bursts served at 325-334 per second (closed loop), p95 about
+  1.0-1.3 s; after the bursts p50 12-13 ms and p95 26-57 ms. The pods were
+  therefore still not fully warm at the start (TeaStore also fills its image
+  and persistence caches as products are viewed); the warm-up is the same
+  for every configuration, and the run starts from the same state each time.
+- Default: at the base load two pods are close to the 80% target, so the HPA
+  added pods; each new pod starts a cold JVM, is Ready after about 25 s and
+  then times out many requests (10 s) for about a minute (1,811 failed page
+  actions in the run, throughput down to 35 per second in the base phase).
+  After the bursts, with ten warm pods, p50 was 15 ms.
+- The setup works as designed (load generator, back-end headroom, warm-up,
+  visit mix), so the main batches continue (`r4_ts` started 03:37 PKT).
+- For the article: the failed requests at scale-out are TeaStore's own
+  behaviour under these settings, not an error of the testbed, but they
+  depend on the WebUI's CPU limit (500 m, chosen equal to the CPU-bound app
+  so that the HPA settings mean the same); a JVM with a higher limit would
+  warm up faster. This must be stated with the TeaStore results.
+
