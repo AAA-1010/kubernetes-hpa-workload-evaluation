@@ -3984,7 +3984,7 @@
 
 \title{
 %Experimental Sensitivity Analysis of Kubernetes Horizontal Pod Autoscaler Configurations under Steady, Bursty, and Periodic Web Workloads
-An Experimental Sensitivity Analysis of Kubernetes Horizontal Pod Autoscaler Configurations under Diverse Web Workloads
+The Load Generator Can Reverse Autoscaler Rankings: An Experimental Sensitivity Analysis of Kubernetes Horizontal Pod Autoscaler Configurations under Diverse Web Workloads
 }
 
 \author{Ali~Aamir~Ashraf, Basim~Kafeel, Basharat~Hussain, Muhammad Arshad Islam, Suleman Khan, Farhan Aadil$^{*}$ 
@@ -4002,31 +4002,34 @@ University of Computer and Emerging Sciences, Islamabad 44000, Pakistan
 \maketitle
 
 \begin{abstract}
-The Kubernetes Horizontal Pod Autoscaler (HPA) is the standard way to scale
-containerised web services, yet its CPU target and scaling behaviour are
-usually left at their defaults. We measure how these settings affect latency,
-SLA violations, failed requests and cost for one CPU-bound web service on two
-small testbeds: a single-node cluster on a laptop (\nAllRuns{} runs) and a
+Evaluations of autoscalers usually treat the load generator as neutral. We
+show that its arrival process can reverse the ranking of autoscaler
+configurations. We measured how the CPU target and the scaling behaviour of
+the Kubernetes Horizontal Pod Autoscaler (HPA) affect latency, SLA
+violations, failed requests and cost for a CPU-bound web service on two
+testbeds: a single-node cluster on a laptop (\nAllRuns{} runs) and a
 dedicated four-node cluster in AWS with a separate load-generator machine
-(\tbNRuns{} runs). Four fixed pods, the default HPA and a responsive and a
-balanced HPA were compared under steady, bursty and periodic load,
+(\tbNRuns{} runs). Under bursty load on the laptop, the HPA configurations
+violated the SLA less than four fixed pods when driven by Locust, whose
+closed-loop users synchronised, but more when driven by an open-loop
+generator with the same schedule of requests per second
+(\mSlaFixedOpenBursty\% of requests for four fixed pods against
+\mSlaBalOpenBursty--\mSlaRespOpenBursty\% for the HPA); on the cloud testbed
+nearly all violations, and with them all differences between the
+configurations, disappeared with the open-loop generator. This confirms, for
+HPA evaluation, the known contrast between open and closed system models and
+coordinated omission, in both directions: the closed loop hid an overload
+and also created bursts. Four fixed pods, the default HPA and a responsive
+and a balanced HPA were compared under steady, bursty and periodic load,
 complemented by a $2^3$ factorial design, graceful termination, a
-cost-matched static baseline, a simple forecast-based controller and an
-open-loop load generator; other request types, a real web trace and 60-minute
-runs were explored with three runs or fewer. On both
-testbeds the HPA had fewer SLA violations than four fixed pods under bursts
-but provisioned more capacity, and eight fixed pods did not do worse. The
-scale-down window set how much capacity was held between bursts, and a short
-window caused failed requests at pod termination, which a 10\,s pre-stop
-delay removed. Which configuration violated the SLA least depended on the
-testbed, where a request cost half as much CPU, so that the same workloads
-were a lighter load, and above all on the load generator: closed-loop users
-synchronised, and on the cloud testbed nearly all violations disappeared with
-our open-loop generator. The significant differences on the laptop held within each
-session, with the session or the arrival synchronisation as a covariate and
-without the run with a generator warning. We state the procedure as a
-reusable evaluation framework. Code
-and raw data are public:
+cost-matched static baseline, a forecast-based controller, other request
+types, a real web trace and 60-minute runs. With Locust the HPA had fewer
+violations than four fixed pods under bursts by provisioning more capacity,
+and eight fixed pods did not do worse; the scale-down window set the
+capacity held between bursts, and a short window caused failed requests at
+pod termination, which a 10\,s pre-stop delay removed. We state the
+procedure as a reusable evaluation framework that treats the arrival process
+as a factor. Code and raw data are public:
 \url{https://github.com/AAA-1010/kubernetes-hpa-workload-evaluation}.
 \end{abstract}
 
@@ -4069,6 +4072,14 @@ load-generator machine, built from the public repository (testbed~B,
 \nRepsB{} runs per combination). The contribution is empirical and
 methodological, not a new autoscaler:
 \begin{itemize}
+  \item evidence that the arrival process of the load generator can reverse
+        the ranking of autoscaler configurations: with closed-loop users the
+        HPA beat four fixed pods under bursts, with an open-loop generator
+        and the same schedule of requests per second the order was reversed
+        on one testbed and the differences vanished on the other; we relate
+        this to the known contrast between open and closed system models and
+        to coordinated omission, and show that it decides the outcome of an
+        HPA evaluation;
   \item a measurement on two testbeds, with confidence intervals and
         corrected tests, of how the CPU target and the \texttt{behavior}
         settings trade latency, SLA violations and failed requests against
@@ -4167,6 +4178,23 @@ experiments call for repeated runs, reported variability and published
 artefacts~\cite{papadopoulos2021methodological}, since cloud performance
 varies between machines and over time~\cite{leitner2016patterns}. Tail
 latency, not the mean, determines user experience~\cite{dean2013the}.
+
+\paragraph{Load generation and latency measurement}
+Performance evaluation distinguishes closed system models, in which a fixed
+population of users waits for each response before sending the next
+request, from open models, in which requests arrive independently of the
+service; at the same load the two behave very differently, so a result
+obtained with one need not hold for the other~\cite{schroeder2006open}. A
+closed-loop generator also slows down with the service it measures and so
+omits the requests that would have met the longest delays, an error known
+as coordinated omission~\cite{tene2015hownot}. Load testers for
+latency-critical services therefore send requests on an open-loop schedule
+and check their own measurements~\cite{leverich2014reconciling,zhang2016treadmill,kogias2019lancet},
+and the BUNGEE elasticity benchmark sends requests at predefined
+timestamps~\cite{herbst2015bungee}. Studies of the HPA use a range of tools
+(Table~\ref{tab:related}) and seldom report the arrival process their
+generator produced. We show that in an HPA evaluation the arrival process is
+not a measurement detail: it can decide which configuration appears best.
 
 \paragraph{Gap}
 Table~\ref{tab:related} compares the closest HPA studies. Each examines one
@@ -5003,7 +5031,15 @@ the long runs and the node cost.
 
 \paragraph{The load generator is part of the experiment}
 Closed and open system models behave differently under
-load~\cite{schroeder2006open}. Here the closed-loop users also synchronised,
+load~\cite{schroeder2006open}, and closed-loop measurements suffer from
+coordinated omission~\cite{tene2015hownot}. Our results confirm this for HPA
+evaluation and extend it in two ways. First, both directions of error
+occurred: the closed loop hid an overload that the open loop exposed (the
+HPA configurations on testbed~A), as coordinated omission predicts, but it
+also created load the schedule did not contain, because its users
+synchronised (four fixed pods). Second, an autoscaler reacts to the load it
+sees, so the generator changed not only the measurement but the system under
+test: how many pods ran, and which configuration ranked first. Here the closed-loop users synchronised,
 on both testbeds and with the generator on its own machine, which raised
 latency at low CPU use by an order of magnitude; on testbed~B the violations
 it caused were nearly all the violations measured. Conversely, the
