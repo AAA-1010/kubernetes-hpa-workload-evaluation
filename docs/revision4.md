@@ -321,3 +321,19 @@ targets keep their meaning.
   so that the HPA settings mean the same); a JVM with a higher limit would
   warm up faster. This must be stated with the TeaStore results.
 
+
+### Cluster 5: Kubernetes v1.35.11 (7 December)
+
+- The fifth cluster could not be created on 6 December: AWS allows five VPCs
+  per region by default, and the default VPC plus clusters 1-4 used them.
+  The account's limit for ap-south-1 was raised to 10 (request approved
+  within minutes, 7 December 09:14 UTC); nothing else about the account
+  changed.
+- `TF_WORKSPACE=b5 HPA_K8S_VERSION=1.35.11 testbed.py apply`: five
+  c7i-flex.large machines, as clusters 1-3.
+- The first bootstrap (at 5e9e67d) stopped before kubeadm was installed:
+  `node.sh` looked up the package version with
+  `apt-cache madison | awk '... {print; exit}'`; for v1.35.11, the first line
+  listed, awk exited early, apt-cache died of SIGPIPE and `pipefail` ended the
+  script. With v1.37.0 the version happened to be the last line, so the bug
+  never showed. Fixed in 87cdfc3 (awk reads to the end); bootstrap repeated.
