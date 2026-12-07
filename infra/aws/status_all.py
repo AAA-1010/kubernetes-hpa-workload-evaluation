@@ -22,8 +22,8 @@ cd /home/ubuntu/hpa/results/testbed_b 2>/dev/null || exit 0
 echo "now: $(date -u +%FT%TZ)"
 echo "queue: $(grep -v '^\s*$' /home/ubuntu/queue.log 2>/dev/null | tail -1)"
 echo "runner active: $(pgrep -fc '[r]un_experiments.py')"
-# Revision-4 batches only (the clone also holds the committed logs of revision 2).
-for f in run_log_r4_*.txt; do
+# Revision-4 and revision-5 batches only (the clone also holds the committed logs of revision 2).
+for f in run_log_r4_*.txt run_log_r5_*.txt; do
   [ -f "$f" ] || continue
   printf '%s done=%s invalid=%s failed=%s\n' "$f" "$(grep -c ' - done' "$f")" \
     "$(grep -c 'INVALID' "$f")" "$(grep -c 'FAILED' "$f")"
