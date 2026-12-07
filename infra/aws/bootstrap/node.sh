@@ -36,7 +36,9 @@ if [ ! -f /etc/apt/keyrings/kubernetes.gpg ]; then
     > /etc/apt/sources.list.d/kubernetes.list
 fi
 apt-get update -q
-PKG="$(apt-cache madison kubectl | awk -v v="$K8S_VERSION" '$3 ~ "^"v"-" {print $3; exit}')"
+# No early "exit" in awk: apt-cache would then die of SIGPIPE, which pipefail
+# turns into a failure whenever the version is not the last line listed.
+PKG="$(apt-cache madison kubectl | awk -v v="$K8S_VERSION" '!p && $3 ~ "^"v"-" {print $3; p=1}')"
 [ -n "$PKG" ] || { echo "kubectl $K8S_VERSION not found in pkgs.k8s.io" >&2; exit 1; }
 
 if [ "$ROLE" = "load" ]; then
