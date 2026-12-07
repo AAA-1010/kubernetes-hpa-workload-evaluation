@@ -337,3 +337,35 @@ targets keep their meaning.
   listed, awk exited early, apt-cache died of SIGPIPE and `pipefail` ended the
   script. With v1.37.0 the version happened to be the last line, so the bug
   never showed. Fixed in 87cdfc3 (awk reads to the end); bootstrap repeated.
+
+## Revision 5: co-author's review (7 December)
+
+A co-author (F. Aadil) reviewed the revision-4 draft and made five points:
+(1) make the load generator's effect the central contribution (title,
+abstract, first contribution); (2) use the open-loop generator in at least
+one supplementary experiment, so that its effect is not shown for the main
+experiment only; (3) a power analysis table (minimum detectable effect, runs
+needed at 80% power); (4) report the Predictive baseline in the main tables
+and text; (5) cite and engage with the open-versus-closed-loop and
+coordinated-omission literature. Every point is answered in
+`paper/response_R5.tex`.
+
+### Point 2: open-loop supplementary runs (fixed before any run)
+
+- `r5_open_trace`: Fixed, Default, Responsive, Balanced and Predictive with
+  the open-loop generator (even arrivals, request pool 3000, as `r4_eq_open`)
+  under the NASA-HTTP trace, runs 1-10 (closed-loop counterpart: `aws_trace`
+  runs 1-3 and `r4_explore` runs 4-10, 10 runs per configuration).
+- `r5_open_factorial`: the eight corners of the 2x2x2 factorial design with
+  the open-loop generator, bursty load, runs 1-5 (closed-loop counterpart:
+  `aws_factorial`, runs 1-5).
+- Both at the original load of testbed B, so that each open-loop cell has a
+  closed-loop twin with the same schedule of requests per second.
+- Analysis fixed in advance: per workload, violations, p95* and pod-seconds
+  of each configuration with each generator; whether the ranking of the
+  configurations by violations changes between generators; for the
+  factorial, the main effects and interactions estimated as for
+  `aws_factorial`, compared between generators.
+- On a sixth cluster (b6, Kubernetes v1.37.0, c7i-flex.large as clusters
+  1-3). The account's vCPU limit (64) allows one more cluster of five
+  machines next to the five running.

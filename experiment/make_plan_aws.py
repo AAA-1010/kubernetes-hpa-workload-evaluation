@@ -96,6 +96,18 @@ cfgs["predictive-h60"] = dict(pred, scaler_env={"HORIZON_S": "60"},
 cfgs["predictive-slow-h90"] = dict(pred, env={"STARTUP_DELAY_S": "30"},
                                    scaler_env={"HORIZON_S": "90"},
                                    _comment="predictive-slow with a 90 s horizon (revision 4).")
+# Revision 5 (co-author's review, point 2): the open-loop generator in two
+# supplementary experiments, the 2x2x2 factorial design (bursty) and the
+# NASA-HTTP trace, with the same settings as r4_eq_open (even arrivals,
+# request pool 3000), to test whether the generator's effect holds beyond the
+# main experiment. Fixed before any of these runs.
+for c in [c for c in plan["configs"] if c.startswith("fx-")] + ["predictive"]:
+    src = cfgs[c] if c in cfgs else plan["configs"][c]
+    cfgs[f"{c}-open-even"] = dict(src, generator="openloop",
+                                  generator_env=dict(POOL, ARRIVALS="even"),
+                                  _comment=f"{c} with the open-loop generator, even arrivals, "
+                                           "request pool 3000 (revision 5).")
+    cfgs[f"{c}-open-even"].pop("revision", None)
 # Revision 4: TeaStore (k8s/teastore/app.yaml) as a second application. The
 # HPA scales its WebUI exactly as it scales the CPU-bound app (same manifests,
 # same starting sizes); the back-end services have fixed sizes. The runner
@@ -251,6 +263,15 @@ aws["batches"] = {
     # Runs 101-110, so that their names differ from those of aws_main.
     "r4_k8s135": {"seed": 20261219, "blocks": [
         {"configs": MAIN, "workloads": WORK3, "reps": list(range(101, 111))}]},
+    # Revision 5: the open-loop generator in the trace and factorial
+    # experiments (cluster b6). The closed-loop counterparts are aws_trace +
+    # r4_explore (trace, runs 1-10) and aws_factorial (runs 1-5).
+    "r5_open_trace": {"seed": 20261224, "blocks": [
+        {"configs": [f"{c}-open-even" for c in MAIN + ["predictive"]], "workloads": ["trace"],
+         "reps": list(range(1, 11))}]},
+    "r5_open_factorial": {"seed": 20261225, "blocks": [
+        {"configs": [f"{c}-open-even" for c in plan["configs"] if c.startswith("fx-")],
+         "workloads": ["bursty"], "reps": list(range(1, 6))}]},
 }
 for k, v in aws["batches"].items():
     v["batch"] = k

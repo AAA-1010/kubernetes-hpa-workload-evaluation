@@ -420,6 +420,100 @@
       },
       "_comment": "predictive-slow with a 90 s horizon (revision 4)."
     },
+    "fx-t80-udef-d300-open-even": {
+      "hpa": "k8s/hpa/fx-t80-udef-d300.yaml",
+      "initial_replicas": 2,
+      "_comment": "fx-t80-udef-d300 with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "fx-t80-udef-d60-open-even": {
+      "hpa": "k8s/hpa/fx-t80-udef-d60.yaml",
+      "initial_replicas": 2,
+      "_comment": "fx-t80-udef-d60 with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "fx-t80-u2p-d300-open-even": {
+      "hpa": "k8s/hpa/fx-t80-u2p-d300.yaml",
+      "initial_replicas": 2,
+      "_comment": "fx-t80-u2p-d300 with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "fx-t80-u2p-d60-open-even": {
+      "hpa": "k8s/hpa/fx-t80-u2p-d60.yaml",
+      "initial_replicas": 2,
+      "_comment": "fx-t80-u2p-d60 with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "fx-t50-udef-d300-open-even": {
+      "hpa": "k8s/hpa/fx-t50-udef-d300.yaml",
+      "initial_replicas": 2,
+      "_comment": "fx-t50-udef-d300 with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "fx-t50-udef-d60-open-even": {
+      "hpa": "k8s/hpa/fx-t50-udef-d60.yaml",
+      "initial_replicas": 2,
+      "_comment": "fx-t50-udef-d60 with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "fx-t50-u2p-d300-open-even": {
+      "hpa": "k8s/hpa/fx-t50-u2p-d300.yaml",
+      "initial_replicas": 2,
+      "_comment": "fx-t50-u2p-d300 with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "fx-t50-u2p-d60-open-even": {
+      "hpa": "k8s/hpa/fx-t50-u2p-d60.yaml",
+      "initial_replicas": 2,
+      "_comment": "fx-t50-u2p-d60 with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
+    "predictive-open-even": {
+      "hpa": null,
+      "initial_replicas": 2,
+      "extra_manifests": [
+        "k8s/predictive/predictive.yaml"
+      ],
+      "scaler_script": "k8s/predictive/scaler.py",
+      "_comment": "predictive with the open-loop generator, even arrivals, request pool 3000 (revision 5).",
+      "generator": "openloop",
+      "generator_env": {
+        "MAX_IN_FLIGHT": "3000",
+        "ARRIVALS": "even"
+      }
+    },
     "fixed-ts": {
       "hpa": null,
       "initial_replicas": 4,
@@ -1552,6 +1646,64 @@
         }
       ],
       "batch": "r4_k8s135"
+    },
+    "r5_open_trace": {
+      "seed": 20261224,
+      "blocks": [
+        {
+          "configs": [
+            "fixed-open-even",
+            "default-open-even",
+            "responsive-open-even",
+            "balanced-open-even",
+            "predictive-open-even"
+          ],
+          "workloads": [
+            "trace"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "batch": "r5_open_trace"
+    },
+    "r5_open_factorial": {
+      "seed": 20261225,
+      "blocks": [
+        {
+          "configs": [
+            "fx-t80-udef-d300-open-even",
+            "fx-t80-udef-d60-open-even",
+            "fx-t80-u2p-d300-open-even",
+            "fx-t80-u2p-d60-open-even",
+            "fx-t50-udef-d300-open-even",
+            "fx-t50-udef-d60-open-even",
+            "fx-t50-u2p-d300-open-even",
+            "fx-t50-u2p-d60-open-even"
+          ],
+          "workloads": [
+            "bursty"
+          ],
+          "reps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "batch": "r5_open_factorial"
     }
   },
   "aws_main": {
@@ -2309,5 +2461,63 @@
       }
     ],
     "batch": "r4_k8s135"
+  },
+  "r5_open_trace": {
+    "seed": 20261224,
+    "blocks": [
+      {
+        "configs": [
+          "fixed-open-even",
+          "default-open-even",
+          "responsive-open-even",
+          "balanced-open-even",
+          "predictive-open-even"
+        ],
+        "workloads": [
+          "trace"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ],
+    "batch": "r5_open_trace"
+  },
+  "r5_open_factorial": {
+    "seed": 20261225,
+    "blocks": [
+      {
+        "configs": [
+          "fx-t80-udef-d300-open-even",
+          "fx-t80-udef-d60-open-even",
+          "fx-t80-u2p-d300-open-even",
+          "fx-t80-u2p-d60-open-even",
+          "fx-t50-udef-d300-open-even",
+          "fx-t50-udef-d60-open-even",
+          "fx-t50-u2p-d300-open-even",
+          "fx-t50-u2p-d60-open-even"
+        ],
+        "workloads": [
+          "bursty"
+        ],
+        "reps": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "batch": "r5_open_factorial"
   }
 }
