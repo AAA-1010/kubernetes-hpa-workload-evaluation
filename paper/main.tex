@@ -2929,6 +2929,20 @@
 \newcommand{\podsAtBurstTwoBal}{8.0}
 \newcommand{\podsAtBurstTwoDefault}{9.8}
 \newcommand{\podsAtBurstTwoResp}{2.4}
+\newcommand{\powAN}{72}
+\newcommand{\powANLarge}{24}
+\newcommand{\powANSig}{20}
+\newcommand{\powANeedHolmMax}{40}
+\newcommand{\powANeedHolmMed}{18}
+\newcommand{\powANeedMax}{26}
+\newcommand{\powANeedMed}{12}
+\newcommand{\powBN}{72}
+\newcommand{\powBNLarge}{6}
+\newcommand{\powBNSig}{51}
+\newcommand{\powBNeedHolmMax}{34}
+\newcommand{\powBNeedHolmMed}{28}
+\newcommand{\powBNeedMax}{22}
+\newcommand{\powBNeedMed}{18}
 \newcommand{\priceNodeHour}{US\$0.0848}
 \newcommand{\qAllSlaBalvsDefaultBursty}{=0.632}
 \newcommand{\qAllSlaBalvsDefaultPeriodic}{=0.632}
@@ -4449,7 +4463,16 @@ Practical relevance is judged separately from significance: every difference
 is reported in its own units (percentage points of violations, pod-seconds,
 failed requests per run) with its confidence interval, and Table~S1 adds
 Hedges' $g$, so that a large difference that the runs cannot confirm is
-visible as such.
+visible as such. A power analysis (Tables~S10 and~S11) gives, for every
+metric, the smallest difference the runs detect with 80\% power in the
+metric's own units, and for each non-significant comparison with a large
+observed effect ($|d|\ge0.8$) the runs per configuration needed to detect it:
+on testbed~A, \powANLarge{} of the \powAN{} main comparisons were of this kind
+and would have needed a median of \powANeedMed{} runs instead of five
+(\powANeedHolmMed{} at the strictest step of the Holm correction); on
+testbed~B, with ten runs, \powBNLarge{} of \powBN{} (median
+\powBNeedMed{}, \powBNeedHolmMed{} with Holm). The non-significant results on
+testbed~A are therefore inconclusive, not evidence of no difference.
 
 \begin{figure*}[t]
 \centering
@@ -4675,7 +4698,9 @@ tested.
 confidence interval over \nRepsB{} runs. p95$^{*}$: failure-inclusive 95th
 percentile latency; Failed req.: failed requests per run. Last column: SLA
 violation rate of the same combination on testbed~A (\nReps{} runs).
-Bold: lowest mean of the workload in each column.}
+Predictive: the forecast-based controller (testbed~B only), run under the
+same workloads in its own batch. Bold: lowest mean of the workload in each
+column.}
 \label{tab:mainb}
 \footnotesize
 \setlength{\tabcolsep}{6pt}
@@ -4689,16 +4714,19 @@ Steady & Fixed & 8.7 $\pm$ 0.8 & 288 $\pm$ 10 & 2400 $\pm$ 0 & \textbf{0.0} & 27
  & Default & 26.6 $\pm$ 1.7 & 370 $\pm$ 12 & \textbf{1763} $\pm$ 6 & \textbf{0.0} & 10.1 \\
  & Responsive & \textbf{8.1} $\pm$ 1.6 & \textbf{281} $\pm$ 17 & 2592 $\pm$ 160 & \textbf{0.0} & \textbf{4.1} \\
  & Balanced & 15.2 $\pm$ 4.2 & 321 $\pm$ 19 & 2172 $\pm$ 165 & \textbf{0.0} & 6.3 \\
+ & Predictive & 10.0 $\pm$ 0.5 & 300 $\pm$ 8 & 2627 $\pm$ 39 & \textbf{0.0} & -- \\
 \addlinespace
 Bursty & Fixed & 21.8 $\pm$ 0.6 & \textbf{372} $\pm$ 12 & \textbf{2400} $\pm$ 0 & \textbf{0.0} & 43.7 \\
  & Default & 17.2 $\pm$ 1.5 & 476 $\pm$ 18 & 2526 $\pm$ 9 & \textbf{0.0} & 30.1 \\
- & Responsive & \textbf{15.3} $\pm$ 1.4 & 582 $\pm$ 80 & 2767 $\pm$ 57 & 22.8 & \textbf{21.1} \\
+ & Responsive & 15.3 $\pm$ 1.4 & 582 $\pm$ 80 & 2767 $\pm$ 57 & 22.8 & \textbf{21.1} \\
  & Balanced & 18.5 $\pm$ 1.3 & 473 $\pm$ 34 & 2801 $\pm$ 78 & 0.3 & 32.5 \\
+ & Predictive & \textbf{11.3} $\pm$ 0.9 & 475 $\pm$ 76 & 4086 $\pm$ 90 & 0.1 & -- \\
 \addlinespace
 Periodic & Fixed & 8.9 $\pm$ 0.5 & 283 $\pm$ 4 & \textbf{2400} $\pm$ 0 & \textbf{0.0} & 26.5 \\
  & Default & 10.6 $\pm$ 1.2 & 335 $\pm$ 15 & 2585 $\pm$ 154 & \textbf{0.0} & 10.8 \\
- & Responsive & \textbf{6.8} $\pm$ 0.9 & \textbf{270} $\pm$ 10 & 3355 $\pm$ 41 & 24.4 & 15.6 \\
+ & Responsive & 6.8 $\pm$ 0.9 & \textbf{270} $\pm$ 10 & 3355 $\pm$ 41 & 24.4 & 15.6 \\
  & Balanced & 8.1 $\pm$ 1.0 & 291 $\pm$ 13 & 2933 $\pm$ 104 & 5.1 & \textbf{8.0} \\
+ & Predictive & \textbf{6.1} $\pm$ 0.7 & 273 $\pm$ 16 & 4139 $\pm$ 135 & 0.4 & -- \\
 \bottomrule
 \end{tabular}
 %% END GENERATED tables/testbed_b_main.tex
@@ -4803,7 +4831,12 @@ it settled at \tbDefaultSteadyMaxPods{} pods whose CPU use
 follows from the relative load: on testbed~A the steady load needed
 \normSteadyDemandA{} pods' worth of CPU and Default scaled beyond four pods,
 whereas on testbed~B three pods met the CPU target but not the synchronised
-arrivals (Section~\ref{sec:openb}).
+arrivals (Section~\ref{sec:openb}). The forecast-based controller,
+Predictive, had the fewest violations of the configurations in
+Table~\ref{tab:mainb} under bursty and periodic load, at the most
+pod-seconds, and
+more than Fixed and Responsive under steady load (Table~\ref{tab:mainb});
+Section~\ref{sec:baselinesb} explains why.
 
 \subsection{The load generator}
 \label{sec:openb}
@@ -4843,11 +4876,6 @@ whose rows share one workload.}
 \begin{tabular}{llrrrrr}
 \toprule
 Configuration & Workload & $n$ & SLA viol.\ (\%) & p95$^{*}$ (ms) & Failed req. & Pod-s \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{Forecast-based controller}} \\
-Predictive & steady & 10 & 10.0 & 300 & 0.0 & 2627 \\
-Predictive & bursty & 10 & 11.3 & 475 & 0.1 & 4086 \\
-Predictive & periodic & 10 & 6.1 & 273 & 0.4 & 4139 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Eight fixed pods}} \\
 Fixed-8 & steady & 5 & 0.1 & 164 & 0.0 & 4800 \\
@@ -4921,8 +4949,9 @@ Predictive had the fewest violations under bursts (\tbPredBurstySla\%,
 $p\pTbPredBurstySlaPredvsDefault$ against Default), not by reacting earlier
 (first scale-up after \tbPredBurstyDelay\,s, against \tbDefaultBurstyDelay\,s)
 but by holding up to \tbPredBurstyMaxPods{} pods and \tbPredBurstyPods{}
-pod-seconds (Table~\ref{tab:extrab}); under steady load it had more
-violations than Fixed and Responsive. Fixed-8 met the SLA under every
+pod-seconds (Table~\ref{tab:mainb}); under steady load it had more
+violations than Fixed and Responsive at a similar number of
+pod-seconds. Fixed-8 met the SLA under every
 workload at more pod-seconds than any autoscaled configuration, and graceful
 termination again removed Responsive's failed requests.
 

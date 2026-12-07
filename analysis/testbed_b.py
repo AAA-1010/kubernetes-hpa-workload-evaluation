@@ -200,7 +200,13 @@ def write_main_table(b: pd.DataFrame, a: pd.DataFrame) -> None:
     """Main experiment on testbed B (mean and 95% CI half-width, ten runs),
     with testbed A's SLA violation rate for reference. The lowest mean of
     each workload is printed in bold in every column."""
-    b = b[(b["batch"] == "aws_main")]
+    # Revision 5 (co-author's point 4): the forecast-based controller is
+    # reported here, next to the main configurations (same load, own batch:
+    # aws_baselines; with a 60 s horizon: r4_predictive, once it exists).
+    rows = [(c, "aws_main", NAMES[c]) for c in MAIN] + [
+        ("predictive", "aws_baselines", "Predictive"),
+        ("predictive-h60", "r4_predictive", "Predictive, 60\\,s")]
+    rows = [r for r in rows if not b[(b["config"] == r[0]) & (b["batch"] == r[1])].empty]
     a = a[a["config"].isin(MAIN) & (a["generator"] == "locust")]
     lines = ["\\begin{tabular}{llrrrrr}", "\\toprule",
              "Workload & Config. & SLA viol.\\ (\\%) & p95$^{*}$ (ms) & Pod-s & Failed req. "
@@ -208,20 +214,23 @@ def write_main_table(b: pd.DataFrame, a: pd.DataFrame) -> None:
     for i, w in enumerate(WORKLOADS):
         if i:
             lines.append("\\addlinespace")
-        xs = [b[(b["config"] == c) & (b["workload"] == w)] for c in MAIN]
-        ys = [a[(a["config"] == c) & (a["workload"] == w)] for c in MAIN]
+        xs = [b[(b["config"] == c) & (b["batch"] == bt) & (b["workload"] == w)]
+              for c, bt, _ in rows]
+        ys = [a[(a["config"] == c) & (a["workload"] == w)] for c, _, _ in rows]
         best = {k: lowest([x[k].mean() for x in xs], d) for k, d in
                 [("sla_violation_pct", 1), ("lat_p95_all_ms", 0), ("pod_seconds", 0),
                  ("failures", 1)]}
-        best_a = lowest([y["sla_violation_pct"].mean() for y in ys], 1)
-        for j, (c, x, y) in enumerate(zip(MAIN, xs, ys)):
-            lines.append(" & ".join([w.capitalize() if j == 0 else "", NAMES[c],
+        best_a = lowest([y["sla_violation_pct"].mean() for y in ys if not y.empty], 1)
+        for j, ((c, _, label), x, y) in enumerate(zip(rows, xs, ys)):
+            a_sla = (bf(f"{y['sla_violation_pct'].mean():.1f}", j in best_a) if not y.empty
+                     else "--")
+            lines.append(" & ".join([w.capitalize() if j == 0 else "", label,
                                      fmt_mean_ci(x["sla_violation_pct"], 1,
                                                  j in best["sla_violation_pct"]),
                                      fmt_mean_ci(x["lat_p95_all_ms"], 0, j in best["lat_p95_all_ms"]),
                                      fmt_mean_ci(x["pod_seconds"], 0, j in best["pod_seconds"]),
                                      bf(f"{x['failures'].mean():.1f}", j in best["failures"]),
-                                     bf(f"{y['sla_violation_pct'].mean():.1f}", j in best_a)])
+                                     a_sla])
                          + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (REPO / "paper" / "tables" / "testbed_b_main.tex").write_text(
@@ -234,7 +243,6 @@ def write_extra_table(b: pd.DataFrame) -> None:
     groups whose rows share one workload, the lowest mean of each metric is
     printed in bold."""
     groups = [
-        ("Forecast-based controller", [("predictive", w) for w in WORKLOADS]),
         ("Eight fixed pods", [("fixed8", w) for w in WORKLOADS]),
         ("Graceful termination", [("responsive-drain", w) for w in WORKLOADS]),
         ("Open-loop generator (bursty)", [(f"{c}-open", "bursty") for c in MAIN]),
