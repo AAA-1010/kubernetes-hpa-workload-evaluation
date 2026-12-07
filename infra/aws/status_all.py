@@ -28,7 +28,7 @@ for f in run_log_r4_*.txt run_log_r5_*.txt; do
   printf '%s done=%s invalid=%s failed=%s\n' "$f" "$(grep -c ' - done' "$f")" \
     "$(grep -c 'INVALID' "$f")" "$(grep -c 'FAILED' "$f")"
 done
-last=$(ls -t run_log_r4_*.txt 2>/dev/null | head -1)
+last=$(ls -t run_log_r4_*.txt run_log_r5_*.txt 2>/dev/null | head -1)
 [ -n "$last" ] && echo "last line: $(tail -1 "$last")"
 [ -n "$last" ] && echo "last done: $(grep ' - done' "$last" | tail -1 | cut -c2-9)"
 echo "watchdog: $(tail -1 /home/ubuntu/watchdog.log 2>/dev/null || echo none)"
