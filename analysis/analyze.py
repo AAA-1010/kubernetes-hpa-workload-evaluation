@@ -211,6 +211,7 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
 
 def timeseries(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> pd.DataFrame:
     dur = duration_s(meta["workload"], plan)
+    sla = plan["configs"].get(meta["config"], {}).get("sla_ms", plan["sla_ms"])
     edges = np.arange(0, dur + BIN_S, BIN_S)
     req = req.assign(bin=pd.cut(req["t"], edges, right=False, labels=edges[:-1]))
     grouped = req.groupby("bin", observed=False)
@@ -219,7 +220,7 @@ def timeseries(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> p
         "rps": grouped["success"].sum().to_numpy() / BIN_S,
         "p95_ms": grouped["latency_ms"].quantile(0.95).to_numpy(),
         "sla_violation_pct": grouped.apply(
-            lambda g: 100.0 * (((g["success"] == 0) | (g["latency_ms"] > plan["sla_ms"])).mean())
+            lambda g: 100.0 * (((g["success"] == 0) | (g["latency_ms"] > sla)).mean())
             if len(g) else np.nan, include_groups=False).to_numpy(),
     })
     ts["target_users"] = [users_at(meta["workload"], t, plan) for t in ts["t"]]

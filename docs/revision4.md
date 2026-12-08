@@ -435,3 +435,41 @@ coordinated-omission literature. Every point is answered in
   before calibration 2 started (21:07 UTC), when no run was going. It is kept
   as `clusters/b4/ts_idle_before_cal2_top.txt`; `clusters/b4/ts_cal2_top.txt`
   stays the sample from `/home/ubuntu/ts_cal2_top.txt` committed in 3cbd661.
+
+### TeaStore: results (8 December)
+
+- `analysis/teastore.py`: the main experiment's analysis unchanged
+  (`stats.main_comparisons`: Welch, permutation test, Hedges' g, Holm within
+  each family of six), each comparison set against the CPU-bound application
+  on testbed B (`aws_main`; the matched-load `r4_eq` is added once all its
+  runs are in), plus two parts that were not planned before the results:
+  failed requests during the start-up of new WebUI pods (90 s after a new pod
+  is ready in the EndpointSlice, the window from the second pilot) with the
+  windows' coverage as a chance baseline, and a descriptive split of each run
+  into halves with the WebUI's CPU time per page action. Run metrics of the
+  120 runs were processed separately (`HPA_RUNS`), as for point 2.
+- All 120 runs valid (no INVALID or FAILED run, no Locust CPU warning).
+  81 of 108 comparisons significant.
+- Steady: every HPA configuration had fewer violations than Fixed (21.5-28.4%
+  against 68.2%); Fixed's users synchronised (85% of each second's requests
+  in its busiest 100 ms, HPA at most 18%) with its pods at about half their
+  CPU limit. Bursty and periodic: Fixed fewest (43.2% and 36.3%; HPA
+  46.0-50.7% and 47.7-50.3%); Default and Balanced significantly worse under
+  bursts (p = 0.002, 0.026), Responsive not (p = 0.146); all three under
+  periodic load (p < 0.001).
+- Every HPA run went from 2 to 10 pods; HPA failed 2.1-4.2% of requests
+  (Fixed at most 0.09%), received 56-79% of the scheduled requests (Fixed at
+  least 97%: coordinated omission), and held 1.6-2.3 times the pod-seconds.
+- 96% of the HPA's 203,669 failed requests (nearly all 10 s timeouts) ended
+  within 90 s after a new pod became ready; these windows covered 42% of a
+  run on average (26-62%); share above coverage in all 90 runs. WebUI CPU per
+  page action: 11-40 ms for the HPA configurations (11-30 ms in the second
+  half), 5.3-6.4 ms for Fixed's warm pods: the cold JVM's warm-up is read as
+  load and the HPA scales to its maximum.
+- Halves (descriptive): steady, second half HPA 4-12% against Fixed 68%;
+  bursty, second half HPA 44-50% against Fixed 40%.
+- Against the CPU-bound application (aws_main): 45 same, 17 opposite, 19 only
+  TeaStore, 17 only CPU-bound, 10 neither; pod-seconds 15 of 18 same.
+- Fix on the way: `analyze.py` used the plan's SLA (250 ms) instead of the
+  configuration's (TeaStore 200 ms) in the 10 s time series only; run-level
+  metrics already used the configuration's SLA. No published number changes.
