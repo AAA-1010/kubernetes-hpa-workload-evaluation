@@ -1060,6 +1060,32 @@
 \newcommand{\holmAllSlaRespvsFixedSteady}{=1.000}
 \newcommand{\ioMs}{150}
 \newcommand{\ioRounds}{1{,}000}
+\newcommand{\kvAgrNeither}{23}
+\newcommand{\kvAgrOnlyNew}{9}
+\newcommand{\kvAgrOnlyOld}{6}
+\newcommand{\kvAgrOpp}{0}
+\newcommand{\kvAgrSame}{70}
+\newcommand{\kvAgrSlaNeither}{4}
+\newcommand{\kvAgrSlaOneOnly}{3}
+\newcommand{\kvAgrSlaOnlyNew}{2}
+\newcommand{\kvAgrSlaOnlyOld}{1}
+\newcommand{\kvAgrSlaOpp}{0}
+\newcommand{\kvAgrSlaSame}{11}
+\newcommand{\kvAgrSlaTotal}{18}
+\newcommand{\kvAgrTotal}{108}
+\newcommand{\kvEqLatShown}{2}
+\newcommand{\kvEqPodsShown}{9}
+\newcommand{\kvEqSlaCiMax}{7.3}
+\newcommand{\kvEqSlaShown}{0}
+\newcommand{\kvEqTests}{12}
+\newcommand{\kvMaxPodsDiffPct}{8}
+\newcommand{\kvMaxSlaDiffFixed}{1.1}
+\newcommand{\kvMaxSlaDiffHpa}{2.2}
+\newcommand{\kvMinDirectP}{0.054}
+\newcommand{\kvNDirect}{72}
+\newcommand{\kvNDirectSig}{0}
+\newcommand{\kvNRefPerCell}{12}
+\newcommand{\kvNRuns}{120}
 \newcommand{\lcAllWatchedAfterTerm}{697}
 \newcommand{\lcAllWatchedAfterTermPct}{4}
 \newcommand{\lcAllWatchedChancePct}{5}
@@ -4407,11 +4433,31 @@ CPU limit, which we kept equal to the CPU-bound service's so that the HPA
 settings mean the same; both limits are stated. The abstract, the answer to
 the research question and the conclusion now name the bounds as one
 CPU-bound service and one multi-tier application, clusters of one and four
-nodes, replica bounds of 2 to 10 and one Kubernetes version (v1.37.0, named
-in the Threats to validity). Larger clusters remain future work.
-% Final pass: add the main experiment on Kubernetes v1.35.11 (cluster b5).
+nodes, replica bounds of 2 to 10 and two Kubernetes versions. Larger
+clusters remain future work.
+
+We also tested the dependence on the Kubernetes version: the main
+experiment was repeated on a separate cluster with Kubernetes v1.35.11, the
+oldest release still supported, otherwise identical to testbed~B
+(\kvNRuns{} runs, ten per combination). The release notes of v1.36 and
+v1.37 list no change to the HPA's defaults. None of the \kvNDirect{}
+comparisons of a combination across the two versions was significant after
+Holm's correction; mean violations differed by at most \kvMaxSlaDiffHpa{}
+percentage points, and by \kvMaxSlaDiffFixed{} for four fixed pods, which
+no autoscaler changes. Of the \kvAgrTotal{} comparisons of the main
+experiment, \kvAgrSame{} were significant in the same direction on both
+versions and \kvAgrOpp{} in opposite directions; the rest were significant
+on one version only (\kvAgrOnlyOld{} and \kvAgrOnlyNew) or on neither
+(\kvAgrNeither). Because a non-significant difference is not evidence of no
+difference, we also applied equivalence tests with margins fixed before the
+runs: the versions were shown equivalent in pod-seconds for
+\kvEqPodsShown{} of \kvEqTests{} combinations but in violations for
+\kvEqSlaShown, so the manuscript states that the version reversed none of
+the main findings but that differences of a few percentage points cannot be
+excluded (new Section ``A second Kubernetes version'').
 \changes Abstract; Introduction, contributions; Methodology, supplementary
 experiments; new Section ``A second application: TeaStore'' with a new table;
+new Section ``A second Kubernetes version'';
 Discussion, answer to the research question, strength of the evidence and
 recommendation~(viii); Threats to validity (external); Conclusion;
 references (TeaStore).

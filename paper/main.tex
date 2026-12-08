@@ -1068,6 +1068,32 @@
 \newcommand{\holmAllSlaRespvsFixedSteady}{=1.000}
 \newcommand{\ioMs}{150}
 \newcommand{\ioRounds}{1{,}000}
+\newcommand{\kvAgrNeither}{23}
+\newcommand{\kvAgrOnlyNew}{9}
+\newcommand{\kvAgrOnlyOld}{6}
+\newcommand{\kvAgrOpp}{0}
+\newcommand{\kvAgrSame}{70}
+\newcommand{\kvAgrSlaNeither}{4}
+\newcommand{\kvAgrSlaOneOnly}{3}
+\newcommand{\kvAgrSlaOnlyNew}{2}
+\newcommand{\kvAgrSlaOnlyOld}{1}
+\newcommand{\kvAgrSlaOpp}{0}
+\newcommand{\kvAgrSlaSame}{11}
+\newcommand{\kvAgrSlaTotal}{18}
+\newcommand{\kvAgrTotal}{108}
+\newcommand{\kvEqLatShown}{2}
+\newcommand{\kvEqPodsShown}{9}
+\newcommand{\kvEqSlaCiMax}{7.3}
+\newcommand{\kvEqSlaShown}{0}
+\newcommand{\kvEqTests}{12}
+\newcommand{\kvMaxPodsDiffPct}{8}
+\newcommand{\kvMaxSlaDiffFixed}{1.1}
+\newcommand{\kvMaxSlaDiffHpa}{2.2}
+\newcommand{\kvMinDirectP}{0.054}
+\newcommand{\kvNDirect}{72}
+\newcommand{\kvNDirectSig}{0}
+\newcommand{\kvNRefPerCell}{12}
+\newcommand{\kvNRuns}{120}
 \newcommand{\lcAllWatchedAfterTerm}{697}
 \newcommand{\lcAllWatchedAfterTermPct}{4}
 \newcommand{\lcAllWatchedChancePct}{5}
@@ -4293,8 +4319,8 @@ and also created bursts. Four fixed pods, the default HPA and a responsive
 and a balanced HPA were compared under steady, bursty and periodic load,
 complemented by a $2^3$ factorial design, graceful termination, a
 cost-matched static baseline, a forecast-based controller, other request
-types, a real web trace, 60-minute runs and a second, multi-tier
-application (TeaStore). With Locust the HPA had fewer
+types, a real web trace, 60-minute runs, a second, multi-tier
+application (TeaStore) and an older Kubernetes version. With Locust the HPA had fewer
 violations than four fixed pods under bursts by provisioning more capacity,
 and eight fixed pods did not do worse; the scale-down window set the
 capacity held between bursts, and a short window caused failed requests at
@@ -4372,7 +4398,7 @@ methodological, not a new autoscaler:
         the warm-up of new pods;
   \item robustness checks against static and forecast-based baselines, an
         open-loop generator, other request types, a real trace, long runs
-        and a second, multi-tier application, and a sensitivity analysis of every main comparison to the
+        a second, multi-tier application and an older Kubernetes version, and a sensitivity analysis of every main comparison to the
         sessions and the arrival process, which show that the load generator
         can change the comparison;
   \item an evaluation procedure for the configurations of one autoscaler
@@ -4779,7 +4805,8 @@ runs per configuration) and the factorial design (five runs per corner) were
 also run with the open-loop generator, each against the same number of
 closed-loop runs (Section~\ref{sec:openb}). A second application, the
 multi-tier TeaStore, repeated the main experiment on its own cluster
-(Section~\ref{sec:teastore}). Batches with
+(Section~\ref{sec:teastore}), and so did a cluster with an older Kubernetes
+version, v1.35.11 (Section~\ref{sec:k8sversion}). Batches with
 three runs or fewer (the I/O- and memory-bound requests, the slow start, the
 three trace runs of Table~\ref{tab:extrab} and the 60-minute runs) can show
 only large differences and are
@@ -5484,6 +5511,45 @@ Balanced & 47.7 & 4,985 & 3.50 & 4,969 & 65 & 28 \\
 %% END GENERATED tables/teastore.tex
 \end{table}
 
+\subsection{A second Kubernetes version}
+\label{sec:k8sversion}
+The main experiment on testbed~B was repeated on a separate, otherwise
+identical cluster with Kubernetes v1.35.11, the oldest release still
+supported (\kvNRuns{} runs, ten per combination, Locust, original load).
+The release notes of v1.36 and v1.37 list no change to the HPA's defaults
+(tolerance, synchronisation period, scale-down window, CPU initialisation
+period); scaling to zero, enabled by default in v1.37, does not apply to our
+HPAs (at least two pods, CPU only). Two changes affect when the controller
+acts: from v1.37 it acts at once on a newly created HPA instead of at its
+next 15\,s period, which precedes our measurements because the load starts
+only after the HPA has read its first CPU value, and it postpones a
+synchronisation until it has seen its own previous status update. Each
+combination on v1.35.11 was compared with the same combination on v1.37.0
+(the first cluster's runs and the repetitions on the rebuilt clusters,
+\kvNRefPerCell{} runs per combination). None of the \kvNDirect{} comparisons
+(four configurations, three workloads, six metrics) was significant after
+Holm's correction (smallest adjusted $p=\kvMinDirectP$). Mean violations
+differed by at most \kvMaxSlaDiffHpa{} percentage points for an HPA
+configuration and by \kvMaxSlaDiffFixed{} for four fixed pods, which no
+autoscaler changes, so part of the difference comes from the clusters rather
+than the version; the two cannot be separated, since each version ran on its
+own machines. Pod-seconds differed by at most \kvMaxPodsDiffPct\%. Of the
+\kvAgrTotal{} comparisons of the main experiment, \kvAgrSame{} were
+significant in the same direction on both versions, \kvAgrOpp{} in opposite
+directions, \kvAgrOnlyOld{} only on v1.35.11, \kvAgrOnlyNew{} only on v1.37.0
+and \kvAgrNeither{} on neither. For SLA violations \kvAgrSlaSame{} of
+\kvAgrSlaTotal{} agreed and none was reversed; the \kvAgrSlaOneOnly{}
+significant on one version only were all under periodic load, and under bursts every HPA
+configuration had fewer violations than four fixed pods on both versions.
+No significant difference is not evidence of no difference: with margins
+fixed before the runs ($\pm2$ percentage points of violations, $\pm25$\,ms of
+p95 latency, $\pm10\%$ of pod-seconds; two one-sided Welch tests, Holm), the
+versions were shown equivalent in pod-seconds for \kvEqPodsShown{} of the
+\kvEqTests{} combinations, in p95 latency for \kvEqLatShown{} and in
+violations for \kvEqSlaShown{}. With ten runs per combination the version
+reversed none of the main findings, but differences of a few percentage
+points cannot be excluded.
+
 \section{An evaluation procedure for autoscaler configurations}
 \label{sec:framework}
 The experiments suggest a procedure that others can reuse with the framework
@@ -5536,7 +5602,7 @@ infrastructure as code, and a rerun on a second testbed.
 
 \paragraph{Answer to the research question}
 Within the setups studied (one CPU-bound service on two small clusters, a
-multi-tier application on one of them, one Kubernetes version), the answer
+multi-tier application on one of them, two Kubernetes versions), the answer
 has four parts. First, under bursts
 the HPA reduced SLA violations against four fixed pods sized for the average
 load on both testbeds with the closed-loop generator, at
@@ -5659,8 +5725,9 @@ perfect packing, on-demand prices and instant node start-up, not a measured
 bill. \emph{Statistical:} five runs detect only large
 effects; batches with three runs or fewer are exploratory; corrections across
 all comparisons leave \tbNSigHolmAll{} of testbed~B's \tbNComparisons{}
-comparisons significant. \emph{External:} two small clusters, one Kubernetes
-version (v1.37.0), one family of synthetic, stateless services and one
+comparisons significant. \emph{External:} two small clusters, two Kubernetes
+versions (v1.37.0, and v1.35.11 for the main experiment on testbed~B, which
+excludes a version effect only down to a few percentage points), one family of synthetic, stateless services and one
 multi-tier application (TeaStore, scaled at its front end and driven by
 Locust only), one trace, replica
 bounds of 2 to 10 and runs of 10 to 60\,minutes; the findings do not cover
@@ -5701,8 +5768,8 @@ fewest violations: whether the HPA helps depends on how the application's
 new pods behave. The
 significant differences held under a sensitivity analysis of the sessions
 and the arrival process, but they are bounded by the setup: one CPU-bound
-service and one multi-tier application, clusters of one and four nodes, replica bounds of 2 to 10 and one
-Kubernetes version. Future work should rescale the workloads to equal
+service and one multi-tier application, clusters of one and four nodes, replica bounds of 2 to 10 and two
+Kubernetes versions (v1.35.11 and v1.37.0). Future work should rescale the workloads to equal
 relative load across testbeds, use other load generators, test larger
 clusters, real node autoscaling, production traffic and tuned proactive
 controllers, and should be reproduced independently.

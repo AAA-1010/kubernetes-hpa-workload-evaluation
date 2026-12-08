@@ -473,3 +473,46 @@ coordinated-omission literature. Every point is answered in
 - Fix on the way: `analyze.py` used the plan's SLA (250 ms) instead of the
   configuration's (TeaStore 200 ms) in the 10 s time series only; run-level
   metrics already used the configuration's SLA. No published number changes.
+
+### Operator address changed; cluster b3 fetched (8-9 December)
+
+- About 21:20 PKT on 8 December the laptop's public IPv4 address changed, so
+  the SSH rule of clusters b2 and b3 (`admin_cidr`, the operator's /32) no
+  longer matched and the watchers saw no output for about two hours. The
+  runs on the clusters were not affected: queues, watchdog and collectors
+  run on the clusters themselves. 23:35 PKT: the two SSH rules were changed
+  to the new address with `aws ec2 modify-security-group-rules` (what
+  `testbed.py start` does with `terraform apply`); nothing else changed.
+- Cluster b3 (shard 2/3) finished its queue at 23:5x PKT; 225 finished runs
+  merged into `results/testbed_b/raw` and verified (every "done" line in the
+  run logs has its run directory and the same number of files), committed in
+  8f41ae9, cluster destroyed and workspace deleted (00:04 PKT, 9 December).
+- Cluster b2 (shard 1/3) is still running `r4_k6`; until it finishes, every
+  shared revision-4 batch lacks the repetitions r with r mod 3 = 1, so these
+  batches are analysed only after b2. The Kubernetes v1.35.11 batch is
+  complete (cluster b5) and is analysed now; its reference (aws_main plus the
+  bridge runs) gains bridge run 13 from b2.
+
+### Kubernetes v1.35.11: results (9 December)
+
+- `analysis/k8s_version.py` on all 1,113 runs (run metrics processed
+  separately with `HPA_RUNS`, as for TeaStore): the 120 v1.35.11 runs against
+  the same combinations on v1.37.0 (aws_main plus the bridge runs so far,
+  12 runs per combination; the bridge's run 13 comes from b2).
+- Release notes of v1.36.0 and v1.37.0 (official changelogs): no change to
+  the HPA's defaults (tolerance, 15 s period, 300 s scale-down window, CPU
+  initialisation period, readiness delay). Scale-to-zero is on by default in
+  v1.37 but needs minReplicas 0 and object or external metrics. v1.37 acts at
+  once on a newly created HPA (PR 138294), which happens before our load
+  starts (the runner waits until the HPA has read CPU), and defers a sync
+  until the controller has seen its own status write (PR 139025).
+- None of the 72 same-combination comparisons significant after Holm
+  (smallest adjusted p 0.054, Default's bursty p95). Violations differed by at
+  most 2.2 pp (HPA) and 1.1 pp (Fixed, no autoscaler); pod-seconds by at most
+  8%.
+- Main comparisons: 70 same, 0 opposite, 6 only v1.35, 9 only v1.37, 23
+  neither; violations 11 of 18 same, none reversed, the three significant on
+  one version only all under periodic load.
+- Equivalence statement `k8s` (margins fixed before the runs): shown for
+  pod-seconds in 9 of 12, p95 in 2 of 12, violations in 0 of 12. Reported as
+  "no finding reversed, differences of a few points not excluded".
