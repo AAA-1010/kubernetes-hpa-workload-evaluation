@@ -1,0 +1,67 @@
+{
+  "run_id": "balanced__periodic__r107",
+  "config": "balanced",
+  "workload": "periodic",
+  "rep": 107,
+  "order": 40,
+  "initial_replicas": 2,
+  "hpa_manifest": "k8s/hpa/balanced.yaml",
+  "base_manifest": "k8s/base/app.yaml",
+  "batch": "r4_k8s135",
+  "generator": "locust",
+  "endpoint": "/work",
+  "generator_env": {},
+  "scaler_env": {},
+  "cluster": "b5",
+  "testbed": "aws",
+  "web_container": {
+    "image": "hpa-web:1.1",
+    "env": [
+      {
+        "name": "WORK_ROUNDS",
+        "value": "10000"
+      }
+    ],
+    "resources": {
+      "limits": {
+        "cpu": "500m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "128Mi"
+      }
+    }
+  },
+  "watchers": {
+    "pods_watch": {
+      "events": 27,
+      "errors": 0
+    },
+    "endpoints_watch": {
+      "events": 11,
+      "errors": 0
+    }
+  },
+  "host_start": 1796662108.4546382,
+  "host_end": 1796662710.1330287,
+  "docker_minus_host_s": 0.0,
+  "locust_exit_code": 0,
+  "collector_errors": 0,
+  "max_sampling_gap_s": 5.0,
+  "on_mains_power_at_end": true,
+  "control_plane_restarts_before": {
+    "etcd-ip-10-42-1-10": 0,
+    "kube-apiserver-ip-10-42-1-10": 0,
+    "kube-controller-manager-ip-10-42-1-10": 0,
+    "kube-scheduler-ip-10-42-1-10": 0,
+    "metrics-server": 0
+  },
+  "control_plane_restarts_after": {
+    "etcd-ip-10-42-1-10": 0,
+    "kube-apiserver-ip-10-42-1-10": 0,
+    "kube-controller-manager-ip-10-42-1-10": 0,
+    "kube-scheduler-ip-10-42-1-10": 0,
+    "metrics-server": 0
+  }
+}
