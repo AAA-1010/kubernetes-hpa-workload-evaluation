@@ -1,0 +1,67 @@
+{
+  "run_id": "default__trace__r6",
+  "config": "default",
+  "workload": "trace",
+  "rep": 6,
+  "order": 33,
+  "initial_replicas": 2,
+  "hpa_manifest": "k8s/hpa/default.yaml",
+  "base_manifest": "k8s/base/app.yaml",
+  "batch": "r4_explore",
+  "generator": "locust",
+  "endpoint": "/work",
+  "generator_env": {},
+  "scaler_env": {},
+  "cluster": "default",
+  "testbed": "aws",
+  "web_container": {
+    "image": "hpa-web:1.1",
+    "env": [
+      {
+        "name": "WORK_ROUNDS",
+        "value": "10000"
+      }
+    ],
+    "resources": {
+      "limits": {
+        "cpu": "500m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "128Mi"
+      }
+    }
+  },
+  "watchers": {
+    "pods_watch": {
+      "events": 9,
+      "errors": 0
+    },
+    "endpoints_watch": {
+      "events": 3,
+      "errors": 0
+    }
+  },
+  "host_start": 1796677145.044312,
+  "host_end": 1796677746.3709335,
+  "docker_minus_host_s": 0.0,
+  "locust_exit_code": 0,
+  "collector_errors": 0,
+  "max_sampling_gap_s": 5.0,
+  "on_mains_power_at_end": true,
+  "control_plane_restarts_before": {
+    "etcd-ip-10-42-1-10": 0,
+    "kube-apiserver-ip-10-42-1-10": 0,
+    "kube-controller-manager-ip-10-42-1-10": 0,
+    "kube-scheduler-ip-10-42-1-10": 0,
+    "metrics-server": 0
+  },
+  "control_plane_restarts_after": {
+    "etcd-ip-10-42-1-10": 0,
+    "kube-apiserver-ip-10-42-1-10": 0,
+    "kube-controller-manager-ip-10-42-1-10": 0,
+    "kube-scheduler-ip-10-42-1-10": 0,
+    "metrics-server": 0
+  }
+}
