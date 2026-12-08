@@ -1,0 +1,61 @@
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     addToCart                                                                      17070   504(2.95%) |    838      16   19649    250 |   28.44        0.84
+POST     buy                                                                             3481    80(2.30%) |    422       6   19070     54 |    5.80        0.13
+GET      category                                                                       17080   391(2.29%) |    488       7   10084    100 |   28.45        0.65
+GET      home                                                                            6894   138(2.00%) |    330       3   10049     33 |   11.48        0.23
+GET      login                                                                           6894   135(1.96%) |    331       3   10010     33 |   11.48        0.22
+POST     loginAction                                                                     6904   172(2.49%) |    492       8   17476     78 |   11.50        0.29
+POST     logout                                                                          6896   166(2.41%) |    490       7   18856     63 |   11.49        0.28
+GET      product                                                                        17086   391(2.29%) |    680      13   15504    190 |   28.46        0.65
+GET      profile                                                                         6900   170(2.46%) |    467       6   19506     61 |   11.49        0.28
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     89205  2147(2.41%) |    564       3   19649     93 |  148.60        3.58
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     addToCart                                                                             250    500    680    830   1600   3600  10000  10000  15000  19000  20000  17070
+POST     buy                                                                                    54    100    160    220    530   1100  10000  10000  13000  19000  19000   3481
+GET      category                                                                              100    200    280    350    730   1500  10000  10000  10000  10000  10000  17080
+GET      home                                                                                   33     68     99    130    370    730  10000  10000  10000  10000  10000   6894
+GET      login                                                                                  33     68    100    130    370    700   8700  10000  10000  10000  10000   6894
+POST     loginAction                                                                            78    140    220    310    650   1400  10000  10000  14000  17000  17000   6904
+POST     logout                                                                                 63    120    210    320    710   1600  10000  10000  12000  19000  19000   6896
+GET      product                                                                               190    380    530    650   1300   2500  10000  10000  10000  15000  16000  17086
+GET      profile                                                                                61    110    190    290    630   1400  10000  10000  13000  20000  20000   6900
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             93    210    360    480    920   1900  10000  10000  12000  19000  20000  89205
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+162                POST addToCart: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+60                 POST loginAction: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+98                 GET category: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+215                POST addToCart: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+133                GET category: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+139                GET product: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+52                 POST logout: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+62                 POST loginAction: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+127                POST addToCart: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+40                 GET login: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+150                GET product: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+102                GET product: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+38                 GET login: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+70                 GET profile: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+18                 POST buy: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+45                 POST logout: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+57                 GET profile: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+50                 POST loginAction: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+69                 POST logout: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+24                 POST buy: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+57                 GET login: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+40                 GET home: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+52                 GET home: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+160                GET category: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+43                 GET profile: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+38                 POST buy: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+46                 GET home: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

@@ -423,3 +423,15 @@ coordinated-omission literature. Every point is answered in
   `r4_long` runs had changed four macros; they are added with their own
   analysis in the final pass). After both, `numbers.tex` differs from before
   only by the new `oc*` macros.
+
+### Cluster b4 (TeaStore) fetched (8 December)
+
+- Queue finished 14:01 UTC; `r4_ts` 60 of 60 runs done (the second pass
+  `r4_ts2` found nothing left). 120 finished TeaStore runs were added to
+  `results/testbed_b/raw/` (4 configurations x 3 workloads x 10; the shard
+  of each cluster is in the run names), each with `done.json`.
+- The VM's `results/testbed_b/ts_cal2_top.txt` is not the calibration-2
+  sample: its timestamps (20:13-20:56 UTC, 6 December) fall in the lost hour
+  before calibration 2 started (21:07 UTC), when no run was going. It is kept
+  as `clusters/b4/ts_idle_before_cal2_top.txt`; `clusters/b4/ts_cal2_top.txt`
+  stays the sample from `/home/ubuntu/ts_cal2_top.txt` committed in 3cbd661.

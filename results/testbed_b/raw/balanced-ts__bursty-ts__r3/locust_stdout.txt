@@ -1,0 +1,95 @@
+[2026-12-07 01:30:22,699] ip-10-42-1-20/ERROR/locust.user.task: 'NoneType' object has no attribute 'url'
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.11/site-packages/locust/user/task.py", line 340, in run
+    self.execute_next_task()
+  File "/opt/venv/lib/python3.11/site-packages/locust/user/task.py", line 373, in execute_next_task
+    self.execute_task(self._task_queue.popleft())
+  File "/opt/venv/lib/python3.11/site-packages/locust/user/task.py", line 490, in execute_task
+    task(self.user)
+  File "/work/workloads/locustfile.py", line 134, in work
+    self.teastore_step()
+  File "/work/workloads/locustfile.py", line 128, in teastore_step
+    self.client.request(method, self.base + TS + path, params=params, name=name,
+  File "/opt/venv/lib/python3.11/site-packages/locust/clients.py", line 196, in request
+    url = request_before_redirect.url  # type: ignore
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'url'
+
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     addToCart                                                                       9760   374(3.83%) |   1584       0   18923    690 |   16.24        0.62
+POST     buy                                                                             2024    89(4.40%) |    930       3   14570    120 |    3.37        0.15
+GET      category                                                                        9794   260(2.65%) |    930       2   10399    260 |   16.30        0.43
+GET      home                                                                            3889   106(2.73%) |    680       4   10028     93 |    6.47        0.18
+GET      login                                                                           3908   104(2.66%) |    678       4   10004     96 |    6.50        0.17
+POST     loginAction                                                                     3918   136(3.47%) |    980       8   17523    200 |    6.52        0.23
+POST     logout                                                                          3898   143(3.67%) |    990       1   19738    150 |    6.49        0.24
+GET      product                                                                         9797   297(3.03%) |   1280       0   10106    520 |   16.30        0.49
+GET      profile                                                                         3922   165(4.21%) |   1004       6   19958    140 |    6.53        0.27
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     50910  1674(3.29%) |   1098       0   19958    250 |   84.71        2.79
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     addToCart                                                                             690   1500   2100   2600   3900   6300  10000  10000  12000  19000  19000   9760
+POST     buy                                                                                   120    380    920   1200   2100   4100  10000  10000  11000  15000  15000   2024
+GET      category                                                                              260    600   1000   1300   2300   3700  10000  10000  10000  10000  10000   9794
+GET      home                                                                                   93    250    510    790   1500   2900  10000  10000  10000  10000  10000   3889
+GET      login                                                                                  96    250    550    770   1500   2800  10000  10000  10000  10000  10000   3908
+POST     loginAction                                                                           200    630   1100   1400   2300   3800  10000  10000  12000  18000  18000   3918
+POST     logout                                                                                150    500   1000   1400   2400   4100  10000  10000  16000  20000  20000   3898
+GET      product                                                                               520   1100   1600   2000   3200   4800  10000  10000  10000  10000  10000   9797
+GET      profile                                                                               140    450   1000   1300   2300   5000  10000  10000  15000  20000  20000   3922
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            250    790   1300   1600   2800   4600  10000  10000  11000  18000  20000  50910
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+79                 GET category: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+132                POST addToCart: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+28                 GET login: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+38                 GET login: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+91                 GET product: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+90                 GET product: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+105                POST addToCart: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+101                GET product: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+38                 GET login: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+95                 GET category: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+43                 GET profile: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+129                POST addToCart: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+53                 POST loginAction: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+32                 POST buy: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+56                 POST logout: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+74                 GET category: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+37                 POST logout: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+53                 GET profile: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+24                 POST loginAction: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+65                 GET profile: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+53                 POST loginAction: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+45                 GET home: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.11', port=30080): Read timed out. (read timeout=10)"))
+34                 GET home: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+32                 POST buy: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+22                 POST buy: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+25                 GET home: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.13', port=30080): Read timed out. (read timeout=10)"))
+47                 POST logout: ReadTimeout(ReadTimeoutError("HTTPConnectionPool(host='10.42.1.12', port=30080): Read timed out. (read timeout=10)"))
+1                  POST logout: RemoteDisconnected('Remote end closed connection without response')                    
+8                  GET category: RemoteDisconnected('Remote end closed connection without response')                   
+6                  POST addToCart: RemoteDisconnected('Remote end closed connection without response')                 
+1                  GET profile: RemoteDisconnected('Remote end closed connection without response')                    
+11                 GET product: RemoteDisconnected('Remote end closed connection without response')                    
+4                  POST loginAction: RemoteDisconnected('Remote end closed connection without response')               
+2                  GET home: RemoteDisconnected('Remote end closed connection without response')                       
+2                  POST buy: RemoteDisconnected('Remote end closed connection without response')                       
+2                  GET product: ConnectionResetError(104, 'Connection reset by peer')                                  
+2                  POST loginAction: ConnectionResetError(104, 'Connection reset by peer')                             
+3                  GET category: ConnectionResetError(104, 'Connection reset by peer')                                 
+3                  GET profile: ConnectionRefusedError(111, 'Connection refused')                                      
+2                  GET product: ConnectionRefusedError(111, 'Connection refused')                                      
+2                  POST addToCart: ConnectionRefusedError(111, 'Connection refused')                                   
+1                  POST buy: ConnectionRefusedError(111, 'Connection refused')                                         
+1                  GET category: ConnectionRefusedError(111, 'Connection refused')                                     
+2                  POST logout: ConnectionRefusedError(111, 'Connection refused')                                      
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+
