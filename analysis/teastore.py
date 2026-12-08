@@ -220,14 +220,16 @@ def fmt(x: float, d: int) -> str:
 def write_table(c: pd.DataFrame) -> None:
     cols = [("sla_violation_pct", 1), ("lat_p95_all_ms", 0), ("failure_pct", 2),
             ("pod_seconds", 0), ("offered_pct", 0), ("arrival_sync_pct", 0)]
-    lines = ["\\begin{tabular}{llrrrrrr}", "\\toprule",
-             "Workload & Configuration & Viol.\\ (\\%) & p95$^{*}$ (ms) & Failed (\\%) & "
-             "Pod-s & Offered (\\%) & Sync.\\ (\\%) \\\\"]
+    # Narrow enough for one column: units in the caption, workloads as row
+    # headings rather than a column of their own.
+    lines = ["\\begin{tabular}{lrrrrrr}", "\\toprule",
+             "Configuration & Viol. & p95$^{*}$ & Failed & Pod-s & Sent & Sync. \\\\"]
     for w in WORKLOADS:
         lines.append("\\midrule")
+        lines.append(f"\\multicolumn{{7}}{{l}}{{\\emph{{{w.capitalize()}}}}} \\\\")
         sub = c[c["workload"] == w]
         best = sub["sla_violation_pct"].min()
-        for i, cfg in enumerate(MAIN):
+        for cfg in MAIN:
             row = sub[sub["config"] == cfg].iloc[0]
             vals = []
             for m, dg in cols:
@@ -235,8 +237,7 @@ def write_table(c: pd.DataFrame) -> None:
                 if m == "sla_violation_pct" and row[m] == best:
                     s = f"\\textbf{{{s}}}"
                 vals.append(s)
-            label = w.capitalize() if i == 0 else ""
-            lines.append(f"{label} & {NAME[cfg]} & " + " & ".join(vals) + " \\\\")
+            lines.append(f"{NAME[cfg]} & " + " & ".join(vals) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (TABLES / "teastore.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
