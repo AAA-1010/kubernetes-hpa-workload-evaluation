@@ -185,7 +185,8 @@ def run_metrics(meta: dict, req: pd.DataFrame, cl: pd.DataFrame, plan: dict) -> 
     m["scale_down_actions"] = int((diffs < 0).sum())
     m["scaling_actions"] = m["scale_up_actions"] + m["scale_down_actions"]
 
-    onsets = plan["workloads"][meta["workload"]]["onsets_s"]
+    # Warm-up workloads (TeaStore, revision 4) have no onsets: one load phase from t = 0.
+    onsets = plan["workloads"][meta["workload"]].get("onsets_s", [0])
     bounds = onsets[1:] + [dur]
     scales = meta.get("hpa_manifest") or meta["config"].startswith("predictive")
     if not scales:  # fixed replica counts: nothing scales

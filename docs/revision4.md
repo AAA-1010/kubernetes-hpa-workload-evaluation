@@ -369,3 +369,57 @@ coordinated-omission literature. Every point is answered in
 - On a sixth cluster (b6, Kubernetes v1.37.0, c7i-flex.large as clusters
   1-3). The account's vCPU limit (64) allows one more cluster of five
   machines next to the five running.
+
+### Point 2: results (8 December)
+
+- Cluster 6 finished both batches at 17:03 PKT: 40 `r5_open_factorial` and
+  50 `r5_open_trace` runs, all valid. Fetched, committed and the cluster
+  destroyed. Clusters 5 (`r4_k8s135`, 120 runs) and 1 (default, 184
+  revision-4 runs) were fetched, committed and destroyed the same day.
+- The closed-loop trace twins of runs 4-10 (`r4_explore`) were spread over
+  clusters 1-3 by `--shard`. Clusters 2 and 3 were still running other
+  batches, so only those 25 run directories were copied from their load VMs
+  (`tar` under `nice -n 19 ionice -c3`, no compression, to leave the running
+  experiments undisturbed); the full fetch of clusters 2 and 3 follows when
+  they finish.
+- Analysis as fixed in advance, by `analysis/open_closed.py`. Until the final
+  re-analysis of all testbed-B runs, `results/testbed_b/processed/run_metrics.csv`
+  still holds the 342 runs of revision 2 (the testbed-B macros group runs by
+  configuration name and would otherwise mix the new batches in). The script
+  therefore reads a full re-processing of `results/testbed_b/raw` (769 runs,
+  `analyze.py` with `HPA_OUT` set to a scratch folder) through `HPA_RUNS`;
+  its outputs are `results/testbed_b/processed/open_closed_*.csv` and
+  `paper/tables/open_closed_{trace,factorial}.tex`. The final pass writes the
+  full re-processing to `processed/` and reruns the script without `HPA_RUNS`.
+- Validity: both generators offered the planned load (at least 100% of the
+  requests in every cell). Share of each second's requests in its busiest
+  100 ms: Locust 57% (trace) and 68% (factorial), open loop 11% and 10%.
+- The closed-loop factorial effects reproduce the published factorial table, panel (b),
+  exactly (target -8.1 pp, window +5.2 pp, +997 and -905 pod-seconds), so the
+  selection reads the same runs as the paper.
+- Trace: with Locust Fixed 1.6%, Responsive 3.1%, Predictive 3.9%,
+  Balanced 5.0%, Default 5.5% violations, 9 of 10 pairs significant (Welch,
+  Holm). With the open loop no run above 0.01%, p95* at most 8 ms (Locust
+  185-259 ms), 0 of 10 pairs significant. Pod-seconds still differ: Default
+  stayed at 2 pods (1200 pod-s) against 2400 for four fixed pods.
+- Factorial: mean violations per corner 7.9-23.4% with Locust, at most
+  0.07% in any open-loop run; 151 of the 155 violating requests left were
+  failed requests. Effects on violations: target -8.1 -> +0.02 pp, window
+  +5.2 -> +0.03 pp (difference between generators p < 0.001 for both, Holm).
+  Effects on pod-seconds kept their sign but shrank: target +997 -> +655,
+  window -905 -> -408 (both p < 0.001). Failed requests of the 60 s window:
+  +20.9 -> +7.6 per run (p < 0.001).
+- Reading: in both experiments the open loop did not reverse the ranking (as
+  on testbed A) but removed the violations and the differences in them (as in
+  the main experiment of testbed B). The effects of the settings on capacity
+  and the failed requests of a short window did not depend on the generator;
+  their effects on violations did. So the generator changes the advice (with
+  Locust a 50% target buys fewer violations; with the open loop it only adds
+  pods).
+- Two fixes made on the way, neither changing a published number:
+  `analyze.py` gives warm-up workloads (TeaStore, no `onsets_s`) a single
+  phase from t = 0 instead of crashing; `paper_numbers.py` computes the
+  long-run macros from `aws_long` only, the batch the text describes (the new
+  `r4_long` runs had changed four macros; they are added with their own
+  analysis in the final pass). After both, `numbers.tex` differs from before
+  only by the new `oc*` macros.

@@ -2392,6 +2392,96 @@
 \newcommand{\normRatioPct}{44}
 \newcommand{\normSteadyDemandA}{4.6}
 \newcommand{\normSteadyDemandB}{2.1}
+\newcommand{\ocFxClosedPairsN}{28}
+\newcommand{\ocFxClosedPairsSig}{10}
+\newcommand{\ocFxClosedPnfMax}{663}
+\newcommand{\ocFxClosedPnfMin}{341}
+\newcommand{\ocFxClosedSlaMax}{23.4}
+\newcommand{\ocFxClosedSlaMin}{7.9}
+\newcommand{\ocFxFailnDownClosed}{20.9}
+\newcommand{\ocFxFailnDownDiffP}{<0.001}
+\newcommand{\ocFxFailnDownOpen}{7.6}
+\newcommand{\ocFxFailnTargetClosed}{9.3}
+\newcommand{\ocFxFailnTargetDiffP}{=0.421}
+\newcommand{\ocFxFailnTargetDownClosed}{9.3}
+\newcommand{\ocFxFailnTargetDownDiffP}{=0.421}
+\newcommand{\ocFxFailnTargetDownOpen}{6.4}
+\newcommand{\ocFxFailnTargetOpen}{6.4}
+\newcommand{\ocFxGenN}{8}
+\newcommand{\ocFxGenSigSla}{8}
+\newcommand{\ocFxNClosed}{40}
+\newcommand{\ocFxNOpen}{40}
+\newcommand{\ocFxOfferedMin}{100}
+\newcommand{\ocFxOpenFailReqs}{151}
+\newcommand{\ocFxOpenPairsN}{28}
+\newcommand{\ocFxOpenPairsSig}{6}
+\newcommand{\ocFxOpenPnfMax}{8}
+\newcommand{\ocFxOpenSlaMaxRun}{0.07}
+\newcommand{\ocFxOpenViolReqs}{155}
+\newcommand{\ocFxPodsDownClosed}{$-$905}
+\newcommand{\ocFxPodsDownDiffP}{<0.001}
+\newcommand{\ocFxPodsDownOpen}{$-$408}
+\newcommand{\ocFxPodsTargetClosed}{997}
+\newcommand{\ocFxPodsTargetDiffP}{<0.001}
+\newcommand{\ocFxPodsTargetDownClosed}{$-$321}
+\newcommand{\ocFxPodsTargetDownDiffP}{=0.077}
+\newcommand{\ocFxPodsTargetDownOpen}{$-$182}
+\newcommand{\ocFxPodsTargetOpen}{655}
+\newcommand{\ocFxSlaDownClosed}{5.2}
+\newcommand{\ocFxSlaDownDiffP}{<0.001}
+\newcommand{\ocFxSlaDownOpen}{0.03}
+\newcommand{\ocFxSlaTargetClosed}{$-$8.1}
+\newcommand{\ocFxSlaTargetDiffP}{<0.001}
+\newcommand{\ocFxSlaTargetDownClosed}{0.7}
+\newcommand{\ocFxSlaTargetDownDiffP}{=1.000}
+\newcommand{\ocFxSlaTargetDownOpen}{0.02}
+\newcommand{\ocFxSlaTargetOpen}{0.02}
+\newcommand{\ocFxSyncClosed}{68}
+\newcommand{\ocFxSyncOpen}{10}
+\newcommand{\ocTrBalClosedMaxPods}{4}
+\newcommand{\ocTrBalClosedPods}{1{,}785}
+\newcommand{\ocTrBalClosedSla}{5.0}
+\newcommand{\ocTrBalOpenMaxPods}{3}
+\newcommand{\ocTrBalOpenPods}{1{,}456}
+\newcommand{\ocTrClosedPairsN}{10}
+\newcommand{\ocTrClosedPairsSig}{9}
+\newcommand{\ocTrClosedPnfMax}{259}
+\newcommand{\ocTrClosedPnfMin}{185}
+\newcommand{\ocTrClosedSlaMax}{5.5}
+\newcommand{\ocTrClosedSlaMin}{1.6}
+\newcommand{\ocTrDefaultClosedMaxPods}{3}
+\newcommand{\ocTrDefaultClosedPods}{1{,}751}
+\newcommand{\ocTrDefaultClosedSla}{5.5}
+\newcommand{\ocTrDefaultOpenMaxPods}{2}
+\newcommand{\ocTrDefaultOpenPods}{1{,}200}
+\newcommand{\ocTrFixedClosedMaxPods}{4}
+\newcommand{\ocTrFixedClosedPods}{2{,}400}
+\newcommand{\ocTrFixedClosedSla}{1.6}
+\newcommand{\ocTrFixedOpenMaxPods}{4}
+\newcommand{\ocTrFixedOpenPods}{2{,}400}
+\newcommand{\ocTrGenN}{5}
+\newcommand{\ocTrGenSigSla}{5}
+\newcommand{\ocTrNClosed}{50}
+\newcommand{\ocTrNOpen}{50}
+\newcommand{\ocTrOfferedMin}{100}
+\newcommand{\ocTrOpenFailReqs}{3}
+\newcommand{\ocTrOpenPairsN}{10}
+\newcommand{\ocTrOpenPairsSig}{0}
+\newcommand{\ocTrOpenPnfMax}{8}
+\newcommand{\ocTrOpenSlaMaxRun}{0.01}
+\newcommand{\ocTrOpenViolReqs}{5}
+\newcommand{\ocTrPredClosedMaxPods}{6}
+\newcommand{\ocTrPredClosedPods}{2{,}342}
+\newcommand{\ocTrPredClosedSla}{3.9}
+\newcommand{\ocTrPredOpenMaxPods}{4}
+\newcommand{\ocTrPredOpenPods}{1{,}778}
+\newcommand{\ocTrRespClosedMaxPods}{5}
+\newcommand{\ocTrRespClosedPods}{2{,}352}
+\newcommand{\ocTrRespClosedSla}{3.1}
+\newcommand{\ocTrRespOpenMaxPods}{3}
+\newcommand{\ocTrRespOpenPods}{1{,}769}
+\newcommand{\ocTrSyncClosed}{57}
+\newcommand{\ocTrSyncOpen}{11}
 \newcommand{\openLagMax}{567}
 \newcommand{\openLagNinetyNine}{1.7}
 \newcommand{\outsideMax}{5.2}
@@ -4030,7 +4120,9 @@ generator with the same schedule of requests per second
 (\mSlaFixedOpenBursty\% of requests for four fixed pods against
 \mSlaBalOpenBursty--\mSlaRespOpenBursty\% for the HPA); on the cloud testbed
 nearly all violations, and with them all differences between the
-configurations, disappeared with the open-loop generator. This confirms, for
+configurations, disappeared with the open-loop generator, in the main
+experiment, under a real web trace and in the factorial design, where the
+settings then changed only capacity and failed requests. This confirms, for
 HPA evaluation, the known contrast between open and closed system models and
 coordinated omission, in both directions: the closed loop hid an overload
 and also created bursts. Four fixed pods, the default HPA and a responsive
@@ -4090,7 +4182,9 @@ methodological, not a new autoscaler:
         the ranking of autoscaler configurations: with closed-loop users the
         HPA beat four fixed pods under bursts, with an open-loop generator
         and the same schedule of requests per second the order was reversed
-        on one testbed and the differences vanished on the other; we relate
+        on one testbed and the differences vanished on the other, also
+        under a real web trace and across the factorial design, where the
+        effects of the settings on violations vanished with them; we relate
         this to the known contrast between open and closed system models and
         to coordinated omission, and show that it decides the outcome of an
         HPA evaluation;
@@ -4508,9 +4602,14 @@ open-loop tools. Its own timing record shows that it kept to its schedule
 ran in \nOpenRuns{} bursty runs on testbed~A (two per main configuration)
 and with all main combinations on testbed~B (\tbNOpenRuns{} runs, five each);
 the factorial design, the baselines, the request types, the trace and the
-long runs took the remaining runs (Table~\ref{tab:extrab}). Batches with
+long runs took the remaining runs (Table~\ref{tab:extrab}). To test whether
+the generator's effect extends beyond the main experiment, the trace (ten
+runs per configuration) and the factorial design (five runs per corner) were
+also run with the open-loop generator, each against the same number of
+closed-loop runs (Section~\ref{sec:openb}). Batches with
 three runs or fewer (the I/O- and memory-bound requests, the slow start, the
-trace and the 60-minute runs) can show only large differences and are
+three trace runs of Table~\ref{tab:extrab} and the 60-minute runs) can show
+only large differences and are
 labelled \emph{exploratory} wherever they are reported. The calibration
 pilot and further tables (Figure~S1, Tables~S1--S9) are in the supplementary
 material in the repository.
@@ -4859,6 +4958,113 @@ and \robBPodsOpenSig{} of \robBPodsN{} differences in pod-seconds remained.
 A single synchronisation measure therefore does not capture the arrival
 process; only replacing the generator does.
 
+\paragraph{Trace and factorial design}
+To test whether this holds beyond the main experiment, we repeated two
+supplementary experiments with the open-loop generator: the NASA trace with
+five configurations (\ocTrNOpen{} runs) and the eight corners of the factorial
+design under bursty load (\ocFxNOpen{} runs). The design and the analysis
+were fixed before the first run, and each open-loop cell has a closed-loop
+twin with the same schedule of requests per second (\ocTrNClosed{} and
+\ocFxNClosed{} runs; Table~\ref{tab:openclosed}). Both generators offered the
+planned load (at least \ocTrOfferedMin\% of the requests in every cell), but
+Locust's arrivals were again synchronised: \ocTrSyncClosed\% (trace) and
+\ocFxSyncClosed\% (factorial) of each second's requests fell in its busiest
+100\,ms, against \ocTrSyncOpen\% and \ocFxSyncOpen\% with the open-loop
+generator.
+
+Under the trace, Locust ranked the configurations from Fixed
+(\ocTrFixedClosedSla\% violations) through Responsive
+(\ocTrRespClosedSla\%), Predictive (\ocTrPredClosedSla\%) and Balanced
+(\ocTrBalClosedSla\%) to Default (\ocTrDefaultClosedSla\%), and
+\ocTrClosedPairsSig{} of the \ocTrClosedPairsN{} differences between them
+were significant. With the open-loop generator no run exceeded
+\ocTrOpenSlaMaxRun\% violations, p95$^{*}$ was at most \ocTrOpenPnfMax\,ms
+(against \ocTrClosedPnfMin--\ocTrClosedPnfMax\,ms), and
+\ocTrOpenPairsSig{} of the \ocTrOpenPairsN{} differences in violations were
+significant. What remained was cost. Default never ran more than
+\ocTrDefaultOpenMaxPods{} pods (\ocTrDefaultOpenPods{} pod-seconds, half of
+the \ocTrFixedOpenPods{} of four fixed pods), while with Locust it scaled to
+\ocTrDefaultClosedMaxPods{}. So with Locust the HPA traded violations for
+pods against four fixed pods; with the open-loop generator it met the SLA
+equally well at a lower cost.
+
+In the factorial design, the mean violations per corner fell from
+\ocFxClosedSlaMin--\ocFxClosedSlaMax\% with Locust to at most
+\ocFxOpenSlaMaxRun\% in any open-loop run, and \ocFxOpenFailReqs{} of the
+\ocFxOpenViolReqs{} requests that still violated the SLA in the open-loop
+runs were failed requests. The two effects on violations found with Locust,
+\ocFxSlaTargetClosed{} points for the 50\% target and +\ocFxSlaDownClosed{}
+points for the 60\,s window (Table~\ref{tab:factorial}(b)), shrank to
++\ocFxSlaTargetOpen{} and +\ocFxSlaDownOpen{} points (difference between
+the generators $p\ocFxSlaTargetDiffP$ and $p\ocFxSlaDownDiffP$). The failed
+requests caused by the 60\,s window remained, though fewer
+(+\ocFxFailnDownOpen{} per run against +\ocFxFailnDownClosed{} with Locust,
+$p\ocFxFailnDownDiffP$). The effects on capacity kept their direction but
+were smaller: the 50\% target added \ocFxPodsTargetOpen{} pod-seconds
+(Locust: \ocFxPodsTargetClosed{}, $p\ocFxPodsTargetDiffP$) and the 60\,s
+window changed them by \ocFxPodsDownOpen{} (Locust: \ocFxPodsDownClosed{},
+$p\ocFxPodsDownDiffP$).
+
+In both experiments, therefore, the open-loop generator did not reverse the
+ranking, as it did on testbed~A; as in the main experiment of testbed~B, it
+removed the differences in violations that the closed loop had produced. It
+also changed the conclusion a reader would draw. With Locust, a 50\% target
+bought fewer violations with more pods and a short window traded violations
+for capacity. With the open-loop generator, the lower target bought nothing
+but cost pods, and the short window saved capacity at the price of failed
+requests only. The effects of the settings on violations depended on the
+generator; their effects on capacity and the failed requests of a short
+window did not.
+
+\begin{table}[!tb]
+\centering
+\caption{Closed-loop (Locust) against open-loop generator on testbed~B,
+same schedule of requests per second. (a)~NASA trace, mean over ten runs per
+configuration and generator; p95$^{*}$: failure-inclusive 95th percentile
+latency. (b)~Effects in the $2^3$ factorial design (bursty load, five runs
+per corner and generator), defined as in Table~\ref{tab:factorial};
+bold: significant effect within a generator ($p_\mathrm{Holm}<0.05$);
+$p_\mathrm{Holm}$: difference between the generators' effects, Holm-adjusted
+over the seven terms of each metric.}
+\label{tab:openclosed}
+\footnotesize
+{(a) NASA trace}\\[2pt]
+%% BEGIN GENERATED tables/open_closed_trace.tex
+% Generated by analysis/open_closed.py -- do not edit by hand.
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Viol. (\%)} & \multicolumn{2}{c}{p95$^{*}$ (ms)} & \multicolumn{2}{c}{Pod-s} \\
+Configuration & Closed & Open & Closed & Open & Closed & Open \\
+\midrule
+Fixed & 1.6 & 0.0 & 185 & 8 & 2400 & 2400 \\
+Default & 5.5 & 0.0 & 259 & 8 & 1751 & 1200 \\
+Responsive & 3.1 & 0.0 & 205 & 8 & 2352 & 1769 \\
+Balanced & 5.0 & 0.0 & 250 & 8 & 1785 & 1456 \\
+Predictive & 3.9 & 0.0 & 223 & 8 & 2342 & 1778 \\
+\bottomrule
+\end{tabular}
+%% END GENERATED tables/open_closed_trace.tex
+\\[6pt]
+{(b) Factorial design, bursty load}\\[2pt]
+%% BEGIN GENERATED tables/open_closed_factorial.tex
+% Generated by analysis/open_closed.py -- do not edit by hand.
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Violations (pp)} & \multicolumn{3}{c}{Pod-seconds} \\
+Term & Closed & Open & $p_{\mathrm{Holm}}$ & Closed & Open & $p_{\mathrm{Holm}}$ \\
+\midrule
+Target 50\% & \textbf{$-$8.13} & \textbf{0.02} & $<$0.001 & \textbf{997} & \textbf{655} & $<$0.001 \\
+Up 2 pods/15\,s & 0.72 & 0.00 & 1.000 & $-$57 & 39 & 0.364 \\
+Down window 60\,s & \textbf{5.24} & \textbf{0.03} & $<$0.001 & \textbf{$-$905} & \textbf{$-$408} & $<$0.001 \\
+Target $\times$ Up & $-$1.57 & $-$0.00 & 0.599 & $-$45 & $-$89 & 1.000 \\
+Target $\times$ Down & 0.70 & \textbf{0.02} & 1.000 & \textbf{$-$321} & \textbf{$-$182} & 0.077 \\
+Up $\times$ Down & $-$0.28 & 0.00 & 1.000 & $-$16 & 3 & 1.000 \\
+Three-way & $-$1.41 & $-$0.00 & 0.638 & 25 & 44 & 1.000 \\
+\bottomrule
+\end{tabular}
+%% END GENERATED tables/open_closed_factorial.tex
+\end{table}
+
 \begin{table}[!tb]
 \centering
 \caption{Supplementary experiments on testbed~B: mean over $n$ runs.
@@ -4940,7 +5146,10 @@ Unlike on testbed~A, a 50\% target lowered violations (effect
 window \emph{raised} violations (+\fxbSlaDown{} points, $p\fxbSlaDownP$),
 presumably because fewer pods were present when the next synchronised burst
 arrived, and target and window interacted: the short window saved more
-capacity and cost more failures when the target was low.
+capacity and cost more failures when the target was low. With the open-loop
+generator the effects on violations vanished, while those on capacity and
+the failed requests of the short window remained
+(Table~\ref{tab:openclosed}(b), Section~\ref{sec:openb}).
 
 \subsection{Baselines, request types, trace, long runs and cost}
 \label{sec:baselinesb}
@@ -4965,9 +5174,10 @@ also costs CPU, behaved like \texttt{/work}, and Responsive again had
 failed requests. The slow-starting application (three runs, exploratory)
 raised the violations of all HPA configurations, and Predictive's advantage was no longer significant
 ($p\pTbSlowAltBurstySlaPredSlowvsDefaultSlow$), since its 30\,s forecast was
-shorter than a pod's start-up. Under the NASA trace (three runs,
-exploratory) all configurations had few violations (at most
-\tbBalTraceSla\%), and in the 60-minute runs (two per configuration,
+shorter than a pod's start-up. Under the NASA trace all configurations had
+few violations with Locust (at most \ocTrClosedSlaMax\% over ten runs) and
+almost none with the open-loop generator (Section~\ref{sec:openb}), and in
+the 60-minute runs (two per configuration,
 exploratory) the violation rate of the second half hour differed from the first by at most
 \tbLongMaxHalfDiff{} points. Seven pods fit on a node, so configurations that
 stayed at or below seven pods cost the same single node, while Responsive's
@@ -5068,7 +5278,14 @@ HPA configurations on testbed~A), as coordinated omission predicts, but it
 also created load the schedule did not contain, because its users
 synchronised (four fixed pods). Second, an autoscaler reacts to the load it
 sees, so the generator changed not only the measurement but the system under
-test: how many pods ran, and which configuration ranked first. Here the closed-loop users synchronised,
+test: how many pods ran, and which configuration ranked first. The effect was
+not confined to the main experiment: under the NASA trace and across the
+factorial design, the open loop removed the violations and with them the
+effects of the CPU target and the scale-down window on violations, while
+their effects on capacity remained (Section~\ref{sec:openb}). A study
+driven by Locust would therefore recommend a low target to cut violations; a
+study driven by an open-loop generator would find that it only adds pods.
+Here the closed-loop users synchronised,
 on both testbeds and with the generator on its own machine, which raised
 latency at low CPU use by an order of magnitude; on testbed~B the violations
 it caused were nearly all the violations measured. Conversely, the
@@ -5159,7 +5376,11 @@ about the same capacity did no worse; the scale-down window set the capacity
 held between bursts, and a short window caused failed requests at pod
 termination, which a pre-stop delay removed. The load generator shaped the
 results on both testbeds, and on testbed~B nearly all violations
-disappeared with our open-loop generator. Other findings, such as which
+disappeared with our open-loop generator, in the main experiment, under the
+NASA trace and in every corner of the factorial design. With the open loop
+the settings still changed capacity and a short window still caused failed
+requests, but they no longer changed violations, so the generator changed
+not only the ranking but the advice a study would give. Other findings, such as which
 configuration did worst under steady load, depended on the testbed, where
 the same workloads were a lighter load because a request cost half as much
 CPU. On testbed~B a simple, untuned forecast-based controller helped under
