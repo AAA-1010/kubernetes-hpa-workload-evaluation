@@ -578,3 +578,15 @@ looked at. Script `analysis/generators.py`.
 - Equivalence: the pre-registered statement `k6` (k6 against even arrivals at
   the matched load) and `fixed8` (now including eight fixed pods at the
   matched load), from `equivalence.py`.
+
+### Forecast horizons: comparisons fixed before looking at the results
+
+Written before any result of r4_predictive was looked at. Added to the
+supplementary comparisons of `testbed_b.py` (each family one study, one
+workload and one metric, Holm; corrections over all supplementary comparisons
+as before): `predictive60`, the 60 s horizon against each main configuration
+and against the 30 s horizon, under each workload; `predictive90`, with the
+slow start, the 90 s horizon against Default and against the 30 s horizon
+(bursty). The 60 s horizon appears as its own row in the main table of
+testbed B, the 90 s horizon in the slow-start group of the supplementary
+table.

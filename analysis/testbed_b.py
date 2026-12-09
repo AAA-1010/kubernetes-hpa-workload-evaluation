@@ -138,6 +138,11 @@ def extra_comparisons(runs: pd.DataFrame) -> pd.DataFrame:
                    Default, and Responsive with graceful termination against
                    Responsive
       io, mem    : each HPA configuration against four fixed pods (bursty)
+      predictive60 : revision 4, the forecast-based controller with a 60 s
+                   horizon (r4_predictive) against each main configuration
+                   and against the 30 s horizon, per workload
+      predictive90 : revision 4, with the slow start, the 90 s horizon against
+                   Default and against the 30 s horizon (bursty)
     The 60-minute runs (two per configuration) and the trace runs (three per
     configuration) are reported descriptively only."""
     from stats import compare, family  # noqa: E402
@@ -147,9 +152,12 @@ def extra_comparisons(runs: pd.DataFrame) -> pd.DataFrame:
         plans.append(("fixed8", w, [("fixed8", c) for c in MAIN[1:]]))
         plans.append(("drain", w, [("responsive-drain", "responsive")]))
         plans.append(("open", w, [(f"{c}-open", c) for c in MAIN]))
+        plans.append(("predictive60", w, [("predictive-h60", c) for c in MAIN + ["predictive"]]))
     plans.append(("slow", "bursty", [(f"{c}-slow", c) for c in MAIN[1:]]))
     plans.append(("slow-alt", "bursty", [("predictive-slow", "default-slow"),
                                          ("responsive-drain-slow", "responsive-slow")]))
+    plans.append(("predictive90", "bursty", [("predictive-slow-h90", "default-slow"),
+                                             ("predictive-slow-h90", "predictive-slow")]))
     for ep in ("io", "mem"):
         plans.append((ep, "bursty", [(f"{c}-{ep}", f"fixed-{ep}") for c in MAIN[1:]]))
     main_b = runs[(runs["batch"] != "aws_main") | runs["config"].isin(MAIN)]
@@ -187,7 +195,7 @@ def fmt_mean_ci(x: pd.Series, digits: int, bold: bool = False) -> str:
 
 NAMES = {"fixed": "Fixed", "default": "Default", "responsive": "Responsive",
          "balanced": "Balanced", "predictive": "Predictive", "fixed8": "Fixed-8",
-         "responsive-drain": "Resp.\\ + drain"}
+         "responsive-drain": "Resp.\\ + drain", "predictive-h90": "Predictive, 90\\,s"}
 
 
 def nice(config: str) -> str:
@@ -251,7 +259,8 @@ def write_extra_table(b: pd.DataFrame) -> None:
         ("Memory-bound requests (bursty)", [(f"{c}-mem", "bursty") for c in MAIN]),
         ("Slow start, 30\\,s (bursty)", [(f"{c}-slow", "bursty") for c in
                                           ["default", "responsive", "balanced",
-                                           "responsive-drain", "predictive"]]),
+                                           "responsive-drain", "predictive",
+                                           "predictive-slow-h90"]]),
         ("NASA-HTTP trace", [(c, "trace") for c in MAIN + ["predictive"]]),
         ("60-minute bursty runs", [(c, "bursty-60") for c in MAIN]),
     ]

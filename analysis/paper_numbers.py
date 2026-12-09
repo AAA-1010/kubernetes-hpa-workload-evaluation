@@ -1089,7 +1089,8 @@ def testbed_b_numbers() -> None:
     # Supplementary comparisons: p-values (Holm within the family).
     ex = pd.read_csv(B_OUT / "comparisons_extra.csv")
     study_word = {"predictive": "Pred", "fixed8": "FixedEight", "drain": "Drain", "open": "Open",
-                  "slow": "Slow", "slow-alt": "SlowAlt", "io": "Io", "mem": "Mem"}
+                  "slow": "Slow", "slow-alt": "SlowAlt", "io": "Io", "mem": "Mem",
+                  "predictive60": "PredSixty", "predictive90": "PredNinety"}
     for _, r in ex.iterrows():
         short = B_METRIC[r["metric"]][0]
         name = (f"pTb{study_word[r['study']]}{B_WL[r['workload']]}{short}"
