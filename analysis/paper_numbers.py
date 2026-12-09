@@ -64,7 +64,7 @@ def put(name: str, value, digits: int = 1) -> None:
     elif value is None or (isinstance(value, float) and np.isnan(value)):
         text = "n/a"
     else:
-        v = float(value)
+        v = round(float(value), digits) + 0.0  # no "-0.0" after rounding
         text = f"{v:,.{digits}f}".replace(",", "{,}")
         if text.startswith("-"):
             text = "$-$" + text[1:]

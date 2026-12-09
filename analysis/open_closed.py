@@ -179,6 +179,7 @@ def factorial_by_generator(sel: pd.DataFrame) -> pd.DataFrame:
 
 
 def fmt(x: float, digits: int) -> str:
+    x = round(x, digits) + 0.0  # no "-0.00" after rounding
     return f"{x:.{digits}f}".replace("-", "$-$")
 
 

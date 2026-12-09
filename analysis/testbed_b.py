@@ -257,9 +257,9 @@ def write_extra_table(b: pd.DataFrame) -> None:
         ("Open-loop generator (bursty)", [(f"{c}-open", "bursty") for c in MAIN]),
         ("I/O-bound requests (bursty)", [(f"{c}-io", "bursty") for c in MAIN]),
         ("Memory-bound requests (bursty)", [(f"{c}-mem", "bursty") for c in MAIN]),
-        ("Slow start, 30\\,s (bursty)", [(f"{c}-slow", "bursty") for c in
-                                          ["default", "responsive", "balanced",
-                                           "responsive-drain", "predictive",
+        ("Slow start, 30\\,s (bursty)", [(c, "bursty") for c in
+                                          ["default-slow", "responsive-slow", "balanced-slow",
+                                           "responsive-drain-slow", "predictive-slow",
                                            "predictive-slow-h90"]]),
         ("NASA-HTTP trace", [(c, "trace") for c in MAIN + ["predictive"]]),
         ("60-minute bursty runs", [(c, "bursty-60") for c in MAIN]),
@@ -274,6 +274,7 @@ def write_extra_table(b: pd.DataFrame) -> None:
             x = b[(b["config"] == c) & (b["workload"] == w)]
             if c in MAIN and w in WORKLOADS:
                 x = x[x["batch"] == "aws_main"]
+            assert len(x), f"no runs for {c} / {w} in the supplementary table"
             xs.append(x)
         cols = [("sla_violation_pct", 1), ("lat_p95_all_ms", 0), ("failures", 1),
                 ("pod_seconds", 0)]

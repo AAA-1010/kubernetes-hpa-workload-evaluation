@@ -75,7 +75,8 @@ def fig_workloads(plan: dict) -> None:
     save(fig, "workloads")
 
 
-def fig_timeseries(ts: pd.DataFrame, column: str, ylabel: str, name: str, log: bool = False) -> None:
+def fig_timeseries(ts: pd.DataFrame, column: str, ylabel: str, name: str, log: bool = False,
+                   legend: bool = True) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 1.9), sharey=True)
     mean = ts.groupby(["workload", "config", "t"])[column].mean().reset_index()
     for ax, w in zip(axes, WORKLOADS):
@@ -89,15 +90,15 @@ def fig_timeseries(ts: pd.DataFrame, column: str, ylabel: str, name: str, log: b
         if log:
             ax.set_yscale("log")
             ax.axhline(SLA_MS, color=MUTED, linewidth=0.8, linestyle=(0, (1, 1.5)), zorder=1)
-            ax.set_yticks([20, 50, 100, 250, 500, 1000, 2000],
-                          ["20", "50", "100", "250", "500", "1000", "2000"])
+            ax.set_yticks([20, 100, 250, 1000], ["20", "100", "250", "1000"])
             ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     if log:
         axes[1].text(300, SLA_MS * 1.08, "SLA 250 ms", ha="center", va="bottom", fontsize=6,
                      color=MUTED)
     axes[0].set_ylabel(ylabel)
     fig.tight_layout()
-    top_legend(fig, axes[0])
+    if legend:
+        top_legend(fig, axes[0])
     save(fig, name)
 
 
@@ -185,7 +186,7 @@ def fig_lifecycle() -> None:
     axes[0].grid(axis="x", visible=False)
     # Only workloads in which Responsive terminated pods (none under steady load).
     series = [("responsive", COLOR["responsive"], "Responsive"),
-              ("responsive-drain", INK, "Responsive + pre-stop")]
+              ("responsive-drain", INK, "Responsive + drain")]
     rates = {}
     for cfg, _, _ in series:
         for w in WORKLOADS:
@@ -194,21 +195,28 @@ def fig_lifecycle() -> None:
                 rates[(cfg, w)] = s["failures"].sum() / s["terminations"].sum()
     shown = [w for w in WORKLOADS if ("responsive", w) in rates]
     x = np.arange(len(shown))
-    width = 0.3
+    width = 0.36
     for i, (cfg, color, label) in enumerate(series):
         vals = [rates.get((cfg, w), np.nan) for w in shown]
-        pos = x + (i - 0.5) * (width + 0.04)
-        axes[1].bar(pos, vals, width, color=color, label=label)
+        pos = x + (i - 0.5) * width
+        axes[1].bar(pos, vals, width, color=color, label=label, linewidth=0)
         for p, v in zip(pos, vals):
-            if np.isfinite(v):
-                axes[1].text(p, v + 0.05, f"{v:.1f}", ha="center", va="bottom", fontsize=6,
-                             color=INK)
+            if not np.isfinite(v):
+                continue
+            if v == 0:
+                # A zero-height bar is invisible: mark it on the axis.
+                axes[1].hlines(0, p - width * 0.45, p + width * 0.45, color=color,
+                               linewidth=1.6, zorder=3, clip_on=False)
+            axes[1].text(p, v + 0.04, "0" if v == 0 else f"{v:.1f}", ha="center",
+                         va="bottom", fontsize=6, color=INK)
     axes[1].set_xticks(x, [w.capitalize() for w in shown])
-    axes[1].set_xlim(-0.6, len(shown) - 0.4)
+    axes[1].set_xlim(-0.55, len(shown) - 0.45)
+    axes[1].tick_params(axis="x", length=0)
     axes[1].set_ylabel("Failed requests per\nterminated pod")
     axes[1].grid(axis="x", visible=False)
     top = max(rates.values()) if rates else 1.0
-    axes[1].set_ylim(0, top * 1.3)
+    axes[1].set_ylim(0, top * 1.25)
+    axes[1].set_yticks([0, 0.5, 1.0, 1.5])
     for ax, tag in zip(axes, "ab"):
         ax.set_title(f"({tag})", loc="left")
     fig.tight_layout(w_pad=1.0)
@@ -282,7 +290,8 @@ def main() -> None:
     summary = pd.read_csv(PROC / "summary.csv")
     ts = pd.read_csv(PROC / "timeseries.csv")
     fig_timeseries(ts, "pods_ready", "Ready pods", "replicas")
-    fig_timeseries(ts, "p95_ms", "p95 latency (ms)", "p95_timeseries", log=True)
+    # Shown under the ready-pods panel in one figure, which carries the legend.
+    fig_timeseries(ts, "p95_ms", "p95 latency (ms)", "p95_timeseries", log=True, legend=False)
     fig_bars(summary)
     fig_tradeoff(runs)
     fig_lifecycle()

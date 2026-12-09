@@ -483,7 +483,7 @@
 \newcommand{\gPnfAllBalvsDefaultBursty}{0.4}
 \newcommand{\gPnfAllBalvsDefaultPeriodic}{$-$0.5}
 \newcommand{\gPnfAllBalvsDefaultSteady}{$-$0.1}
-\newcommand{\gPnfAllBalvsFixedBursty}{$-$0.0}
+\newcommand{\gPnfAllBalvsFixedBursty}{0.0}
 \newcommand{\gPnfAllBalvsFixedPeriodic}{$-$1.1}
 \newcommand{\gPnfAllBalvsFixedSteady}{$-$1.1}
 \newcommand{\gPnfAllBalvsRespBursty}{$-$0.2}
@@ -501,7 +501,7 @@
 \newcommand{\gPnfBalvsDefaultBursty}{0.4}
 \newcommand{\gPnfBalvsDefaultPeriodic}{$-$0.5}
 \newcommand{\gPnfBalvsDefaultSteady}{$-$0.1}
-\newcommand{\gPnfBalvsFixedBursty}{$-$0.0}
+\newcommand{\gPnfBalvsFixedBursty}{0.0}
 \newcommand{\gPnfBalvsFixedPeriodic}{$-$1.1}
 \newcommand{\gPnfBalvsFixedSteady}{$-$1.1}
 \newcommand{\gPnfBalvsRespBursty}{$-$0.2}
@@ -2443,10 +2443,10 @@
 \newcommand{\loDelayTargetFiftyBursty}{$-$3}
 \newcommand{\loDelayTargetSixtyFiveBursty}{2}
 \newcommand{\loDelayUpTwoBursty}{$-$1}
-\newcommand{\loFailBalBursty}{$-$0.00}
+\newcommand{\loFailBalBursty}{0.00}
 \newcommand{\loFailBalOpenBursty}{$-$0.02}
-\newcommand{\loFailBalPeriodic}{$-$0.00}
-\newcommand{\loFailBalSteady}{$-$0.00}
+\newcommand{\loFailBalPeriodic}{0.00}
+\newcommand{\loFailBalSteady}{0.00}
 \newcommand{\loFailDefaultBursty}{0.00}
 \newcommand{\loFailDefaultOpenBursty}{$-$118.13}
 \newcommand{\loFailDefaultPeriodic}{0.00}
@@ -6054,7 +6054,7 @@ A & Failed (pp) & 5 & 2.02 & 0.0185 & 6/18 & 5 & 9 (14) \\
 A & Pod-seconds & 5 & 2.02 & 588 & 11/18 & 2 & 12 (18) \\
 B & Violations (pp) & 10 & 1.33 & 2.23 & 13/18 & 2 & 18 (28) \\
 B & p95 (ms) & 10 & 1.33 & 27.4 & 13/18 & 2 & 12 (18) \\
-B & Failed (pp) & 10 & 1.33 & 0.0015 & 8/18 & 2 & 22 (34) \\
+B & Failed (pp) & 10 & 1.33 & 0.00150 & 8/18 & 2 & 22 (34) \\
 B & Pod-seconds & 10 & 1.33 & 142 & 17/18 & 0 & -- \\
 \bottomrule
 \end{tabular}
@@ -6076,10 +6076,10 @@ configuration that would detect the observed difference with 80\% power
 \toprule
 Bed & Workload & Comparison & Metric & Diff. & $d$ & MDE & $n_{80}$ (Holm) \\
 \midrule
-A & bursty & Fixed vs Balanced & Failed (pp) & +0.0074 & 1.51 & 0.00992 & 8 (13) \\
-A & bursty & Default vs Balanced & Failed (pp) & +0.0074 & 1.51 & 0.00992 & 8 (13) \\
-A & periodic & Fixed vs Balanced & Failed (pp) & +0.0024 & 1.41 & 0.00344 & 9 (14) \\
-A & periodic & Default vs Balanced & Failed (pp) & +0.0024 & 1.41 & 0.00344 & 9 (14) \\
+A & bursty & Fixed vs Balanced & Failed (pp) & +0.00740 & 1.51 & 0.00992 & 8 (13) \\
+A & bursty & Default vs Balanced & Failed (pp) & +0.00740 & 1.51 & 0.00992 & 8 (13) \\
+A & periodic & Fixed vs Balanced & Failed (pp) & +0.00240 & 1.41 & 0.00344 & 9 (14) \\
+A & periodic & Default vs Balanced & Failed (pp) & +0.00240 & 1.41 & 0.00344 & 9 (14) \\
 A & steady & Fixed vs Balanced & Failed (pp) & +0.00144 & 0.95 & 0.00306 & 19 (29) \\
 A & periodic & Fixed vs Default & p95 (ms) & $-$437 & 0.80 & 1103 & 26 (40) \\
 A & periodic & Fixed vs Balanced & p95 (ms) & $-$625 & 1.23 & 1029 & 12 (18) \\
@@ -6090,22 +6090,22 @@ A & steady & Default vs Responsive & p95 (ms) & $-$134 & 1.99 & 136 & 6 (8) \\
 A & periodic & Responsive vs Balanced & Pod-seconds & +312 & 1.26 & 501 & 12 (18) \\
 A & steady & Default vs Responsive & Pod-seconds & +921 & 1.19 & 1567 & 13 (19) \\
 A & bursty & Fixed vs Balanced & Violations (pp) & $-$11.2 & 1.99 & 11.3 & 6 (8) \\
-A & bursty & Default vs Responsive & Violations (pp) & $-$9 & 1.20 & 15.2 & 13 (19) \\
+A & bursty & Default vs Responsive & Violations (pp) & $-$9.00 & 1.20 & 15.2 & 13 (19) \\
 A & bursty & Responsive vs Balanced & Violations (pp) & +11.4 & 1.47 & 15.6 & 9 (13) \\
 A & periodic & Fixed vs Default & Violations (pp) & $-$15.7 & 1.21 & 26.1 & 12 (19) \\
 A & periodic & Fixed vs Responsive & Violations (pp) & $-$10.9 & 0.82 & 26.9 & 25 (38) \\
 A & periodic & Fixed vs Balanced & Violations (pp) & $-$18.5 & 1.45 & 25.8 & 9 (14) \\
-A & periodic & Responsive vs Balanced & Violations (pp) & $-$7.6 & 1.06 & 14.5 & 16 (24) \\
-A & steady & Fixed vs Default & Violations (pp) & $-$17 & 1.18 & 29 & 13 (20) \\
-A & steady & Fixed vs Responsive & Violations (pp) & $-$23 & 1.87 & 24.9 & 6 (9) \\
+A & periodic & Responsive vs Balanced & Violations (pp) & $-$7.60 & 1.06 & 14.5 & 16 (24) \\
+A & steady & Fixed vs Default & Violations (pp) & $-$17.0 & 1.18 & 29.0 & 13 (20) \\
+A & steady & Fixed vs Responsive & Violations (pp) & $-$23.0 & 1.87 & 24.9 & 6 (9) \\
 A & steady & Fixed vs Balanced & Violations (pp) & $-$20.8 & 1.63 & 25.9 & 8 (11) \\
-A & steady & Default vs Responsive & Violations (pp) & $-$6.05 & 0.81 & 15 & 25 (39) \\
-B & bursty & Fixed vs Balanced & Failed (pp) & +0.000997 & 0.88 & 0.0015 & 22 (34) \\
-B & bursty & Default vs Balanced & Failed (pp) & +0.000997 & 0.88 & 0.0015 & 22 (34) \\
+A & steady & Default vs Responsive & Violations (pp) & $-$6.05 & 0.81 & 15.0 & 25 (39) \\
+B & bursty & Fixed vs Balanced & Failed (pp) & +0.000997 & 0.88 & 0.00150 & 22 (34) \\
+B & bursty & Default vs Balanced & Failed (pp) & +0.000997 & 0.88 & 0.00150 & 22 (34) \\
 B & bursty & Default vs Responsive & p95 (ms) & +103 & 1.28 & 107 & 11 (17) \\
 B & bursty & Responsive vs Balanced & p95 (ms) & $-$106 & 1.23 & 114 & 12 (18) \\
 B & bursty & Default vs Responsive & Violations (pp) & $-$1.83 & 0.90 & 2.69 & 21 (32) \\
-B & periodic & Responsive vs Balanced & Violations (pp) & +1.32 & 1.03 & 1.7 & 16 (25) \\
+B & periodic & Responsive vs Balanced & Violations (pp) & +1.32 & 1.03 & 1.70 & 16 (25) \\
 \bottomrule
 \end{tabular}
 %% END GENERATED tables/power_large.tex
@@ -6137,8 +6137,8 @@ Statement & Bed & Metric & Margin & Tests & Shown & Max.\ bound/margin \\
 \midrule
 Fixed-8 not worse than HPA & A & Violations & $\pm$2 pp & 9 & 0 & 20.88 \\
 Fixed-8 not worse than HPA & A & p95 & $\pm$25 ms & 9 & 2 & 91.00 \\
-Fixed-8 not worse than HPA & B & Violations & $\pm$2 pp & 9 & 9 & -2.93 \\
-Fixed-8 not worse than HPA & B & p95 & $\pm$25 ms & 9 & 9 & -3.99 \\
+Fixed-8 not worse than HPA & B & Violations & $\pm$2 pp & 9 & 9 & $-$2.93 \\
+Fixed-8 not worse than HPA & B & p95 & $\pm$25 ms & 9 & 9 & $-$3.99 \\
 Fixed-8 not worse than HPA, matched load & B & Violations & $\pm$2 pp & 9 & 0 & 14.01 \\
 Fixed-8 not worse than HPA, matched load & B & p95 & $\pm$25 ms & 9 & 4 & 12.18 \\
 Pre-stop delay: no change & A & Pod-seconds & $\pm$10\% & 3 & 1 & 1.67 \\

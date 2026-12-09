@@ -214,7 +214,7 @@ def halves(run_ids: list[str], plan: dict) -> pd.DataFrame:
 
 
 def fmt(x: float, d: int) -> str:
-    return "--" if pd.isna(x) else f"{x:,.{d}f}"
+    return "--" if pd.isna(x) else f"{x:.{d}f}"  # no thousands separator, as in the other tables
 
 
 def write_table(c: pd.DataFrame) -> None:

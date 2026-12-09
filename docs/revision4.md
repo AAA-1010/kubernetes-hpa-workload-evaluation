@@ -687,3 +687,31 @@ restored to commit d3991962) and `paper/build.py` no longer regenerates them.
 `paper/response_R6.tex` answers every comment of R1 to R5 in one place,
 grouped by topic, with an index of all comments, and describes the manuscript
 as it is now, saying where an earlier answer was superseded.
+
+## Page-by-page quality audit (10 December)
+
+Every page of the article (18), the supplement (6) and R6 (8) was inspected
+in the compiled PDF. Fixed:
+
+- Figure 5(b): bars of a workload now adjacent, zero bars marked on the
+  axis and labelled 0, legend above the panels, name "Responsive + drain" as
+  in the text; the steady workload is left out because Responsive terminated
+  no pod there (caption says so).
+- All figures: gridlines behind the data; Figure 3(b) shows the 250 ms SLA
+  line with plain tick labels and no second legend; Figure 6(a) legend in two
+  rows; trade-off panels start at 0; calibration legend clear of the lines.
+- Table VIII: the "Predictive, 90 s" slow-start row showed n = 0 and "nan"
+  because `testbed_b.py` appended "-slow" to a name that already had it.
+  The row now shows its 10 runs (17.3 %, as the text already said), and the
+  script refuses to write a row without runs.
+- Negative zeros ("-0.00", "-0.0") removed from Table VII(b) and five macros
+  (`paper_numbers.py`, `open_closed.py`); minus signs in Table S12; three
+  significant digits throughout Table S11; no thousands separators in
+  Table IX, as in the other tables.
+- Table I: ragged-right columns (no stretched word gaps), space between rows.
+- References: capitals protected (Kubernetes, ARIMA, QoS, IaaS, CPU, PEAS,
+  Docker, NASA Kennedy Space Center, Florida, ...); page ranges with "--".
+- TeaStore text: "250 millicores" instead of "250 m"; one overfull line in R6.
+
+Not changed, for the supervisor to decide: the abstract has about 430 words,
+above the usual journal limits (about 200 to 250 words).

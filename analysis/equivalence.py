@@ -156,8 +156,9 @@ def write_table(res: pd.DataFrame) -> None:
         mtxt = f"$\\pm${size:g} {UNIT[m]}" if kind == "abs" else f"$\\pm${size * 100:g}\\%"
         worst = g.apply(lambda r: max(abs(r["ci90_lo"]), abs(r["ci90_hi"])) / r["margin"]
                         if g["kind"].iloc[0] == "equiv" else r["ci90_hi"] / r["margin"], axis=1)
+        bound = f"{round(worst.max(), 2) + 0.0:.2f}".replace("-", "$-$")
         lines.append(f"{grp} & {bed} & {LABEL[m]} & {mtxt} & {len(g)} & {int(g['shown'].sum())} & "
-                     f"{worst.max():.2f} \\\\")
+                     f"{bound} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     OUT_TEX.parent.mkdir(parents=True, exist_ok=True)
     OUT_TEX.write_text("\n".join(lines) + "\n", encoding="utf-8")

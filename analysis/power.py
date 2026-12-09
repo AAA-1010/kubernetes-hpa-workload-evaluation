@@ -104,7 +104,8 @@ def analyse() -> pd.DataFrame:
 
 def num(x: float, signed: bool = False) -> str:
     """Three significant digits, but no exponent for values of 100 or more."""
-    spec = ("+" if signed else "") + (".0f" if abs(x) >= 100 else ".3g")
+    # "#" keeps trailing zeros, so every value shows three significant digits.
+    spec = ("+" if signed else "") + (".0f" if abs(x) >= 100 else "#.3g")
     return format(x, spec)
 
 
