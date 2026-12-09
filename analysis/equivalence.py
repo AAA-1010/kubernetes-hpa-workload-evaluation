@@ -33,6 +33,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from batches import study_runs  # noqa: E402
 from stats_util import holm, tost  # noqa: E402
 
 REPO = HERE.parent
@@ -98,6 +99,8 @@ def select(df: pd.DataFrame, spec: str, workload: str) -> pd.DataFrame:
     sel = df[(df["config"] == config) & (df["workload"] == workload)]
     if batches:
         sel = sel[sel["batch"].isin(batches.split("+"))]
+    else:
+        sel = study_runs(sel)
     return sel
 
 

@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from batches import study_runs  # noqa: E402
 from stats import MAIN, global_corrections, main_comparisons  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -110,7 +111,7 @@ def main() -> None:
     print(m.groupby(["metric", "agreement"]).size().unstack(fill_value=0).to_string())
     print(cpr.round(2).to_string(index=False))
 
-    all_b = pd.read_csv(B_DIR / "run_metrics.csv")
+    all_b = study_runs(pd.read_csv(B_DIR / "run_metrics.csv"))
     extra = extra_comparisons(all_b)
     extra.to_csv(B_DIR / "comparisons_extra.csv", index=False)
     print(extra[["study", "workload", "a", "b", "metric", "mean_a", "mean_b", "p_welch_holm"]]

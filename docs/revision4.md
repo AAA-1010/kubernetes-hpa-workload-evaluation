@@ -516,3 +516,65 @@ coordinated-omission literature. Every point is answered in
 - Equivalence statement `k8s` (margins fixed before the runs): shown for
   pod-seconds in 9 of 12, p95 in 2 of 12, violations in 0 of 12. Reported as
   "no finding reversed, differences of a few points not excluded".
+
+## Final pass (9 December)
+
+### Cluster b2 fetched; all clusters gone
+
+- Queue of b2 finished 03:18 UTC. The AWS login had expired, so the watcher
+  stopped before fetching (as designed); after the operator's login at
+  06:43 UTC it fetched, verified and pushed the runs (b7186e2b) and destroyed
+  the cluster and its workspace. No instance remains in the account.
+- Testbed B now holds 1,377 run directories. Every revision-4 and -5 batch is
+  complete as planned (r4_eq 120, r4_eq_open 120, r4_k6 120, r4_poisson 60,
+  r4_explore 126, r4_long 12, r4_predictive 40, r4_equiv 60, r4_bridge 36,
+  r4_k8s135 120, r4_ts + r4_ts2 120 finished, r5_open_trace 50,
+  r5_open_factorial 40) plus 14 pilot and calibration runs.
+
+### Run selection fixed before the final analysis
+
+Several scripts select testbed-B runs by configuration and workload only.
+With all batches in one `run_metrics.csv` they would have pooled the pilots,
+the bridge runs (11-13) and the v1.35.11 runs into the main configurations,
+and `factorial.py` would have pooled the open-loop corners with the
+closed-loop ones. New `analysis/batches.py` (`study_runs`) drops the pilots
+and calibrations and the two batches analysed in their own scripts
+(`r4_bridge`, `r4_k8s135`); used by `testbed_b.py`, `factorial.py`,
+`paper_numbers.py` and, for references without a named batch,
+`equivalence.py`. `factorial.py` also keeps Locust runs only. The batches
+planned as further repetitions are still pooled (r4_explore runs 4-10, r4_long
+runs 3-5, r4_equiv runs 6-10). `tbNRuns` now counts the first campaign
+(aws_*), as the text describes it. The half-hour drift check includes r4_long.
+
+### Generators and matched load: analysis fixed before looking at the results
+
+Written before any result of r4_eq, r4_eq_open, r4_k6 or r4_poisson was
+looked at. Script `analysis/generators.py`.
+
+- Cells: the four main configurations under the three workloads, at two
+  loads (original: steady, bursty, periodic; matched: the -eq workloads) and
+  with four generators: Locust (closed loop; aws_main and r4_eq, ten runs),
+  our open-loop generator with even arrivals (aws_open and r4_eq_open, five),
+  the same with Poisson arrivals (r4_poisson and r4_eq_open, five) and k6
+  (r4_k6, five). Pilots excluded.
+- Validity: offered load (share of the planned requests sent) and arrival
+  synchronisation per generator and load; the open-loop generator's lag
+  behind its schedule; for k6, whether it sent every planned request.
+- Major 1 (matched load): the relative load in pods' worth of requested CPU
+  computed as in `normalise.py` from the r4_eq runs, against testbed A's; the
+  main comparisons (six pairs per workload and metric, Welch, Holm within the
+  family of six) on r4_eq; their agreement with testbed A classified as in
+  `testbed_b.py` (same / opposite / only A / only B / neither) and set
+  against the agreement at the original load.
+- Major 3 (generators): per load and generator, the same main comparisons on
+  violations, p95* and pod-seconds. For each open-loop generator against
+  Locust, and for Poisson against even arrivals and k6 against even
+  arrivals, the comparisons are classified in the same way (same / opposite
+  / significant with one generator only / neither). The question is whether
+  the open-loop generators agree with each other and how each differs from
+  Locust; in particular whether at the matched load Locust's ranking is
+  reversed (as on testbed A) or its differences removed (as at testbed B's
+  original load).
+- Equivalence: the pre-registered statement `k6` (k6 against even arrivals at
+  the matched load) and `fixed8` (now including eight fixed pods at the
+  matched load), from `equivalence.py`.

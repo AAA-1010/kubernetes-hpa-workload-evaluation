@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from batches import study_runs  # noqa: E402
 from stats_util import mean_ci95, min_detectable_d  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -931,7 +932,8 @@ def robustness_numbers() -> None:
 B_OUT = REPO / "results" / "testbed_b" / "processed"
 B_CFG = {"fixed": "Fixed", "default": "Default", "responsive": "Resp", "balanced": "Bal",
          "predictive": "Pred", "fixed8": "FixedEight", "responsive-drain": "Drain",
-         "responsive-drain-slow": "DrainSlow", "predictive-slow": "PredSlow"}
+         "responsive-drain-slow": "DrainSlow", "predictive-slow": "PredSlow",
+         "predictive-h60": "PredSixty", "predictive-slow-h90": "PredSlowNinety"}
 B_WL = {"steady": "Steady", "bursty": "Bursty", "periodic": "Periodic", "trace": "Trace",
         "bursty-60": "Long"}
 B_METRIC = {"sla_violation_pct": ("Sla", 1), "lat_p95_all_ms": ("PnfAll", 0),
@@ -957,8 +959,11 @@ def testbed_b_numbers() -> None:
     analyze.py, factorial.py and testbed_b.py run with the testbed-B paths."""
     if not (B_OUT / "run_metrics.csv").exists():
         return
-    runs = pd.read_csv(B_OUT / "run_metrics.csv")
-    put("tbNRuns", len(runs), 0)
+    runs_all = pd.read_csv(B_OUT / "run_metrics.csv")
+    # tbNRuns: the first campaign on testbed B (batches aws_*, 29 November to
+    # 2 December 2026); the revision-4 and -5 batches have their own counts.
+    put("tbNRuns", int(runs_all["batch"].str.startswith("aws_").sum()), 0)
+    runs = study_runs(runs_all)
     for batch, word in (("aws_main", "Main"), ("aws_open", "Open"), ("aws_factorial", "Fx"),
                         ("aws_baselines", "Base"), ("aws_workloads", "Work"),
                         ("aws_trace", "Trace"), ("aws_long", "Long")):
@@ -981,6 +986,10 @@ def testbed_b_numbers() -> None:
     # Means per configuration and workload (main configurations: aws_main only).
     for (config, workload), g in runs.groupby(["config", "workload"]):
         if config.startswith("fx-") or workload not in B_WL:
+            continue
+        # Other generators (k6, open loop at other arrivals) are reported by
+        # generators.py; their configurations have no tb macro.
+        if config.endswith(("-k6", "-open-even", "-open-poisson")):
             continue
         if config in MAIN and workload in WORKLOADS:
             g = g[g["batch"] == "aws_main"]
@@ -1057,9 +1066,9 @@ def testbed_b_numbers() -> None:
     # half hour of each 60-minute run, to show drift.
     halves = []
     for d in sorted((REPO / "results" / "testbed_b" / "raw").glob("*__bursty-60__*")):
-        # The batch named in the text only (aws_long); the revision-4 long
-        # runs (r4_long) are added with their own analysis.
-        if json.loads((d / "meta.json").read_text(encoding="utf-8")).get("batch") != "aws_long":
+        # Runs 1-2 (aws_long) and runs 3-5 (r4_long, revision 4).
+        if json.loads((d / "meta.json").read_text(encoding="utf-8")).get("batch") not in (
+                "aws_long", "r4_long"):
             continue
         req = pd.read_csv(d / "requests.csv", usecols=["start_ts", "latency_ms", "success"])
         t = req["start_ts"] - float((d / "requests.csv.start").read_text().strip())

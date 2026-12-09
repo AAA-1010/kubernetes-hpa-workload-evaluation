@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from batches import study_runs  # noqa: E402
 from stats_util import holm, permutation_p, t_sf2, welch  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -77,8 +78,11 @@ def fit(df: pd.DataFrame, metric: str) -> list[dict]:
 
 
 def main() -> None:
-    runs = pd.read_csv(OUT / "run_metrics.csv")
-    fx = runs[runs["config"].str.startswith("fx-") & (runs["workload"] == "bursty")].copy()
+    runs = study_runs(pd.read_csv(OUT / "run_metrics.csv"))
+    # Closed loop (Locust) only: the open-loop corners (r5_open_factorial,
+    # "-open-even") are analysed by open_closed.py.
+    fx = runs[runs["config"].str.startswith("fx-") & (runs["workload"] == "bursty")
+              & (runs["generator"] == "locust")].copy()
     if fx.empty:
         sys.exit("no factorial runs (fx-*) in run_metrics.csv")
     for k, v in fx["config"].map(coded).apply(pd.Series).items():
