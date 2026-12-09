@@ -590,3 +590,91 @@ slow start, the 90 s horizon against Default and against the 30 s horizon
 (bursty). The 60 s horizon appears as its own row in the main table of
 testbed B, the 90 s horizon in the slow-start group of the supplementary
 table.
+
+### Generators and matched load: results (9 December)
+
+`analysis/generators.py` on the full re-processing (1,377 runs). Every cell
+has the planned number of runs (ten for Locust, five otherwise).
+
+- Validity: our open-loop generator and k6 sent at least 99% of the planned
+  requests in every run (even arrivals 100%); 99% of the open-loop requests
+  left within 0.5 ms of their schedule (at most 32 ms late at the matched
+  load). Locust sent 99.5-100% at the original load but only 86.5-100% at
+  the matched load (closed loop: users wait for slow answers). Share of each
+  second's requests in its busiest 100 ms: Locust 80% (original) and 42%
+  (matched), even 10%, Poisson 15-18%, k6 10-11%.
+- Relative load: at the matched load testbed B needed 4.6 pods' worth of CPU
+  under steady load (testbed A 4.6), 8.5 at the burst peak (A 8.8) and 8.7 at
+  the periodic peak (A 8.3); four fixed pods used 112%, 74% and 113% of their
+  CPU request (A 103%, 70%, 100%). The scaling reached testbed A's relative
+  load.
+- Agreement with testbed A (108 main comparisons): original load 16 same,
+  3 opposite, 3 only A, 60 only B (24 with the sign changed), 26 neither;
+  matched load 20 same, 0 opposite, 2 only A, 45 only B (3 with the sign
+  changed), 41 neither. Directions differing from testbed A: 27 -> 3. The
+  steady-load result of the original load (Default worst, four fixed pods
+  best) is gone: at the matched load four fixed pods had the most
+  violations under steady load (62.7%, HPA 2.7-3.0%), as on testbed A.
+- Generators at the original load: the three open-loop generators gave the
+  same picture (no violations under steady and periodic load; under bursts
+  even 0.0-1.0%, k6 0.0-0.9%, Poisson 0.0-8.1%). Against each other: no
+  opposite direction in violations or p95*, one in pod-seconds (Poisson vs
+  even). k6 against even: 18 of 18 violation comparisons not significant
+  with either, 11 of 18 pod-second comparisons significant in the same
+  direction with both.
+- Generators at the matched load: the ranking reverses under steady load.
+  Locust: four fixed pods 62.7% violations, HPA 2.7-3.0%. Open loop: four
+  fixed pods 0.0% with every generator, HPA 19.5-42.4%. Under periodic load
+  four fixed pods were worst with every generator (Locust 35.8%, open loop
+  43.9-51.8%). Under bursts everything was overloaded with the open loop
+  (42.0-67.6%; peak demand 8.5 pods). The open-loop generators never
+  disagreed with each other in direction at the matched load; Locust's
+  violations and p95* disagreed in direction with even arrivals in 5
+  comparisons, with Poisson in 2 and with k6 in 1.
+- Explanation, found after looking at the results (descriptive, not
+  planned): at the matched load many open-loop runs of the HPA
+  configurations collapsed. Under steady load the HPA starts at two pods,
+  below the 4.6 pods' worth of demand; the overloaded pods failed their
+  liveness probes and restarted, at some sample no pod was ready, the HPA's
+  CPU metric was unavailable for up to 230 s and the runs failed 15,000-28,000
+  requests. Other runs of the same cells scaled in time and had 2-11%
+  violations, so these cells are bimodal (means of five runs with wide
+  intervals). No Locust run at either load, and no run at the original load,
+  ever had zero ready pods; Locust's users wait for answers, so the offered
+  load falls while the pods are overloaded and the HPA catches up. Columns
+  `no_ready_runs` and `restart_runs` were added to `gen_cells.csv` for this.
+- Reading: with an established open-loop tool (k6) and with random arrivals
+  the open-loop result stands; the generator effect is not an artefact of
+  our generator. At testbed A's relative load the closed loop and the open
+  loop rank the configurations in opposite order under steady load, as on
+  testbed A under bursts. The mechanism differs from testbed A's: an open
+  loop exposes an overload that the closed loop hides.
+
+### Equivalence tests and text (9 December)
+
+`analysis/equivalence.py` now selects the study's runs (`batches.study_runs`)
+and adds the second-campaign statements with the margins fixed earlier in this
+notebook. Results (Table S12):
+
+- Eight fixed pods, original load: not worse than every HPA configuration in
+  all 18 non-inferiority tests (violations and p95). At the matched load it is
+  worse in violations in all 9 tests (the 90% CI lies above zero in each);
+  the article now says "at the original load" wherever it says that eight
+  fixed pods did no worse.
+- Pre-stop delay on testbed B: 3 of 6 equivalence tests shown (pod-seconds
+  under bursty and periodic load, violations under periodic load).
+- Rebuilt clusters (bridge, 3 runs per combination against 10): equivalence
+  shown only for pod-seconds of 5 of 12 combinations; the runs are too few for
+  violations, but no mean differed by more than a few points. Reported as
+  such, not as equivalence.
+- k6 against even arrivals at the matched load: 8 of 36 tests shown, mostly
+  four fixed pods' pod-seconds (which cannot differ) or cells with no
+  violations. Where runs collapsed the levels differ (Default bursty 42% with
+  k6 against 68% with even arrivals); the ranking does not. The article states
+  both.
+
+Text: abstract, contributions, testbeds, supplementary experiments, results
+on testbed B (matched load, generators, baselines), discussion, threats,
+conclusion, Table S7 rows, Table S9 caption, new Table S12, and the R4 and R5
+responses were updated. `paper_numbers.claim_checks()` asserts the sentences
+that state a direction or significance in words.

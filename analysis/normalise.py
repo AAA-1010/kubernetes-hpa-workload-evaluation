@@ -36,16 +36,19 @@ TABLES = REPO / "paper" / "tables"
 MAIN = ["fixed", "default", "responsive", "balanced"]
 WORKLOADS = ["steady", "bursty", "periodic"]
 USERS = {"steady": (70, 70), "bursty": (20, 120), "periodic": (20, 120)}
+# Revision 4: testbed B at the matched load (batch r4_eq, workloads "-eq"),
+# every user count multiplied by 2.25 (experiment/make_plan_aws.py).
+USERS_EQ = {"steady": (157, 157), "bursty": (45, 270), "periodic": (45, 270)}
 POD_REQUEST_CORES = 0.25
 
 
-def per_testbed(runs: pd.DataFrame, testbed: str) -> pd.DataFrame:
+def per_testbed(runs: pd.DataFrame, testbed: str, users: dict = USERS) -> pd.DataFrame:
     r = runs.assign(cpu_ms=1000 * runs["cpu_cores_mean"] / runs["throughput_rps"])
     rows = []
     for w in WORKLOADS:
         g = r[r["workload"] == w]
         ms = g["cpu_ms"].mean()
-        lo, hi = USERS[w]
+        lo, hi = users[w]
         row = {"testbed": testbed, "workload": w, "cpu_ms": ms,
                "demand_lo": lo * ms / 1000 / POD_REQUEST_CORES,
                "demand_hi": hi * ms / 1000 / POD_REQUEST_CORES}
@@ -59,7 +62,11 @@ def per_testbed(runs: pd.DataFrame, testbed: str) -> pd.DataFrame:
 def main() -> None:
     a = main_runs(A_DIR / "run_metrics.csv", ["main", "revision1"])
     b = main_runs(B_DIR / "run_metrics.csv", ["aws_main"])
-    norm = pd.concat([per_testbed(a, "A"), per_testbed(b, "B")], ignore_index=True)
+    eq = pd.read_csv(B_DIR / "run_metrics.csv", low_memory=False)
+    eq = eq[(eq["batch"] == "r4_eq") & eq["config"].isin(MAIN)].copy()
+    eq["workload"] = eq["workload"].str.replace("-eq$", "", regex=True)
+    norm = pd.concat([per_testbed(a, "A"), per_testbed(b, "B"),
+                      per_testbed(eq, "B matched", USERS_EQ)], ignore_index=True)
     norm.to_csv(A_DIR / "load_norm.csv", index=False)
 
     m = pd.read_csv(B_DIR / "a_vs_b.csv")
@@ -78,14 +85,15 @@ def main() -> None:
              "\\cmidrule(lr){5-6}\\cmidrule(l){7-10}",
              "Testbed & Workload & Users & ms/req. & low & high & Fixed & Default & "
              "Responsive & Balanced \\\\", "\\midrule"]
-    for t in ("A", "B"):
+    for t, users in (("A", USERS), ("B", USERS), ("B matched", USERS_EQ)):
         for i, r in norm[norm["testbed"] == t].reset_index(drop=True).iterrows():
-            lo, hi = USERS[r["workload"]]
-            users = f"{lo}" if lo == hi else f"{lo}--{hi}"
-            lines.append(" & ".join([t if i == 0 else "", r["workload"].capitalize(), users,
+            lo, hi = users[r["workload"]]
+            utxt = f"{lo}" if lo == hi else f"{lo}--{hi}"
+            label = t.replace(" matched", ", matched")
+            lines.append(" & ".join([label if i == 0 else "", r["workload"].capitalize(), utxt,
                                      f(r["cpu_ms"]), f(r["demand_lo"]), f(r["demand_hi"])]
                                     + [f(r[f"util_{c}"], 0) for c in MAIN]) + " \\\\")
-        if t == "A":
+        if t != "B matched":
             lines.append("\\midrule")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (TABLES / "load_norm.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")

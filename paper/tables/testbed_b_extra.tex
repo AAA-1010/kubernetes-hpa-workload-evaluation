@@ -4,14 +4,14 @@
 Configuration & Workload & $n$ & SLA viol.\ (\%) & p95$^{*}$ (ms) & Failed req. & Pod-s \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Eight fixed pods}} \\
-Fixed-8 & steady & 5 & 0.1 & 164 & 0.0 & 4800 \\
-Fixed-8 & bursty & 5 & 1.6 & 219 & 0.0 & 4800 \\
-Fixed-8 & periodic & 5 & 0.2 & 158 & 0.0 & 4800 \\
+Fixed-8 & steady & 10 & 0.1 & 162 & 0.0 & 4800 \\
+Fixed-8 & bursty & 10 & 1.5 & 220 & 0.0 & 4800 \\
+Fixed-8 & periodic & 10 & 0.2 & 162 & 0.0 & 4800 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Graceful termination}} \\
-Resp.\ + drain & steady & 5 & 5.4 & 261 & 0.0 & 2858 \\
-Resp.\ + drain & bursty & 5 & 15.7 & 607 & 0.0 & 2805 \\
-Resp.\ + drain & periodic & 5 & 7.3 & 275 & 0.0 & 3334 \\
+Resp.\ + drain & steady & 10 & 7.1 & 272 & 0.0 & 2668 \\
+Resp.\ + drain & bursty & 10 & 15.4 & 589 & 0.0 & 2752 \\
+Resp.\ + drain & periodic & 10 & 7.4 & 276 & 0.0 & 3349 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Open-loop generator (bursty)}} \\
 Fixed & bursty & 5 & \textbf{0.0} & \textbf{7} & \textbf{0.0} & 2400 \\
@@ -20,35 +20,36 @@ Responsive & bursty & 5 & 0.5 & \textbf{7} & 14.2 & \textbf{1999} \\
 Balanced & bursty & 5 & 1.0 & 9 & 0.2 & 2063 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{I/O-bound requests (bursty)}} \\
-Fixed & bursty & 3 & \textbf{43.2} & \textbf{619} & \textbf{0.0} & 2400 \\
-Default & bursty & 3 & 45.3 & 2027 & \textbf{0.0} & \textbf{1200} \\
-Responsive & bursty & 3 & 47.5 & 1989 & \textbf{0.0} & \textbf{1200} \\
-Balanced & bursty & 3 & 47.4 & 1962 & \textbf{0.0} & \textbf{1200} \\
+Fixed & bursty & 10 & \textbf{43.0} & \textbf{619} & \textbf{0.0} & 2400 \\
+Default & bursty & 10 & 44.9 & 2042 & \textbf{0.0} & \textbf{1200} \\
+Responsive & bursty & 10 & 46.1 & 2015 & \textbf{0.0} & \textbf{1200} \\
+Balanced & bursty & 10 & 47.3 & 1986 & \textbf{0.0} & \textbf{1200} \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Memory-bound requests (bursty)}} \\
-Fixed & bursty & 3 & 24.8 & \textbf{401} & \textbf{0.0} & \textbf{2400} \\
-Default & bursty & 3 & 11.4 & 411 & \textbf{0.0} & 2649 \\
-Responsive & bursty & 3 & \textbf{10.7} & 725 & 23.7 & 2805 \\
-Balanced & bursty & 3 & 16.1 & 460 & 0.3 & 2984 \\
+Fixed & bursty & 10 & 23.9 & \textbf{400} & \textbf{0.0} & \textbf{2400} \\
+Default & bursty & 10 & 12.4 & 457 & \textbf{0.0} & 2679 \\
+Responsive & bursty & 10 & \textbf{9.9} & 815 & 19.8 & 2765 \\
+Balanced & bursty & 10 & 16.5 & 560 & 0.4 & 2930 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Slow start, 30\,s (bursty)}} \\
-Default & bursty & 3 & 24.7 & 874 & \textbf{0.0} & \textbf{2523} \\
-Responsive & bursty & 3 & 33.2 & 1153 & 24.3 & 2792 \\
-Balanced & bursty & 3 & 31.9 & \textbf{676} & 0.3 & 2730 \\
-Resp.\ + drain & bursty & 3 & 31.6 & 1023 & \textbf{0.0} & 2750 \\
-Predictive & bursty & 3 & \textbf{22.1} & 713 & \textbf{0.0} & 3981 \\
+Default & bursty & 10 & 23.4 & 771 & \textbf{0.0} & \textbf{2520} \\
+Responsive & bursty & 10 & 33.9 & 998 & 28.9 & 2783 \\
+Balanced & bursty & 10 & 31.4 & 755 & 0.8 & 2673 \\
+Resp.\ + drain & bursty & 10 & 31.2 & 994 & \textbf{0.0} & 2704 \\
+Predictive & bursty & 10 & \textbf{21.0} & \textbf{689} & 0.4 & 3874 \\
+Predictive, 90\,s & bursty & 0 & nan & nan & nan & nan \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{NASA-HTTP trace}} \\
-Fixed & trace & 3 & \textbf{1.8} & \textbf{191} & \textbf{0.0} & 2400 \\
-Default & trace & 3 & 5.0 & 250 & \textbf{0.0} & \textbf{1771} \\
-Responsive & trace & 3 & 3.0 & 208 & \textbf{0.0} & 2367 \\
-Balanced & trace & 3 & 5.1 & 252 & \textbf{0.0} & 1818 \\
-Predictive & trace & 3 & 4.0 & 225 & \textbf{0.0} & 2420 \\
+Fixed & trace & 10 & \textbf{1.6} & \textbf{185} & \textbf{0.0} & 2400 \\
+Default & trace & 10 & 5.5 & 259 & \textbf{0.0} & \textbf{1751} \\
+Responsive & trace & 10 & 3.1 & 205 & \textbf{0.0} & 2352 \\
+Balanced & trace & 10 & 5.0 & 250 & \textbf{0.0} & 1785 \\
+Predictive & trace & 10 & 3.9 & 223 & 0.4 & 2342 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{60-minute bursty runs}} \\
-Fixed & bursty, 60\,min & 2 & 27.1 & 412 & \textbf{0.0} & \textbf{14400} \\
-Default & bursty, 60\,min & 2 & 17.0 & \textbf{337} & \textbf{0.0} & 17528 \\
-Responsive & bursty, 60\,min & 2 & \textbf{16.5} & 669 & 120.0 & 17508 \\
-Balanced & bursty, 60\,min & 2 & 20.5 & 426 & 16.5 & 19308 \\
+Fixed & bursty, 60\,min & 5 & 25.6 & 405 & \textbf{0.0} & \textbf{14400} \\
+Default & bursty, 60\,min & 5 & 16.9 & \textbf{337} & \textbf{0.0} & 17421 \\
+Responsive & bursty, 60\,min & 5 & \textbf{16.4} & 670 & 123.0 & 17098 \\
+Balanced & bursty, 60\,min & 5 & 20.6 & 421 & 8.6 & 18957 \\
 \bottomrule
 \end{tabular}
