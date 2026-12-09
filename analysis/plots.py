@@ -29,12 +29,13 @@ COLOR = {"fixed": "#2a78d6", "default": "#eb6834", "responsive": "#1baf7a", "bal
 STYLE = {"fixed": "-", "default": "--", "responsive": "-.", "balanced": ":"}
 MARKER = {"fixed": "o", "default": "s", "responsive": "^", "balanced": "D"}
 INK, MUTED, GRID = "#1f1f1e", "#5f5e5a", "#e4e3df"
+SLA_MS = 250  # SLA latency threshold (Section "Metrics")
 
 plt.rcParams.update({
     "font.family": "serif", "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
     "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7,
     "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
-    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+    "axes.grid": True, "axes.axisbelow": True, "grid.color": GRID, "grid.linewidth": 0.6,
     "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 1.4,
     "savefig.bbox": "tight", "savefig.dpi": 300,
 })
@@ -87,6 +88,13 @@ def fig_timeseries(ts: pd.DataFrame, column: str, ylabel: str, name: str, log: b
         ax.set_xlabel("Time (s)")
         if log:
             ax.set_yscale("log")
+            ax.axhline(SLA_MS, color=MUTED, linewidth=0.8, linestyle=(0, (1, 1.5)), zorder=1)
+            ax.set_yticks([20, 50, 100, 250, 500, 1000, 2000],
+                          ["20", "50", "100", "250", "500", "1000", "2000"])
+            ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    if log:
+        axes[1].text(300, SLA_MS * 1.08, "SLA 250 ms", ha="center", va="bottom", fontsize=6,
+                     color=MUTED)
     axes[0].set_ylabel(ylabel)
     fig.tight_layout()
     top_legend(fig, axes[0])
@@ -122,6 +130,7 @@ def fig_tradeoff(runs: pd.DataFrame) -> None:
                        marker=MARKER[c], edgecolors="white", linewidths=0.8, label=c.capitalize())
         ax.set_title(w.capitalize())
         ax.set_xlabel("Pod-seconds")
+        ax.set_ylim(bottom=0)
     axes[0].set_ylabel("SLA violations (%)")
     fig.tight_layout()
     top_legend(fig, axes[0])
@@ -142,7 +151,7 @@ def fig_calibration(plan: dict) -> None:
                  markersize=2.5, label="Served")
     axes[0].set_xlabel("Offered load (req/s)")
     axes[0].set_ylabel("Throughput (req/s)")
-    axes[0].legend(frameon=False, loc="upper left", handlelength=1.8)
+    axes[0].legend(frameon=False, loc="lower right", handlelength=1.8)
     axes[1].plot(cal["target_users"], cal["p95_ms"], color=INK, marker="o", markersize=2.5)
     axes[1].axhline(plan["sla_ms"], color=MUTED, linestyle=":", linewidth=0.9)
     axes[1].text(5, plan["sla_ms"] * 1.08, f"SLA {plan['sla_ms']} ms", color=MUTED, fontsize=6)
@@ -166,31 +175,46 @@ def fig_lifecycle() -> None:
     off = pd.read_csv(off_path)
     off = off[off["config"].isin(CONFIGS)]["seconds_after_termination"].dropna()
     lc = pd.read_csv(lc_path)
-    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.5), gridspec_kw={"width_ratios": [1.3, 1]})
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.9), gridspec_kw={"width_ratios": [1.15, 1]})
     bins = np.arange(-1, 15.5, 0.5)
     axes[0].hist(off.clip(upper=15), bins=bins, color=INK, edgecolor="white", linewidth=0.3)
-    axes[0].set_xlabel("Seconds after termination began")
+    axes[0].set_xlim(-1, 15)
+    axes[0].set_xticks([0, 5, 10, 15])
+    axes[0].set_xlabel("Seconds after\ntermination began")
     axes[0].set_ylabel("Failed requests")
     axes[0].grid(axis="x", visible=False)
-    x = np.arange(len(WORKLOADS))
-    for i, (cfg, color, label) in enumerate([("responsive", COLOR["responsive"], "Responsive"),
-                                             ("responsive-drain", INK, "+ drain")]):
-        vals = []
+    # Only workloads in which Responsive terminated pods (none under steady load).
+    series = [("responsive", COLOR["responsive"], "Responsive"),
+              ("responsive-drain", INK, "Responsive + pre-stop")]
+    rates = {}
+    for cfg, _, _ in series:
         for w in WORKLOADS:
             s = lc[(lc["config"] == cfg) & (lc["workload"] == w)]
-            vals.append(s["failures"].sum() / s["terminations"].sum()
-                        if len(s) and s["terminations"].sum() else np.nan)
-        axes[1].bar(x + (i - 0.5) * 0.38, vals, 0.36, color=color, label=label)
-    axes[1].set_xticks(x, [w.capitalize() for w in WORKLOADS])
-    axes[1].set_ylabel("Failures per\nterminated pod")
+            if len(s) and s["terminations"].sum():
+                rates[(cfg, w)] = s["failures"].sum() / s["terminations"].sum()
+    shown = [w for w in WORKLOADS if ("responsive", w) in rates]
+    x = np.arange(len(shown))
+    width = 0.3
+    for i, (cfg, color, label) in enumerate(series):
+        vals = [rates.get((cfg, w), np.nan) for w in shown]
+        pos = x + (i - 0.5) * (width + 0.04)
+        axes[1].bar(pos, vals, width, color=color, label=label)
+        for p, v in zip(pos, vals):
+            if np.isfinite(v):
+                axes[1].text(p, v + 0.05, f"{v:.1f}", ha="center", va="bottom", fontsize=6,
+                             color=INK)
+    axes[1].set_xticks(x, [w.capitalize() for w in shown])
+    axes[1].set_xlim(-0.6, len(shown) - 0.4)
+    axes[1].set_ylabel("Failed requests per\nterminated pod")
     axes[1].grid(axis="x", visible=False)
-    top = np.nanmax([b.get_height() for b in axes[1].patches] + [0.1])
-    axes[1].set_ylim(0, top * 1.5)
-    axes[1].legend(frameon=False, fontsize=6, loc="upper center", ncol=2, handlelength=1.0,
-                   columnspacing=0.8)
+    top = max(rates.values()) if rates else 1.0
+    axes[1].set_ylim(0, top * 1.3)
     for ax, tag in zip(axes, "ab"):
         ax.set_title(f"({tag})", loc="left")
-    fig.tight_layout(w_pad=0.8)
+    fig.tight_layout(w_pad=1.0)
+    handles, labels = axes[1].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2,
+               frameon=False, handlelength=1.2, columnspacing=1.2)
     save(fig, "lifecycle")
 
 
@@ -216,7 +240,7 @@ def fig_openloop(ts: pd.DataFrame) -> None:
     axes[1].set_ylabel("SLA viol. (%)")
     axes[1].set_xlabel("Time (s)")
     fig.tight_layout(h_pad=0.4)
-    top_legend(fig, axes[0])
+    top_legend(fig, axes[0], ncol=2)
     save(fig, "openloop")
 
 
