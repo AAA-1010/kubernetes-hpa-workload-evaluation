@@ -678,3 +678,12 @@ on testbed B (matched load, generators, baselines), discussion, threats,
 conclusion, Table S7 rows, Table S9 caption, new Table S12, and the R4 and R5
 responses were updated. `paper_numbers.claim_checks()` asserts the sentences
 that state a direction or significance in words.
+
+### One consolidated response letter (9 December)
+
+Decision (Ali): earlier response letters are not rewritten. `response_R1.tex`
+to `response_R5.tex` are frozen as last shown to the supervisor (R2 to R5
+restored to commit d3991962) and `paper/build.py` no longer regenerates them.
+`paper/response_R6.tex` answers every comment of R1 to R5 in one place,
+grouped by topic, with an index of all comments, and describes the manuscript
+as it is now, saying where an earlier answer was superseded.
