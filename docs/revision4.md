@@ -715,3 +715,10 @@ in the compiled PDF. Fixed:
 
 Not changed, for the supervisor to decide: the abstract has about 430 words,
 above the usual journal limits (about 200 to 250 words).
+
+## Abstract shortened to 276 words (11 December)
+
+At the supervisor's request (at most 280 words) the abstract was cut from about
+430 to 276 words; it keeps every finding and generated number. The
+supervisor's Overleaf edit of the same day (one affiliation footnote for all
+NUCES authors) was merged, with the missing ", " between two email addresses.

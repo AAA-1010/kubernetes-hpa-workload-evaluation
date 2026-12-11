@@ -5656,12 +5656,8 @@ The Load Generator Can Reverse Autoscaler Rankings: An Experimental Sensitivity 
 }
 
 \author{Ali~Aamir~Ashraf, Basim~Kafeel, Basharat~Hussain, Suleman Khan, Muhammad Arshad Islam, Farhan Aadil$^{*}$ 
-\thanks{A. A. Ashraf and B. Kafeel are pursuing their BS degree in Computer
-Science, National University of Computer and Emerging Sciences (NUCES),
-Islamabad 44000, Pakistan (emails: i221199@nu.edu.pk, i220775@nu.edu.pk).}%
-\thanks{B. Hussain, M. A. Islam and S. Khan are working with Department of Computer Science, National
-University of Computer and Emerging Sciences, Islamabad 44000, Pakistan
-(emails: basharat.hussain@isb.nu.edu.pk, arshad.islam@nu.edu.pk, suleman.khan@isb.nu.edu.pk).}%
+\thanks{A. A. Ashraf, B. Kafeel, B. Hussain, M. A. Islam and S. Khan are working with Department of Computer Science, National
+University of Computer and Emerging Sciences, Islamabad 44000, Pakistan (emails: i221199@nu.edu.pk, i220775@nu.edu.pk, basharat.hussain@isb.nu.edu.pk, arshad.islam@nu.edu.pk, suleman.khan@isb.nu.edu.pk).}%
 \thanks{F. Aadil is working with Computer Engineering Department, Sivas University of Science and Technology, Sivas, Turkey.}%
 \thanks{$^{*}$Correspondence: farhan.aaadil@sivas.edu.tr}%
 
@@ -5670,45 +5666,32 @@ University of Computer and Emerging Sciences, Islamabad 44000, Pakistan
 \maketitle
 
 \begin{abstract}
-Evaluations of autoscalers usually treat the load generator as neutral. We
-show that its arrival process can reverse the ranking of autoscaler
-configurations. We measured how the CPU target and the scaling behaviour of
-the Kubernetes Horizontal Pod Autoscaler (HPA) affect latency, SLA
-violations, failed requests and cost for a CPU-bound web service on two
-testbeds: a single-node cluster on a laptop (\nAllRuns{} runs) and dedicated
-four-node clusters in AWS with a separate load-generator machine
-(\tbNRuns{} plus \rNRevRuns{} runs). Under bursty load on the laptop, the HPA
-configurations violated the SLA less than four fixed pods when driven by
-Locust, whose closed-loop users synchronised, but more when driven by an
-open-loop generator with the same schedule of requests per second
-(\mSlaFixedOpenBursty\% of requests for four fixed pods against
-\mSlaBalOpenBursty--\mSlaRespOpenBursty\% for the HPA). On the cloud testbed,
-at its original, lighter load, nearly all violations, and with them all
-differences between the configurations, disappeared with the open-loop
-generator, in the main experiment, under a real web trace and in the
-factorial design. At the laptop's relative load the ranking reversed there
-too: under steady load four fixed pods had the most violations with Locust
-(\gnMatchedLocustFixedSteadySla\%) and none with any open-loop generator,
-while HPA configurations that started below the demand collapsed in some
-open-loop runs. k6 and Poisson arrivals reproduced our generator's results.
-This confirms, for HPA evaluation, the known contrast between open and
-closed system models and coordinated omission, in both directions: the
-closed loop hid an overload and also created bursts. Four fixed pods, the
-default HPA and a responsive and a balanced HPA were compared under steady,
-bursty and periodic load, complemented by a $2^3$ factorial design, graceful
-termination, a cost-matched static baseline, a forecast-based controller,
-other request types, a real web trace, 60-minute runs, a second, multi-tier
-application (TeaStore) and an older Kubernetes version. With Locust the HPA
-had fewer violations than four fixed pods under bursts by provisioning more
-capacity, and at the original load eight fixed pods did not do worse; the
-scale-down window set
-the capacity held between bursts, and a short window caused failed requests
-at pod termination, which a 10\,s pre-stop delay removed. On TeaStore, whose
-new pods start with a cold Java runtime, the HPA scaled to its maximum on the
-CPU of the warm-up, and new pods failed requests while warming up, so that
-under bursty and periodic load four fixed pods had the fewest violations. We
-state the procedure as a reusable evaluation framework that treats the
-arrival process as a factor. Code and raw data are public:
+Autoscaler evaluations usually treat the load generator as neutral. We show
+that its arrival process can reverse the ranking of autoscaler
+configurations. We measured how the CPU target and scaling behaviour of the
+Kubernetes Horizontal Pod Autoscaler (HPA) affect latency, SLA violations,
+failed requests and cost of a CPU-bound web service on a single-node laptop
+cluster (\nAllRuns{} runs) and four-node AWS clusters with a separate load
+generator (\tbNRuns{} plus \rNRevRuns{} runs). Four fixed pods and three HPA
+configurations were compared under steady, bursty and periodic load, with a
+$2^3$ factorial design, graceful termination, static and forecast-based
+baselines, a real web trace and a multi-tier application (TeaStore). Under
+bursts on the laptop, the HPA violated the SLA less than four fixed pods with
+Locust, whose closed-loop users synchronised, but more with an open-loop
+generator at the same request rate (four fixed pods \mSlaFixedOpenBursty\%,
+HPA \mSlaBalOpenBursty--\mSlaRespOpenBursty\%). On AWS at its lighter
+original load, the open-loop generator removed nearly all violations and
+differences. At the laptop's relative load, the ranking also reversed:
+under steady load four fixed pods had the most violations with Locust
+(\gnMatchedLocustFixedSteadySla\%) and none with open-loop generators,
+while some open-loop HPA runs collapsed. k6 and Poisson arrivals confirmed
+this: the closed loop both hid overload and created bursts. With
+Locust, the HPA's burst advantage came from extra capacity: eight
+fixed pods did no worse; a short scale-down window caused failed requests at
+pod termination, which a 10\,s pre-stop delay removed. On TeaStore, with its
+cold-starting Java pods, four fixed pods had the fewest violations under
+bursty and periodic load. We propose an evaluation procedure that treats the
+arrival process as a factor. Code and data:
 \url{https://github.com/AAA-1010/kubernetes-hpa-workload-evaluation}.
 \end{abstract}
 
