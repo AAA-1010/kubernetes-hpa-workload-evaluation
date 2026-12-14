@@ -722,3 +722,15 @@ At the supervisor's request (at most 280 words) the abstract was cut from about
 430 to 276 words; it keeps every finding and generated number. The
 supervisor's Overleaf edit of the same day (one affiliation footnote for all
 NUCES authors) was merged, with the missing ", " between two email addresses.
+
+## R5-2 and R5-4 answered directly in R6 (14 December)
+
+Feedback on the revision said that R5-2 (open-loop generator in a
+supplementary experiment) and R5-4 (Predictive baseline in the main tables,
+with an honest reading) were not incorporated and that the 60 s runs were
+pending. That wording matches the previous letter, which marked those runs as
+pending. All of them had already finished and are in the manuscript (Table V,
+Table VII, Table VIII, subsection "Trace and factorial design"). R6 now opens
+each of the two answers with a direct statement of what was done and where,
+lists where the forecast-based controller did worse, and says that nothing is
+pending any more. No new runs and no change to the manuscript.

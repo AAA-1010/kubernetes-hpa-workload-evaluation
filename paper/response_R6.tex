@@ -5663,7 +5663,10 @@ manuscript as it is now. Where an earlier letter gave an answer that later
 experiments changed (for example ``a second machine was not available'' in
 R1, or ``no runs were added'' in R3), this document gives the current answer
 and says what changed. The earlier letters are kept unchanged as the record of
-each round. Every number below is generated from the recorded raw data by
+each round. The previous letter marked some results as pending because
+their runs were still in progress; all of those runs have finished, and
+their results are in the manuscript and in this document. Nothing is pending.
+Every number below is generated from the recorded raw data by
 the published scripts, like every number in the manuscript.
 
 Labels: R1-C$n$: first review, comment~$n$. R2-C$n$: second review,
@@ -5762,7 +5765,24 @@ custom open-loop generator (R4-M3). Extend the open-loop generator to a
 supplementary experiment (R5-2). Engage with the coordinated-omission and
 open-loop benchmarking literature (R5-5).
 \end{comment}
-\response \emph{What the generator changes.} Locust's users kept to their
+\response \emph{R5-2: done, for both supplementary experiments named in the
+comment.} The NASA trace (\ocTrNOpen{} open-loop runs, ten per
+configuration) and all eight corners of the $2^3$ factorial design under
+bursty load (\ocFxNOpen{} open-loop runs, five per corner) were repeated
+with the open-loop generator, each cell against a closed-loop twin with the
+same schedule of requests per second (\ocTrNClosed{} and \ocFxNClosed{}
+runs). The results are in Table~VII and in the subsection ``Trace and
+factorial design'' of the Results on testbed~B. Under the trace, Locust
+separated the configurations (\ocTrClosedPairsSig{} of \ocTrClosedPairsN{}
+pairwise differences in violations significant); with the open-loop
+generator no run exceeded \ocTrOpenSlaMaxRun\% violations and
+\ocTrOpenPairsSig{} of \ocTrOpenPairsN{} differences were significant. In
+the factorial design, \ocFxClosedPairsSig{} of \ocFxClosedPairsN{}
+differences were significant with Locust (violations
+\ocFxClosedSlaMin--\ocFxClosedSlaMax\% per corner), and no open-loop run
+exceeded \ocFxOpenSlaMaxRun\%.
+
+\emph{What the generator changes.} Locust's users kept to their
 own one-second schedules and synchronised: with Locust a large share of each
 second's requests started within the same 100\,ms, with the open-loop
 generator they were evenly spaced. On testbed~A this reversed the burst
@@ -5970,11 +5990,34 @@ by \eqvFixedEightMatchedWorseMin--\eqvFixedEightMatchedWorseMax{} points,
 because their Locust users synchronised; the manuscript now qualifies the
 statement with ``at the original load''.
 
-The forecast-based controller (Holt's method, untuned) has its own rows in
-the main table of testbed~B. With a 30\,s horizon it had the fewest burst
-violations (\tbPredBurstySla\%) but by holding more pods, not by reacting
-earlier (first scale-up after \tbPredBurstyDelay\,s against
-\tbDefaultBurstyDelay\,s for Default). New: with horizons chosen from the
+\emph{R5-4: done; all runs have finished.} The forecast-based controller
+(Holt's method, untuned) has two rows per workload in the main table of
+testbed~B (Table~V): ``Predictive'' (30\,s horizon) and ``Predictive,
+60\,s''. The 90\,s horizon, used with the slow-starting application, is in
+Table~VIII, and the controller is also in the trace (Table~VII) and in the
+supplementary cost table. The Results on testbed~B (``Baselines, request types, trace, long
+runs and cost''), the Discussion (``Reactive and forecast-based scaling'')
+and the Conclusion interpret these rows, including where the controller did
+worse.
+
+\emph{Where it did worse.} Under steady load the 30\,s horizon had more
+violations (\tbPredSteadySla\%) than four fixed pods (\tbFixedSteadySla\%)
+and Responsive (\tbRespSteadySla\%), at a similar number of pod-seconds
+(\tbPredSteadyPods{} against \tbFixedSteadyPods{} and \tbRespSteadyPods).
+Under bursts its p95$^{*}$ (\tbPredBurstyPnfAll\,ms) was higher than four
+fixed pods' (\tbFixedBurstyPnfAll\,ms) and no lower than Default's
+(\tbDefaultBurstyPnfAll\,ms). With the slow start, its 30\,s horizon gave no
+significant advantage over Default. Every one of its gains cost capacity:
+it used the most pod-seconds of all configurations under bursty and periodic
+load (30\,s: \tbPredBurstyPods{} and \tbPredPeriodicPods; 60\,s:
+\tbPredSixtyBurstyPods{} and \tbPredSixtyPeriodicPods, against
+\tbFixedBurstyPods{} for four fixed pods).
+
+\emph{Where it did better.} With a 30\,s horizon it had fewer burst
+violations (\tbPredBurstySla\%) than four fixed pods and the three HPA
+configurations, but by holding more pods, not by reacting earlier (first
+scale-up after \tbPredBurstyDelay\,s against \tbDefaultBurstyDelay\,s for
+Default). New: with horizons chosen from the
 system's delays before the runs, 60\,s lowered violations under steady
 (\tbPredSixtySteadySla\% against \tbPredSteadySla\%,
 $p\pTbPredSixtySteadySlaPredSixtyvsPred$) and periodic load
