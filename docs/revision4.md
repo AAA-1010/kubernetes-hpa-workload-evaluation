@@ -743,3 +743,9 @@ references to Tables S1-S12 and Figure S1 were removed from main.tex, and
 "supplementary experiments" became "additional experiments". No result or
 number changed. The Data Availability Statement now says that the scripts in
 the repository produce the full results. supplementary.tex stays here.
+
+The supervisor's Overleaf edits of 20 December were merged in the same step:
+author list and order, contributions, corrected correspondence email, arabic
+table numbers, and figures named img-*.pdf next to main.tex (copies of
+paper/figures/*.pdf; copy them again if a figure is regenerated). main.tex here
+is identical to the Overleaf file.

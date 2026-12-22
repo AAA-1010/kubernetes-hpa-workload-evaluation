@@ -13,9 +13,11 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 
-\graphicspath{{figures/}}
+% \graphicspath{{/}}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+
+\renewcommand{\thetable}{\arabic{table}}
 
 % Every result quoted in the text is a macro computed from the raw data by
 % analysis/paper_numbers.py; paper/build.py copies the generated definitions
@@ -5655,11 +5657,11 @@
 The Load Generator Can Reverse Autoscaler Rankings: An Experimental Sensitivity Analysis of Kubernetes Horizontal Pod Autoscaler Configurations under Diverse Web Workloads
 }
 
-\author{Ali~Aamir~Ashraf, Basim~Kafeel, Basharat~Hussain, Suleman Khan, Muhammad Arshad Islam, Farhan Aadil$^{*}$ 
-\thanks{A. A. Ashraf, B. Kafeel, B. Hussain, M. A. Islam and S. Khan are working with Department of Computer Science, National
-University of Computer and Emerging Sciences, Islamabad 44000, Pakistan (emails: i221199@nu.edu.pk, i220775@nu.edu.pk, basharat.hussain@isb.nu.edu.pk, arshad.islam@nu.edu.pk, suleman.khan@isb.nu.edu.pk).}%
+\author{Ali~Aamir~Ashraf, Basim~Kafeel, Suleman Khan, Farhan Aadil$^{*}$, Basharat~Hussain
+\thanks{A. A. Ashraf, B. Kafeel, B. Hussain, and S. Khan are working with Department of Computer Science, National
+University of Computer and Emerging Sciences, Islamabad 44000, Pakistan (emails: i221199@nu.edu.pk, i220775@nu.edu.pk, basharat.hussain@isb.nu.edu.pk, suleman.khan@isb.nu.edu.pk).}%
 \thanks{F. Aadil is working with Computer Engineering Department, Sivas University of Science and Technology, Sivas, Turkey.}%
-\thanks{$^{*}$Correspondence: farhan.aaadil@sivas.edu.tr}%
+\thanks{$^{*}$Correspondence: farhan.aadil@sivas.edu.tr}%
 
 }
 
@@ -5773,7 +5775,7 @@ methodological, not a new autoscaler:
         tests every comparison for sensitivity, implemented in an open, fully
         scripted setup.
 \end{itemize}
-Section~\ref{sec:related} reviews related work and
+Rest of the article is arranged as follows: Section~\ref{sec:related} reviews related work and
 Section~\ref{sec:methodology} discusses the problem, background, and 
 experimental framework, Sections~\ref{sec:results} and~\ref{sec:resultsb} the results
 of the two testbeds, and Section~\ref{sec:framework} the evaluation
@@ -5782,6 +5784,7 @@ validity, and Section~\ref{sec:conclusion} concludes.
 
 \section{Related Work}
 \label{sec:related}
+
 \begin{table*}[t]
 \centering
 \caption{Closest studies of the Kubernetes HPA, as reported in their articles
@@ -6037,7 +6040,7 @@ bursty pattern for 60\,minutes.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{workloads}
+\includegraphics[width=\linewidth]{img-workloads}
 \caption{Offered load (Locust users, about requests per second) for the three
 workload patterns.}
 \label{fig:workloads}
@@ -6147,9 +6150,9 @@ $\pm10\%$ of pod-seconds and $\pm2\%$ of goodput.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{replicas}\\[2pt]
+\includegraphics[width=\textwidth]{img-replicas}\\[2pt]
 {\footnotesize (a) Ready pods}\\[4pt]
-\includegraphics[width=\textwidth]{p95_timeseries}\\[2pt]
+\includegraphics[width=\textwidth]{img-p95_timeseries}\\[2pt]
 {\footnotesize (b) 95th-percentile latency}
 \caption{Main experiment on testbed~A, averaged over the \nReps{} runs of
 each configuration. (a)~Ready pods over time (non-integer values mean that
@@ -6205,7 +6208,7 @@ are not used.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{tradeoff}
+\includegraphics[width=\textwidth]{img-tradeoff}
 \caption{SLA violation rate against provisioned capacity (pod-seconds) for
 each run of the main experiment. Points further down and to the left are
 better.}
@@ -6332,7 +6335,7 @@ covariate.
 
 \begin{figure}[!tb]
 \centering
-\includegraphics[width=\linewidth]{lifecycle}
+\includegraphics[width=\linewidth]{img-lifecycle}
 \caption{Failed requests and pod termination in the watched runs. (a)~Time
 of each failure of the main configurations after the start of the most
 recent pod termination. (b)~Failed requests per terminated pod, Responsive
@@ -6427,9 +6430,9 @@ Periodic & Fixed & 8.9 $\pm$ 0.5 & 283 $\pm$ 4 & \textbf{2400} $\pm$ 0 & \textbf
 
 \begin{figure}[!tb]
 \centering
-\includegraphics[width=\linewidth]{openloop}\\[2pt]
+\includegraphics[width=\linewidth]{img-openloop}\\[2pt]
 {\footnotesize (a) Open-loop generator, bursty workload}\\[4pt]
-\includegraphics[width=\linewidth]{sync}\\[2pt]
+\includegraphics[width=\linewidth]{img-sync}\\[2pt]
 {\footnotesize (b) Arrival synchronisation and median latency}
 \caption{The load generator on testbed~A. (a)~Open-loop generator, bursty
 workload: ready pods and SLA violation rate in 10\,s windows, averaged over
@@ -7408,8 +7411,8 @@ Conceptualization, A.A. and B.K.; methodology, A.A. and B.K.; software,
 A.A. and B.K.; validation, A.A. and B.K.; formal analysis, A.A. and B.K.;
 investigation, A.A. and B.K.; data curation, A.A. and B.K.;
 writing---original draft preparation, A.A. and B.K.; writing---review and
-editing, B.H., S.K., M.I. and F.A.; visualization, A.A. and B.K.;
-supervision, B.H.; project administration, B.H. All authors have read and
+editing, B.H., S.K., and F.A.; visualization, A.A. and B.K.;
+supervision,  B.H., S.K., and F.A.; project administration, B.H. All authors have read and
 agreed to the published version of the manuscript.
 
 \section*{Funding}
