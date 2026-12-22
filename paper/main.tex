@@ -5918,7 +5918,7 @@ metrics, the loop reacts more slowly than its period.
 \subsection{Experimental Framework}
 On testbed~A the main experiment crosses four scaling configurations with
 three workloads, \nReps{} runs each (\nMainRuns{} runs);
-supplementary experiments (\nExtraRuns{} runs and a $2^3$ factorial design
+additional experiments (\nExtraRuns{} runs and a $2^3$ factorial design
 of \nFxRuns{} runs) test the explanations it suggests. Testbed~B repeats the
 main experiment with \nRepsB{} runs per combination (\tbNMainRuns{} runs) and
 extends it to \tbNRuns{} runs in a first campaign and \rNRevRuns{} in a
@@ -5996,7 +5996,7 @@ in their simplest form and was not tuned to the workloads.
 \centering
 \caption{Scaling configurations. Scale-up allows the larger of the two limits
 per 15\,s; ``window'' is the stabilisation window. Upper part: main
-experiment; lower part: supplementary experiments (changes from Default or
+experiment; lower part: additional experiments (changes from Default or
 Responsive in bold; $^{\mathrm{B}}$: testbed~B only). The corners of the
 factorial design combine the changes of Target 50\%, Down 60\,s and Up 2
 pods.}
@@ -6059,8 +6059,8 @@ or timed out, counted per run; the SLA violation rate includes them, and
 \emph{violations} always means this rate. The
 250\,ms threshold is specific to this application: it is about twice the p95
 of one unloaded pod in the pilot, so it marks a request clearly slowed by
-queueing rather than a user-facing target, and Table~S2 repeats the
-comparison at thresholds from 150 to 500\,ms. The
+queueing rather than a user-facing target, and the comparison was repeated
+at thresholds from 150 to 500\,ms. The
 \emph{arrival synchronisation} is the share of each second's requests that
 started within its busiest 100\,ms: 10\% for evenly spaced arrivals, 100\%
 when all users send at once. For testbed~B, pod-seconds are also converted
@@ -6125,11 +6125,10 @@ and Benjamini--Hochberg). A difference is \emph{significant} when its
 Holm-adjusted Welch $p$ is below 0.05. With five runs only standardised
 differences of about $d=\mdeFive$ can be detected, with ten about
 $d=\mdeTen$, so a non-significant difference is not read as equality.
-Practical relevance is judged separately from significance: every difference
-is reported in its own units (percentage points of violations, pod-seconds,
-failed requests per run) with its confidence interval, and Table~S1 adds
-Hedges' $g$, so that a large difference that the runs cannot confirm is
-visible as such. A power analysis (Tables~S10 and~S11) gives, for every
+Practical relevance is judged separately from significance: differences are
+reported in their own units (percentage points of violations, pod-seconds,
+failed requests per run), so that a large difference that the runs cannot
+confirm is visible as such. A power analysis gives, for every
 metric, the smallest difference the runs detect with 80\% power in the
 metric's own units, and for each non-significant comparison with a large
 observed effect ($|d|\ge0.8$) the runs per configuration needed to detect it:
@@ -6144,7 +6143,7 @@ than another, are tested directly, with equivalence tests (two one-sided
 Welch tests) or one-sided non-inferiority tests, Holm within each statement,
 and margins fixed before the analysis: $\pm2$ percentage points of
 violations, $\pm25$\,ms of p95 latency, $\pm0.1$ points of failed requests,
-$\pm10\%$ of pod-seconds and $\pm2\%$ of goodput (Table~S12).
+$\pm10\%$ of pod-seconds and $\pm2\%$ of goodput.
 
 \begin{figure*}[t]
 \centering
@@ -6159,7 +6158,7 @@ the runs differed). (b)~95th-percentile latency in 10\,s windows
 \label{fig:replicas}
 \end{figure*}
 
-\subsection{Supplementary experiments}
+\subsection{Additional experiments}
 \label{sec:supp}
 Under the bursty workload, four variants of Default each change one setting
 (Table~\ref{tab:configs}), and a $2^3$ factorial design varies the target
@@ -6202,8 +6201,7 @@ delay. (vii)~A second application, the multi-tier TeaStore
 (Section~\ref{sec:k8sversion}), each on its own cluster. Three runs per main
 combination on the rebuilt clusters (\rNBridgeRuns{} runs) check that they
 reproduce the first cluster, and \rNPilotRuns{} pilot and calibration runs
-are not used. The calibration pilot and further tables (Figure~S1,
-Tables~S1--S12) are in the supplementary material in the repository.
+are not used.
 
 \begin{figure*}[t]
 \centering
@@ -6219,8 +6217,8 @@ better.}
 The \nMainRuns{} runs of the main experiment served \nRequestsMain{}
 requests, of which \nFailMain{} failed. Table~\ref{tab:results} summarises
 them, Figure~\ref{fig:replicas} shows ready pods and p95 latency over time,
-and Figure~\ref{fig:tradeoff} each run's violations against its capacity;
-Table~S1 gives all pairwise comparisons. Values in brackets are 95\%
+and Figure~\ref{fig:tradeoff} each run's violations against its capacity.
+Values in brackets are 95\%
 confidence intervals, and $p$ is a Holm-adjusted Welch $p$-value. A request
 cost \cpuMsMainOld\,ms of CPU in the first session and \cpuMsRevClosed\,ms
 in the second, more than in the pilot, so the steady load needed about
@@ -6311,7 +6309,7 @@ failed.
 
 \emph{Robustness.} Every HPA configuration had fewer violations than Fixed
 at every SLA threshold from 150 to 500\,ms, but the burst ranking among the
-HPA configurations changed with the threshold (Table~S2). Counting failures
+HPA configurations changed with the threshold. Counting failures
 as time-outs changed no run's p95 by more than \maxPnfAllDiff\,ms. Of the
 \nDelays{} scale-up delays, \delayOnGridPct\% lay on the 15\,s grid of the
 HPA's period, while a new pod was ready within \readyLagMax\,s: the decision
@@ -6323,7 +6321,7 @@ as runs within a session (largest difference \batchMaxDiff{} points;
 synchronised arrivals and a lower CPU cost per request in the second
 session. To test whether pooling them, or the \robANWarned{} run in which
 Locust reported CPU overload, affects the conclusions, all \robANComp{}
-comparisons of the main experiment were recomputed (Table~S8). Each of the
+comparisons of the main experiment were recomputed. Each of the
 \robANSig{} significant differences had the same sign within each session,
 stayed significant with the session as a covariate (which made
 \robASessionNew{} further comparisons significant, so pooling is the
@@ -6347,7 +6345,7 @@ undefined there and not shown.}
 \subsection{Which setting matters}
 \label{sec:ofat}
 \label{sec:factorial}
-Among the one-factor variants (Table~S3) only the 60\,s scale-down window
+Among the one-factor variants (Table~\ref{tab:configs}) only the 60\,s scale-down window
 changed the bursty outcome significantly: violations fell from
 \mSlaDefaultBursty\% to \mSlaDownSixtyBursty\%
 ($p\pSlaDownSixtyvsDefaultBursty$), pod-seconds by
@@ -6450,7 +6448,7 @@ Eight fixed pods provisioned \mPodsFixedEightSteady{} pod-seconds, about as
 many as the HPA configurations, and had \mSlaFixedEightSteady\%,
 \mSlaFixedEightBursty\% and \mSlaFixedEightPeriodic\% violations under
 steady, bursty and periodic load; no HPA configuration differed from it
-significantly (Table~S4), and its burst p95 was lower than any HPA
+significantly, and its burst p95 was lower than any HPA
 configuration's. The HPA's advantage over four fixed pods is therefore one of
 capacity, not of placing capacity better.
 
@@ -6486,7 +6484,7 @@ service.
 All \tbNRuns{} runs of the first campaign were valid. A request cost
 \cpuMsBMin--\cpuMsBMax\,ms of CPU, about half as much as on testbed~A, and
 the workloads, defined in users, were not rescaled. In the unit of the configurations, pods' worth of
-requested CPU (Table~S9), the steady load needed \normSteadyDemandA{} pods on
+requested CPU, the steady load needed \normSteadyDemandA{} pods on
 testbed~A but \normSteadyDemandB{} on testbed~B, and the burst peak
 \normPeakDemandA{} against \normPeakDemandB: testbed~B ran at about
 \normRatioPct\% of testbed~A's relative load. Four fixed pods used up to
@@ -6503,7 +6501,7 @@ Of the \tbNComparisons{} pairwise comparisons of the main experiment
 (Table~\ref{tab:mainb}), \tbNSigFamily{} were significant within their
 families, \tbNSigHolmAll{} after Holm's correction over all of them and
 \tbNSigBhAll{} at a 5\% false discovery rate. Of \agrTotal{} comparisons
-that can be matched across testbeds (Table~S5), \agrSame{} were significant in
+that can be matched across testbeds, \agrSame{} were significant in
 the same direction on both, \agrOpp{} in opposite directions (all
 pod-seconds), \agrOnlyA{} only on testbed~A and \agrOnlyB{} only on
 testbed~B, \agrOnlyBFlip{} of them with a changed sign, mostly where the
@@ -6545,11 +6543,11 @@ factor was fixed before the runs). The steady load then needed
 \mxSteadyDemand{} pods' worth of CPU (testbed~A: \normSteadyDemandA), the
 burst peak \mxBurstyDemand{} and the periodic peak \mxPeriodicDemand{}
 (testbed~A: up to \normPeakDemandA), and four fixed pods used up to
-\mxFixedUtilMax\% of their CPU request (testbed~A: \normFixedUtilMaxA\%;
-Table~S9). The relative load of testbed~A was therefore reached.
+\mxFixedUtilMax\% of their CPU request (testbed~A: \normFixedUtilMaxA\%).
+The relative load of testbed~A was therefore reached.
 
-The agreement with testbed~A improved. Of the \mxAgrTotal{} comparisons of
-Table~S5, \mxAgrSame{} were significant in the same direction on both
+The agreement with testbed~A improved. Of the \mxAgrTotal{} comparisons
+matched across testbeds, \mxAgrSame{} were significant in the same direction on both
 testbeds (original load: \mxOrigAgrSame), \mxAgrOpp{} in opposite directions
 (\mxOrigAgrOpp), \mxAgrOnlyA{} only on testbed~A (\mxOrigAgrOnlyA) and
 \mxAgrOnlyB{} only on testbed~B (\mxOrigAgrOnlyB). The direction differed
@@ -6582,8 +6580,7 @@ was at most \tbOpenMaxPnfAll\,ms against at least \tbClosedMinPnfAll\,ms with
 Locust. Locust's arrivals were again synchronised (\tbSyncClosed\% of each
 second's requests in its busiest 100\,ms, against \tbSyncOpen\%), so on
 testbed~B the violations, and all differences between configurations in
-them, came from the generator rather than from a lack of capacity
-(Table~S8). Of the \robBNSig{} significant comparisons of the main
+them, came from the generator rather than from a lack of capacity. Of the \robBNSig{} significant comparisons of the main
 experiment, \robBSyncKept{} of the \robBSyncN{} that can be estimated stayed
 significant with synchronisation as a covariate (every steady run was fully
 synchronised), but with the open-loop generator none of the
@@ -6722,7 +6719,7 @@ Periodic & Fixed & 35.8 & 49.6 & 51.8 & 43.9 & 2400 & 2400 & 2400 & 2400 \\
 
 \paragraph{Trace and factorial design}
 To test whether this holds beyond the main experiment, we repeated two
-supplementary experiments with the open-loop generator: the NASA trace with
+additional experiments with the open-loop generator: the NASA trace with
 five configurations (\ocTrNOpen{} runs) and the eight corners of the factorial
 design under bursty load (\ocFxNOpen{} runs). The design and the analysis
 were fixed before the first run, and each open-loop cell has a closed-loop
@@ -6831,7 +6828,7 @@ Three-way & $-$1.41 & 0.00 & 0.638 & 25 & 44 & 1.000 \\
 
 \begin{table}[!tb]
 \centering
-\caption{Supplementary experiments on testbed~B: mean over $n$ runs.
+\caption{Additional experiments on testbed~B: mean over $n$ runs.
 p95$^{*}$: failure-inclusive 95th percentile latency; Failed req.: failed
 requests per run. The open-loop runs of the steady and periodic workloads,
 not shown, had at most \tbOpenMaxSla\% violations in any run. Runs of the
@@ -6991,8 +6988,7 @@ of the second half hour differed from the first by at most
 stayed at or below seven pods cost the same single node, while Responsive's
 bursty peaks needed a second one: with the Cluster Autoscaler's default
 delay, US\$\,\tbRespBurstyUsdCa{} against \tbDefaultBurstyUsdCa{} per hour
-for Default (Table~S6). Table~S7 summarises which findings held on which
-testbed.
+for Default.
 
 \subsection{A second application: TeaStore}
 \label{sec:teastore}
@@ -7341,8 +7337,7 @@ generator was written for this study; its results were reproduced with k6
 and with Poisson arrivals.
 \emph{Construct:} the 250\,ms threshold came from the pilot, and the burst
 ranking does not hold at every threshold; the first campaign on testbed~B
-tested a lighter relative load (about \normRatioPct\% of testbed~A's,
-Table~S9), not only another environment; the rerun at testbed~A's relative
+tested a lighter relative load (about \normRatioPct\% of testbed~A's), not only another environment; the rerun at testbed~A's relative
 load removed most directional disagreements, but environment and load were
 matched only in pods' worth of CPU, not in every respect; the node cost is a
 model with
@@ -7429,7 +7424,9 @@ and its later amendments.
 \section*{Data Availability Statement}
 The code, configuration files, raw measurements and analysis scripts are
 publicly available at
-\url{https://github.com/AAA-1010/kubernetes-hpa-workload-evaluation}.
+\url{https://github.com/AAA-1010/kubernetes-hpa-workload-evaluation}. The
+scripts also produce the full results of the pairwise comparisons, robustness
+checks, power analysis and equivalence tests summarised in this article.
 
 \section*{Conflicts of Interest}
 The authors declare no conflicts of interest.

@@ -734,3 +734,12 @@ Table VII, Table VIII, subsection "Trace and factorial design"). R6 now opens
 each of the two answers with a direct statement of what was done and where,
 lists where the forecast-based controller did worse, and says that nothing is
 pending any more. No new runs and no change to the manuscript.
+
+## Supplementary references removed from the article (23 December)
+
+The Journal of Cloud Computing's technical check asked us to upload the
+supplementary file or remove its citations; the supervisor chose removal. All
+references to Tables S1-S12 and Figure S1 were removed from main.tex, and
+"supplementary experiments" became "additional experiments". No result or
+number changed. The Data Availability Statement now says that the scripts in
+the repository produce the full results. supplementary.tex stays here.
