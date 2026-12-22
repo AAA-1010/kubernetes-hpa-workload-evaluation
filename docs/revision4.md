@@ -749,3 +749,11 @@ author list and order, contributions, corrected correspondence email, arabic
 table numbers, and figures named img-*.pdf next to main.tex (copies of
 paper/figures/*.pdf; copy them again if a figure is regenerated). main.tex here
 is identical to the Overleaf file.
+
+## Final format check before submission (23 December)
+
+All 18 pages were checked. Figure 5(a) showed all configurations in the colour
+of "Responsive + drain"; it is now grey and the legend belongs to panel (b).
+Figures embed TrueType instead of Type 3 fonts (same images). Small wording
+fixes, no result changed: "in this revision", "500 m", runs per corner written
+the same way, "SLA-adaptive" in the reference list.

@@ -5775,7 +5775,7 @@ methodological, not a new autoscaler:
         tests every comparison for sensitivity, implemented in an open, fully
         scripted setup.
 \end{itemize}
-Rest of the article is arranged as follows: Section~\ref{sec:related} reviews related work and
+The rest of the article is organised as follows: Section~\ref{sec:related} reviews related work and
 Section~\ref{sec:methodology} discusses the problem, background, and 
 experimental framework, Sections~\ref{sec:results} and~\ref{sec:resultsb} the results
 of the two testbeds, and Section~\ref{sec:framework} the evaluation
@@ -5887,7 +5887,7 @@ inside one autoscaler's configuration space. This study applies their
 principles to the settings of the HPA: it varies them in a full factorial
 design, compares the HPA with a cost-matched static deployment and a
 forecast-based controller, treats the arrival process as a factor by using
-two load generators, records pod lifecycle events, and repeats the study on
+closed- and open-loop generators, records pod lifecycle events, and repeats the study on
 a second testbed built from the published artefacts. Unlike the optimisation
 studies above, it proposes no autoscaler: it measures how sensitive the
 comparison they rely on, a configuration against the default HPA, is to the
@@ -6167,7 +6167,7 @@ Under the bursty workload, four variants of Default each change one setting
 (Table~\ref{tab:configs}), and a $2^3$ factorial design varies the target
 (80\% or 50\%), the scale-up rule (built-in or two pods per 15\,s) and the
 scale-down window (300 or 60\,s), with \nFxReps{} runs per corner on
-testbed~A and five on testbed~B; effects are estimated by least squares with
+both testbeds; effects are estimated by least squares with
 $\pm1$ coding and tested with Holm's correction over the seven terms.
 \emph{Responsive + drain} adds a 10\,s pre-stop delay to Responsive, so that
 a pod being removed keeps serving while the Service stops routing to it. An
@@ -6283,7 +6283,7 @@ Three-way & $-$2.3 & 0.694 & $-$10 & 1.000 & $-$0.8 & 1.000 & $-$72 & 1.000 \\
 \end{tabular}
 %% END GENERATED tables/factorial.tex
 \\[6pt]
-{(b) Testbed~B, five runs per corner}\\[2pt]
+{(b) Testbed~B, 5 runs per corner}\\[2pt]
 %% BEGIN GENERATED tables/factorial_b.tex
 \begin{tabular}{lrrrrrrrr}
 \toprule
@@ -6955,8 +6955,8 @@ and their pod-seconds within \eqvBridgeMaxPodsDiffPct\%.
 
 All other results concern the CPU-bound \texttt{/work} request. The other
 request types and the slow start ran under bursty load only, ten times per
-configuration (three in the first campaign and seven added in this
-revision). With the I/O-bound \texttt{/io}, the HPA never left two pods: CPU
+configuration (three in the first campaign and seven in the
+second). With the I/O-bound \texttt{/io}, the HPA never left two pods: CPU
 use stayed at about \tbDefaultIoBurstyUtil\% of the request although the
 pods were overloaded, and every HPA configuration had more violations than
 four fixed pods (\tbIoHpaSlaMin--\tbIoHpaSlaMax\% against
@@ -6971,7 +6971,7 @@ $p\pTbMemBurstySlaBalMemvsFixedMem$), and Responsive again had failed
 requests (\tbRespMemBurstyFailn{} per run). The slow-starting application
 raised the violations of every HPA configuration
 (\tbSlowHpaSlaMin--\tbSlowHpaSlaMax\%, each
-$p\pTbSlowBurstySlaDefaultSlowvsDefault$ or lower against the normal start).
+$p\pTbSlowBurstySlaDefaultSlowvsDefault$ against the normal start).
 Predictive's advantage over Default was not significant with its 30\,s
 horizon (\tbPredSlowBurstySla\% against \tbDefaultSlowBurstySla\%,
 $p\pTbSlowAltBurstySlaPredSlowvsDefaultSlow$), which was shorter than a pod's
@@ -7074,7 +7074,7 @@ and its failed requests arose at scale-up rather than at scale-down. Both
 depend on how a new pod behaves: a service whose pods are slow and costly
 until they warm up can be harmed by the HPA, which reacts to their warm-up
 as if it were load. The cold start is TeaStore's own behaviour under these
-settings, but it depends on the WebUI's CPU limit, which we kept at 500\,m
+settings, but it depends on the WebUI's CPU limit, which we kept at 500\,millicores
 so that the HPA settings mean the same for both applications; a larger
 limit or a pod that is kept out of the Service until it is warm may change
 the result, which we did not test. TeaStore ran with Locust only, so

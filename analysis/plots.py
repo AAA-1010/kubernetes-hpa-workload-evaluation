@@ -29,6 +29,7 @@ COLOR = {"fixed": "#2a78d6", "default": "#eb6834", "responsive": "#1baf7a", "bal
 STYLE = {"fixed": "-", "default": "--", "responsive": "-.", "balanced": ":"}
 MARKER = {"fixed": "o", "default": "s", "responsive": "^", "balanced": "D"}
 INK, MUTED, GRID = "#1f1f1e", "#5f5e5a", "#e4e3df"
+NEUTRAL = "#8f8d86"  # all configurations together: no colour of the legend
 SLA_MS = 250  # SLA latency threshold (Section "Metrics")
 
 plt.rcParams.update({
@@ -38,6 +39,7 @@ plt.rcParams.update({
     "axes.grid": True, "axes.axisbelow": True, "grid.color": GRID, "grid.linewidth": 0.6,
     "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 1.4,
     "savefig.bbox": "tight", "savefig.dpi": 300,
+    "pdf.fonttype": 42,  # TrueType: publishers may reject Type 3 fonts
 })
 
 
@@ -178,7 +180,7 @@ def fig_lifecycle() -> None:
     lc = pd.read_csv(lc_path)
     fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.9), gridspec_kw={"width_ratios": [1.15, 1]})
     bins = np.arange(-1, 15.5, 0.5)
-    axes[0].hist(off.clip(upper=15), bins=bins, color=INK, edgecolor="white", linewidth=0.3)
+    axes[0].hist(off.clip(upper=15), bins=bins, color=NEUTRAL, edgecolor="white", linewidth=0.3)
     axes[0].set_xlim(-1, 15)
     axes[0].set_xticks([0, 5, 10, 15])
     axes[0].set_xlabel("Seconds after\ntermination began")
@@ -221,8 +223,9 @@ def fig_lifecycle() -> None:
         ax.set_title(f"({tag})", loc="left")
     fig.tight_layout(w_pad=1.0)
     handles, labels = axes[1].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2,
-               frameon=False, handlelength=1.2, columnspacing=1.2)
+    # Above panel (b) only: panel (a) shows all configurations together.
+    axes[1].legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.12), ncol=1,
+                   frameon=False, handlelength=1.2, labelspacing=0.3)
     save(fig, "lifecycle")
 
 
